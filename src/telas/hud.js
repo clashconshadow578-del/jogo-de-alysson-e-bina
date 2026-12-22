@@ -4,6 +4,7 @@ import { ic } from './icones.js';
 import { num } from './formato.js';
 import { dadosFase } from '../regras/diretor.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { PRECO_FUSAO, MAX_FADAS } from '../conteudo/fadas.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 
 export function criarHud({ aoPausar, aoPoder }) {
@@ -16,7 +17,7 @@ export function criarHud({ aoPausar, aoPoder }) {
       h('div', { class: 'placar' }, el('caixaOuro', 'span', { class: 'ouro' }, ic('ouro'), el('ouro', 'em')), h('span', {}, ic('abate'), el('abates', 'em')), h('span', { class: 'dps' }, h('small', {}, 'DPS'), el('dps', 'em')))),
     el('itens', 'div', { class: 'itens' }),
     h('div', { class: 'baixo' },
-      h('div', { class: 'vidabox' }, h('div', { class: 'vida' }, el('vidaAtraso', 'i'), el('vida', 'b'), el('vidaTxt', 'span')), h('span', { class: 'fadas' }, ic('sold'), el('fadas', 'em'))),
+      h('div', { class: 'vidabox' }, h('div', { class: 'vida' }, el('vidaAtraso', 'i'), el('vida', 'b'), el('vidaTxt', 'span')), el('caixaFadas', 'span', { class: 'fadas' }, ic('sold'), el('fadas', 'em'), h('small', {}, el('fadaNv', 'span'), h('i', {}, el('fusao', 'b'))))),
       el('poder', 'button', { class: 'poder', 'aria-label': 'Usar poder', onpointerdown: (e) => { e.stopPropagation(); aoPoder(); } }, ic('ult'), el('poderTxt', 'span'))),
     el('dor', 'div', { class: 'dor' }), el('faixa', 'div', { class: 'faixa' }), el('dica', 'div', { class: 'dica' }));
   const v = {}; // último valor escrito: só mexe na página quando muda
@@ -44,7 +45,7 @@ export function criarHud({ aoPausar, aoPoder }) {
       if (v.chefe !== !!b) { v.chefe = !!b; t.barra.classList.toggle('chefe', !!b); }
       larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.round(s.S.vida)}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }
-      por('fadas', num(s.soldados));
+      por('fadas', String(s.soldados)); por('fadaNv', s.fadaNivel ? `Nv ${s.fadaNivel}` : s.soldados < MAX_FADAS ? `de ${MAX_FADAS}` : 'Fusão'); larg('fusao', s.fadaCarga / PRECO_FUSAO(s.fadaNivel));
       const p = Math.round(s.ult * 100); if (v.p !== p) { v.p = p; t.poder.style.setProperty('--p', p + '%'); t.poder.classList.toggle('pronto', p >= 100); }
     },
   };

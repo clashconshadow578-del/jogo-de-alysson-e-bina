@@ -15,6 +15,7 @@ import { moverChefe } from './chefe.js';
 import { moverTiros } from './tiros.js';
 import { moverObjetos } from './objetos.js';
 import { explodir } from './dano.js';
+import { ganharFadas } from './fadas.js';
 import { clamp } from './util.js';
 
 // fx = avisos para quem desenha e toca som. Sem ninguém ouvindo, cada aviso não faz nada.
@@ -47,11 +48,12 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
   s.danoTotal = 0; s.danoSold = 0; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.soldCd = 0; s.fenixUsada = false; s.girar = 0;
-  s.soldados = 0; s.S = {};
+  s.soldados = 0; s.fadaCarga = 0; s.fadaNivel = 0; // fadinhas: ver fadas.js
+  s.S = {};
 
   addArma(s, 'pistola');
   recalcular(s);
-  s.vida = s.S.vida; s.soldados = s.S.soldIni; s.trocas = s.S.trocas;
+  s.vida = s.S.vida; ganharFadas(s, s.S.soldIni); s.trocas = s.S.trocas;
   for (const id of s.trazidas) pegarReliquia(s, id);
   if (save.arvore.reliquia) pegarReliquia(s, sortearReliquias(s, 1)[0]);
   return s;

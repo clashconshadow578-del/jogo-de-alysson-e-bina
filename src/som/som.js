@@ -44,6 +44,7 @@ const SONS = {
   acerto: [0.045, () => ruido(0.035, 0.05, rnd(3200), 900, 'bandpass')],
   casca: [0.07, () => { nota('square', rnd(1900), 1300, 0.05, 0.03); ruido(0.05, 0.05, 4200, 1800, 'bandpass'); }],
   item: [0.3, () => { [392, 494, 587, 784, 988, 1175].forEach((f, i) => { nota('triangle', f, f, 0.4, 0.09, i * 0.085); nota('square', f * 2, f * 2, 0.16, 0.02, i * 0.085); }); risada(6, 0.08); }],
+  fusao: [0.25, () => { nota('sine', 260, 1300, 0.32, 0.12); [784, 988, 1175, 1568].forEach((f, i) => { nota('triangle', f, f * 1.01, 0.3, 0.08, 0.16 + i * 0.05); nota('square', f / 2, f, 0.12, 0.025, 0.16 + i * 0.05); }); risada(7, 0.09); }],
   morte: [0.05, () => { ruido(0.09, 0.09, rnd(1500), 200); nota('triangle', rnd(320), 90, 0.09, 0.06); }],
   moeda: [0.045, () => { const a = ctx.currentTime; escala = a - quandoMoeda < 0.35 ? Math.min(12, escala + 1) : 0; quandoMoeda = a; const f = 880 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][escala] / 12); nota('square', f, f, 0.045, 0.026); nota('square', f * 1.5, f * 1.5, 0.11, 0.026, 0.04); }],
   explosao: [0.07, () => { ruido(0.42, 0.28, 1300, 60); nota('sine', 130, 34, 0.34, 0.22); }],
@@ -79,5 +80,5 @@ export const somFx = {
   acerto: () => tocar('acerto'), casca: () => tocar('casca'), morte: () => tocar('morte'), explosao: () => tocar('explosao'), nevasca: () => tocar('gelo'), raio: () => tocar('raio'),
   disparo: (k) => k < 6 && tocar(DISPARO[k]), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('golpe'), furia: () => tocar('chefe'), chefeMorto: () => tocar('chefeMorto'),
-  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'),
+  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'), fusao: () => tocar('fusao'),
 };

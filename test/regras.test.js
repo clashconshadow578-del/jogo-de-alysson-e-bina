@@ -1,3 +1,5 @@
+import { ganharFadas, perderFadas } from '../src/regras/fadas.js';
+import { PRECO_FUSAO, FORCA_FUSAO } from '../src/conteudo/fadas.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
@@ -18,6 +20,8 @@ import { semente } from '../src/regras/util.js';
 
 const nova = (extra = {}, sd = 1) => novaPartida({ save: { ...novoSave(), ...extra }, rng: semente(sd) });
 const rodar = (s, seg) => { for (let i = 0; i < seg * 60 && s.modo !== 'fim'; i++) passo(s, 1 / 60); };
+
+const totalFadas = (s) => { let t = s.soldados + s.fadaCarga; for (let n = 0; n < s.fadaNivel; n++) t += PRECO_FUSAO(n); return t; };
 
 test('cada inimigo comum morto vale exatamente 1 moeda', () => {
   const s = nova();
@@ -102,10 +106,26 @@ test('portal soma e tira fadinhas, sem ficar negativo', () => {
   passarPortal(s, { g: 'sold', v: -9, par: 2 }); assert.equal(s.soldados, 0);
 });
 
+test('no máximo 10 fadinhas em campo: as extras se fundem e o preço sobe a cada 2 fusões', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(PRECO_FUSAO), [5, 5, 10, 10, 15, 15]);
+  const s = nova(); ganharFadas(s, 14); assert.deepEqual([s.soldados, s.fadaCarga, s.fadaNivel], [10, 4, 0]);
+  ganharFadas(s, 1); assert.deepEqual([s.soldados, s.fadaCarga, s.fadaNivel], [10, 0, 1]);
+  ganharFadas(s, 5); assert.equal(s.fadaNivel, 2); ganharFadas(s, 9); assert.equal(s.fadaNivel, 2); ganharFadas(s, 1); assert.equal(s.fadaNivel, 3);
+  ganharFadas(s, 24000); assert.equal(s.soldados, 10); assert.equal(totalFadas(s), 24030);
+  for (let n = 0; n < 200; n++) assert.ok(FORCA_FUSAO(n + 1) > FORCA_FUSAO(n));
+});
+
+test('fusão aumenta o dano, e perder fadinha gasta a carga antes e não baixa o nível', () => {
+  const dps = (q) => { const s = nova(); s.proxOnda = s.proxObjeto = 1e9; s.armas = []; ganharFadas(s, q); let d = 0; for (let i = 0; i < 60; i++) { passo(s, 1 / 30); for (let b = 0; b < s.bn; b++) d = Math.max(d, s.bd[b]); assert.ok(s.soldados <= 10); } return d; };
+  assert.ok(dps(15) > dps(10) * 1.5); assert.ok(dps(20) > dps(15));
+  const s = nova(); ganharFadas(s, 18); assert.equal(perderFadas(s, 5), 5); assert.deepEqual([s.soldados, s.fadaCarga, s.fadaNivel], [8, 0, 1]);
+  assert.equal(perderFadas(s, 99), 8); assert.deepEqual([s.soldados, s.fadaNivel], [0, 1]); assert.equal(perderFadas(s, 3), 0);
+});
+
 test('portal sobe enquanto leva tiro, sem limite, e conta tudo ao atravessar', () => {
   const s = nova(), p = { t: 'portal', g: 'sold', v: 1, passo: 1, meta: 13, carga: 0, sobe: 0, par: 1 }; let antes = 0;
   for (let k = 0; k < 6; k++) { for (let i = 0; i < 2000; i++) carregarPortal(s, p, 50); assert.ok(p.v > antes + 20, `parou em ${p.v}`); antes = p.v; }
-  passarPortal(s, p); assert.equal(s.soldados, p.v); assert.ok(p.v > 200);
+  passarPortal(s, p); assert.equal(totalFadas(s), p.v); assert.ok(p.v > 200); assert.equal(s.soldados, 10);
 });
 
 test('não dá para passar entre os dois portais sem pegar nenhum', () => {

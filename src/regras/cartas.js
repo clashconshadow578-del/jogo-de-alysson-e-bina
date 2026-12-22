@@ -1,4 +1,5 @@
 // Cartas de subida de nível e relíquias.
+import { ganharFadas } from './fadas.js';
 import { RARIDADES } from '../conteudo/raridades.js';
 import { ARMAS, GANHO_ARMA, NOME_STAT } from '../conteudo/armas/index.js';
 import { LIVROS } from '../conteudo/livros.js';
@@ -96,6 +97,6 @@ export function pegarReliquia(s, id, doChefe = false) {
   if (!id) return;
   s.reliquias[id] = 1;
   if (doChefe) s.doChefe.push(id);
-  if (id === 'megafone') s.soldados += 6;
+  if (id === 'megafone') ganharFadas(s, 6);
   recalcular(s);
 }

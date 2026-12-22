@@ -11,7 +11,7 @@ import { dadosFase } from '../regras/diretor.js';
 
 function danoPorArma(s) {
   const l = s.armas.map((w) => [ARMAS[w.id].nome, w.id, w.total]);
-  if (s.danoSold > 0) l.push(['Fadinhas', 'sold', s.danoSold]);
+  if (s.danoSold > 0) l.push([s.fadaNivel ? `Fadinhas nível ${s.fadaNivel}` : 'Fadinhas', 'sold', s.danoSold]);
   l.sort((a, b) => b[2] - a[2]);
   const m = Math.max(1, l[0][2]);
   return h('div', { class: 'danos' }, l.map(([n, i, v]) => h('div', {}, ic(i), h('span', {}, n), h('div', { class: 'tira' }, h('b', { style: `width:${Math.max(2, v / m * 100)}%` })), h('em', {}, num(v)))));

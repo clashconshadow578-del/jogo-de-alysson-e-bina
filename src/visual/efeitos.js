@@ -1,5 +1,6 @@
 // Faíscas, cacos, números de dano, moedas voando, raios e tremores.
 // Cada função aqui responde a um aviso que as regras mandam (s.fx.nome).
+import { COR_NIVEL } from './modelos/fadas.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
 import { clarao } from './luz.js';
@@ -25,7 +26,7 @@ export class Efeitos {
     this.an = new Fila(40, ['x', 'z', 'R', 'T', 'r', 'g', 'b', 'y']);
     this.ri = new Fila(60, ['x', 'z', 'x2', 'z2', 'T']);
     this.fant = new Fila(80, ['x', 'z', 'k', 'e', 'f']);
-    this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
+    this.fundiu = 0; this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
   }
 
   faiscas(x, y, z, h, q, f = 4, s = 0.35, T = 0.45) {
@@ -67,6 +68,10 @@ export class Efeitos {
   disparo(tipo, x) { if (tipo === 6) return; this.recuo = 1; this.fa.novo({ x: x + 0.1, y: 1.3, z: -1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: 1, g: 0.75, b: 0.4, s: tipo === 2 ? 1.9 : 1.1 }); }
   contato(x, z) { this.cacos(x, 0.9, z, '#ffd0d8', 4, 4); this.faiscas(x, 1, z, '#ff4f6c', 5, 4, 0.5, 0.3); }
   soldado(q) { this.texto((q > 0 ? '+' : '') + q, this.hx, 3.1, 0, 1.15, q > 0 ? '#7cf0ff' : '#ff6a7c', 0.9); if (q > 0) this.faiscas(this.hx, 1, 0.5, '#a8f4ff', 14, 4, 0.5, 0.6); }
+  fusao(nivel) { // as fadinhas viram uma versão mais forte
+    const c = COR_NIVEL[nivel % COR_NIVEL.length]; this.fundiu = 1; this.anel(this.hx, 0.3, 5.5, c, 0.6); this.anel(this.hx, 0.3, 3, '#ffffff', 0.35); this.faiscas(this.hx, 1, 0.5, c, 46, 7, 0.6, 0.8);
+    clarao(this.hx, 2, 0.5, c, 11, 0.5); this.texto(`FUSÃO! NÍVEL ${nivel}`, this.hx * 0.4, 4.1, 0, 0.8, c === '#ffffff' ? '#ffd23c' : c, 1.5);
+  }
   dor(d) { this.texto('-' + num(d), this.hx, 2.7, 0.3, 1, '#ff4f5e', 0.8); this.tremer(0.28 + Math.min(0.5, d / 60)); }
   bloqueio() { this.anel(this.hx, 0, 2.4, '#cfe8ff', 0.3, 1); this.texto('BLOQUEOU', this.hx, 2.8, 0, 0.8, '#cfe8ff'); }
   fenix() { this.anel(this.hx, 0, 12, '#ff9a3c', 0.8); this.faiscas(this.hx, 1, 0, '#ff9a3c', 80, 9, 0.9, 1.1); this.tremer(1); clarao(this.hx, 2, 0, '#ff9a3c', 14, 1); }
@@ -88,7 +93,7 @@ export class Efeitos {
 
   // ---------- desenho ----------
   desenhar(dt, rola, L) { // rola = quanto o chão andou neste quadro; L = lotes da cena
-    this.treme = Math.max(0, this.treme - dt * 2.2); this.recuo = Math.max(0, this.recuo - dt * 11);
+    this.treme = Math.max(0, this.treme - dt * 2.2); this.recuo = Math.max(0, this.recuo - dt * 11); this.fundiu = Math.max(0, this.fundiu - dt * 2.5);
     const { fa, ca, nu, mo, an, ri, fant } = this;
     for (let i = 0; i < fa.max; i++) {
       if (fa.t[i] <= 0) continue;

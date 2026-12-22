@@ -10,6 +10,7 @@ import { apanhar, ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
 import { dadosChefe } from './diretor.js';
 import { sortearItem } from './itens.js';
+import { perderFadas } from './fadas.js';
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
@@ -64,7 +65,7 @@ export function moverChefe(s, dt) {
       s.perigos.splice(i, 1);
       s.fx.perigo(p);
       const dx = Math.abs(s.x - p.x);
-      if (dx < p.w + 0.35) { apanhar(s, p.d); if (s.modo === 'fim') return; if (s.soldados > 0) { const q = Math.min(s.soldados, 2); s.soldados -= q; s.fx.soldado(-q); } }
+      if (dx < p.w + 0.35) { apanhar(s, p.d); if (s.modo === 'fim') return; perderFadas(s, 2); }
     }
   }
 }

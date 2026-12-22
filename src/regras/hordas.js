@@ -6,6 +6,8 @@ import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
 import { apanhar } from './dano.js';
+import { ESCUDO_FADA } from '../conteudo/fadas.js';
+import { perderFadas } from './fadas.js';
 import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 
 // mut = mutações dele; sem dizer nada, sorteia (elite já é especial e não muta)
@@ -50,7 +52,7 @@ export function onda(s, qtd) {
 
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + Math.sqrt(Math.min(60, s.soldados)) * 0.2;
+  const larg = 0.75 + Math.sqrt(s.soldados) * 0.2;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
@@ -78,10 +80,7 @@ export function moverInimigos(s, dt, vel) {
     if (ez[i] > -0.7 && ez[i] < 1.2 && Math.abs(ex[i] - s.x) < (s.soldados > 0 ? larg : 0.75) + er[i]) {
       let dor = s.ed[i];
       ehp[i] = 0; s.fx.contato(ex[i], ez[i], tipo);
-      if (s.soldados > 0) { // soldado entra na frente
-        const q2 = Math.min(s.soldados, Math.max(Math.ceil(s.soldados * 0.03), Math.round(dor / 14)));
-        s.soldados -= q2; dor -= q2 * 14; s.fx.soldado(-q2);
-      }
+      if (s.soldados > 0) { const e = ESCUDO_FADA(s.fadaNivel); dor -= perderFadas(s, Math.max(1, Math.round(dor / e))) * e; } // a fadinha entra na frente
       if (dor > 0) apanhar(s, dor);
       if (s.modo === 'fim') return;
     } else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda

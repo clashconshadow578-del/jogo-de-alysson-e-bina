@@ -5,6 +5,7 @@ import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
 import { curar, multHeroi, recalcular } from './atributos.js';
 import { apanhar, moeda } from './dano.js';
+import { ganharFadas, perderFadas } from './fadas.js';
 
 export function sortearObjeto(s) {
   const r = s.rng, k = s.nObjeto++, esc = RITMO.hp(s.fase, s.ft / RITMO.duracao(s.fase)) * (1 + CAOS.vida * s.caos);
@@ -71,7 +72,7 @@ export function moverObjetos(s, dt, vel) {
 
 export function passarPortal(s, p) {
   for (const o of s.objetos) if (o.par === p.par) o.fora = true;
-  if (p.g === 'sold') { const a = s.soldados; s.soldados = Math.max(0, a + p.v); if (s.soldados !== a) s.fx.soldado(s.soldados - a); }
+  if (p.g === 'sold') { if (p.v > 0) ganharFadas(s, p.v); else perderFadas(s, -p.v); }
   else if (p.g === 'cura') curar(s, p.v);
   else { s.gate[p.g] = Math.max(-0.5, s.gate[p.g] + p.v / 100); recalcular(s); }
   s.fx.portal(p);

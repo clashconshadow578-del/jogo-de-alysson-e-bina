@@ -17,7 +17,7 @@ import { telaPausa, telaFim } from './telas/fim.js';
 import { telaItemCaiu, telaArmario } from './telas/itens.js';
 import { criarEntrada } from './controle/entrada.js';
 import { ligarAudio, tocar, somFx, volume, dormir } from './som/som.js';
-import { musica, clima } from './som/musica.js';
+import { musica, clima, agito } from './som/musica.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
 import { receberItem, equipar } from './progresso/itens.js';
@@ -128,7 +128,7 @@ function quadro(agora) {
     for (let r = anda; r > 0.0001 && s.modo !== 'fim'; r -= 1 / 60) passo(s, Math.min(r, 1 / 60));
     if (entrada.mexeu) hud.dica('');
     if ((relogioSalvar += dt) > 4) { relogioSalvar = 0; guardarMoedas(); }
-    hud.atualizar(s, dt);
+    hud.atualizar(s, dt); agito(s.n, dt);
     if (s.modo === 'fim') { modo = 'morrendo'; tMorte = 1.3; entrada.ativo = false; vibrar([90, 60, 160]); }
     else proximaEscolha();
   } else if (modo === 'morrendo') { anda = dt * 0.4; if ((tMorte -= real) <= 0) encerrar(); }

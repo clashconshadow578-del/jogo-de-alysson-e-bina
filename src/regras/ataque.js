@@ -1,4 +1,5 @@
 // Faz cada arma do grupo trabalhar. O comportamento de cada uma está em conteudo/armas/.
+import { FORCA_FUSAO } from '../conteudo/fadas.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { PISTA } from '../conteudo/fases.js';
@@ -23,12 +24,12 @@ export function atacar(s, dt) {
   if (s.ultAtivo > 0) BENCAOS[s.bencao].durante?.(s, dt);
 }
 
-// No máximo 12 balas por salva; o dano das fadinhas que sobraram é somado nelas.
+// Uma bala por fadinha; cada fusão deixa todas mais fortes.
 function fadinhas(s, dt, cad) {
   if (s.soldados <= 0 || (s.soldCd -= dt * 0.8 * cad) > 0) return;
   s.soldCd = Math.max(0, s.soldCd + 1);
-  const q = Math.min(12, s.soldados), larg = 0.6 + Math.sqrt(Math.min(60, s.soldados)) * 0.3;
-  const dano = 1.1 * multHeroi(s) * s.S.soldDano * (s.soldados / q);
+  const q = s.soldados, larg = 0.6 + Math.sqrt(q) * 0.3;
+  const dano = 1.1 * multHeroi(s) * s.S.soldDano * FORCA_FUSAO(s.fadaNivel);
   for (let i = 0; i < q; i++) {
     const x = s.x + (q === 1 ? 0.9 : (i / (q - 1) * 2 - 1) * larg);
     bala(s, B.soldado, clamp(x, -PISTA, PISTA), -0.2 - s.rng() * 1.2, 0, -28, dano, 0.2, s.S.perf, 1.6, 255);

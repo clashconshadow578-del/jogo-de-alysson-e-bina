@@ -18,6 +18,8 @@ import { peca, COR_RARIDADE } from './modelos/itens.js';
 import { MODELOS_MUTACOES, TINTA, CABECA } from './modelos/mutacoes.js';
 import { ITENS, ESPACOS } from '../conteudo/itens/index.js';
 import { MUTACOES } from '../conteudo/mutacoes.js';
+import { MAX_FADAS } from '../conteudo/fadas.js';
+import { COR_NIVEL, ENFEITES, enfeite } from './modelos/fadas.js';
 
 const NOME_PORTAL = { sold: 'FADAS', dano: 'DANO', cad: 'CADÊNCIA', cura: 'VIDA' };
 // aparência das balas: comprimento, largura, cor
@@ -29,6 +31,8 @@ const BALA = {
 const PONTO = { cabeca: [[0, 2.15, 0]], corpo: [[0, 0.95, -0.45]], asas: [[-0.95, 1.5, -0.35], [0.95, 1.5, -0.35]], mao: [[0.3, 1.15, 0.8]] };
 const RGB = COR_RARIDADE.map((c) => new THREE.Color(c).toArray());
 
+const RGB_NIVEL = COR_NIVEL.map((c) => new THREE.Color(c).toArray());
+
 export class Cena {
   constructor(canvas, fonte) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
@@ -38,7 +42,8 @@ export class Cena {
     const L = (this.L = {});
     L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
     L.heroi = new Lote(c, prilili(), mq, 1); L.asas = new Lote(c, asas(), material({ alfa: 0.55 }), 1, 4);
-    L.fadinha = new Lote(c, fadinha(), mq, 60); L.asinhas = new Lote(c, asas(), material({ alfa: 0.4 }), 60, 4);
+    L.fadinha = new Lote(c, fadinha(), mq, MAX_FADAS); L.asinhas = new Lote(c, asas(), material({ alfa: 0.4 }), MAX_FADAS, 4);
+    L.enfeites = ENFEITES.map((_, i) => new Lote(c, enfeite(i), mq, MAX_FADAS));
     L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
     L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
     L.chefes = {}; for (const k in MODELOS_CHEFES) L.chefes[k] = new Lote(c, MODELOS_CHEFES[k](), m, 1);
@@ -48,9 +53,9 @@ export class Cena {
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.inimigos, ...L.mut, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.enfeites, ...L.inimigos, ...L.mut, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
     this.mPeca = material({ quica: true, dois: true }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
-    this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(60);
+    this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(MAX_FADAS);
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
     this.escala = 1; this.lento = 0; this.quadros = 0; this.somaDt = 0;
     this.ajustar(); addEventListener('resize', () => this.ajustar());
@@ -132,16 +137,19 @@ export class Cena {
     }
     L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
-    const q = s ? Math.min(60, s.soldados) : 4;
+    // fadinhas: a cada fusão mudam de cor, crescem um pouco e ganham enfeites
+    const q = s ? s.soldados : 4, nv = s ? s.fadaNivel : 0, cn = RGB_NIVEL[nv % RGB_NIVEL.length], cresce = 1 + Math.min(0.4, nv * 0.03) + this.fx.fundiu * 0.35;
     for (let i = 0; i < q; i++) {
       let x, z, r = rot, e = 0.7;
-      if (s) { const a = i * 2.4 + 0.6, R = 1.15 + Math.sqrt(i) * 0.33; x = X + Math.cos(a) * R; z = 0.55 + Math.sin(a) * R * 0.62; }
+      if (s) { const a = i * 2.4 + 0.6, R = 1.2 + Math.sqrt(i) * 0.42; x = X + Math.cos(a) * R; z = 0.55 + Math.sin(a) * R * 0.62; e *= cresce; }
       else { x = [-1.5, 1.45, -2.5, 2.5][i]; z = [-0.6, -0.8, -1.9, -2.2][i]; r = -x * 0.25; e = 0.78; }
       if (Math.abs(this.fadaX[i] - x) > 6) this.fadaX[i] = x;
-      this.fadaX[i] += (x - this.fadaX[i]) * Math.min(1, dt * (13 - i * 0.12));
+      this.fadaX[i] += (x - this.fadaX[i]) * Math.min(1, dt * (13 - i * 0.4));
       const fx = Math.max(-5.3, Math.min(5.3, this.fadaX[i])), v = i % 3, yy = 0.16 + Math.sin(t * 4 + i) * 0.08;
-      L.fadinha.poe(fx, yy, z, e, r, fase + i * 1.7, 0, 0, [1, 0.86, 1][v], [1, 1, 0.88][v], [1, 1.12, 0.95][v]);
-      L.asinhas.poe(fx, yy, z, e, r, fase * 1.6 + i);
+      L.fadinha.poe(fx, yy, z, e, r, fase + i * 1.7, 0, 0, [1, 0.86, 1][v] * (0.6 + cn[0] * 0.4), [1, 1, 0.88][v] * (0.6 + cn[1] * 0.4), [1, 1.12, 0.95][v] * (0.6 + cn[2] * 0.4));
+      L.asinhas.poe(fx, yy, z, e, r, fase * 1.6 + i, 0, 0, cn[0], cn[1], cn[2]);
+      ENFEITES.forEach((d, k) => { if (nv >= d.desde) L.enfeites[k].poe(fx, yy, z, e, r, k === 2 ? fase * 1.6 + i : fase + i * 1.7, 0, 0, cn[0], cn[1], cn[2]); });
+      if (nv > 4) L.brilhos.poe(F.bola, fx, yy + 0.75, z - 0.3, 1.5 * e, 0, 1, Math.min(0.16, nv * 0.012), cn[0], cn[1], cn[2]);
       L.sombra.poe(F.risco, fx, 0.03, z, 1.05, 0, 1, 0.6, 0, 0, 0);
     }
     if (s) for (const w of s.armas) {
@@ -182,6 +190,7 @@ export class Cena {
       if (k === B.foguete) { L.foguete.poe(x, 0.9, z, 1.1, Math.atan2(s.bvx[i], s.bvz[i])); L.brilhos.poe(F.bola, x, 0.9, z + 0.6, 1.25, 0, 1, 0.9, 1, 0.5, 0.15); continue; }
       if (k === B.bumerangue) { L.bumerangue.poe(x, 0.8, z, Math.min(2.4, s.br[i] * 1.5), 0, t * 16); L.brilhos.poe(F.bola, x, 0.8, z, s.br[i] * 2.4, 0, 1, 0.35, 1, 0.65, 0.2); continue; }
       const c = BALA[k], f = 1 + Math.min(1, s.bp[i] * 0.12);
+      if (k === B.soldado && s.fadaNivel) { const n = RGB_NIVEL[s.fadaNivel % RGB_NIVEL.length], g = 1 + Math.min(0.9, s.fadaNivel * 0.06); L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f * g, 0, c[1] / c[0] * 1.5, 1.35, n[0] * 0.9, n[1] * 0.9, n[2] * 0.9); continue; }
       L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f, Math.atan2(s.bvx[i], s.bvz[i]), c[1] / c[0] * 1.5, 1.35, c[2], c[3], c[4]);
     }
     for (let i = 0; i < s.tn; i++) { // magia inimiga: sempre rosa-choque, para nunca confundir com a sua
