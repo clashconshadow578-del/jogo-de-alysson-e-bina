@@ -9,32 +9,33 @@ import { Efeitos } from './efeitos.js';
 import { prilili, asas, fadinha } from './modelos/prilili.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { MODELOS_CHEFES } from './modelos/chefes.js';
-import { MODELOS_OBJETOS as O } from './modelos/objetos.js';
+import { TK } from '../regras/tiros.js';
+import { MODELOS_OBJETOS as O, modeloEscuro } from './modelos/objetos.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
-import { B } from '../regras/balas.js';
 import { MAX_INI } from '../regras/memoria.js';
+import { RITMO } from '../conteudo/ritmo.js';
 import { num } from '../telas/formato.js';
 import { peca, COR_RARIDADE } from './modelos/itens.js';
 import { MODELOS_MIMOS } from './modelos/mimos.js';
 import { MIMOS } from '../conteudo/mimos.js';
 import { MODELOS_MUTACOES, TINTA, CABECA } from './modelos/mutacoes.js';
-import { ITENS, ESPACOS } from '../conteudo/itens/index.js';
+import { ITENS, ESPACOS, conjuntoCompleto } from '../conteudo/itens/index.js';
 import { MUTACOES } from '../conteudo/mutacoes.js';
 import { MAX_FADAS } from '../conteudo/fadas.js';
-import { COR_NIVEL, ENFEITES, enfeite } from './modelos/fadas.js';
+import { FORMAS, formaDe, estrelasDe } from '../conteudo/formas.js';
+import { VISUAL, asasForma, enfeiteForma } from './modelos/fadas.js';
+import { Arsenal, ARCO } from './arsenal.js';
+import { desenharAura, desenharConjunto, encantoDe, jeitos } from './auras.js';
+import { RELIQUIA } from './magias.js';
 
 const NOME_PORTAL = { sold: 'FADAS', dano: 'DANO', cad: 'CADÊNCIA', cura: 'VIDA' };
-// aparência das balas: comprimento, largura, cor
-const BALA = {
-  [B.bala]: [1.5, 0.3, 1, 0.62, 0.2], [B.chumbo]: [1.0, 0.38, 1, 0.42, 0.16], [B.drone]: [0.9, 0.6, 0.5, 1, 0.25], [B.soldado]: [1.1, 0.26, 0.35, 0.85, 1], [B.osso]: [0.9, 0.5, 1, 0.9, 0.7],
-};
-
-// ponto de cada peça no corpo da Prilili, para o brilho das raras
-const PONTO = { cabeca: [[0, 2.15, 0]], corpo: [[0, 0.95, -0.45]], asas: [[-0.95, 1.5, -0.35], [0.95, 1.5, -0.35]], mao: [[0.3, 1.15, 0.8]] };
-const RGB = COR_RARIDADE.map((c) => new THREE.Color(c).toArray());
-
+const rgb = (h) => new THREE.Color(h).toArray();
+const FLUTUA = { caveirao: [0.3, 0.35], trovoada: [1.1, 0.4], olhao: [0.9, 0.45], polvo: [0.25, 0.2] }; // chefões que não pisam no chão: altura e balanço
 const RGB_MIMO = Object.fromEntries(Object.entries(MIMOS).map(([k, m]) => [k, new THREE.Color(m.cor).toArray()]));
-const RGB_NIVEL = COR_NIVEL.map((c) => new THREE.Color(c).toArray());
+// tiro inimigo: figura, tamanho, giro (0 = aponta para onde vai), cor. A ordem é a de TK em regras/tiros.js
+const TIRO = [[F.bola, 0.75, 0, 1, 0.75, 0.85], [F.redemoinho, 0.95, 9, 1, 0.95, 0.75], [F.flor, 0.8, 3, 0.75, 1, 0.35], [F.coracao, 0.85, 0, 1, 0.75, 0.85], [F.cristal, 0.85, 0, 1, 0.9, 0.35], [F.raio, 0.95, 0, 0.6, 1, 0.5], [F.runa, 0.85, 7, 1, 0.85, 0.6], [F.floco, 0.95, 4, 0.85, 0.97, 1], [F.caveira, 1.1, 5, 0.9, 0.97, 1]];
+const COR_FORMA = FORMAS.map((f) => [rgb(VISUAL[f.id].cor), rgb(VISUAL[f.id].cor2)]);
+const COR_REL = Object.fromEntries(Object.entries(RELIQUIA).map(([k, [f, c]]) => [k, [F[f], ...rgb(c)]]));
 
 export class Cena {
   constructor(canvas, fonte) {
@@ -46,32 +47,47 @@ export class Cena {
     L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
     L.heroi = new Lote(c, prilili(), mq, 1); L.asas = new Lote(c, asas(), material({ alfa: 0.55 }), 1, 4);
     L.fadinha = new Lote(c, fadinha(), mq, MAX_FADAS); L.asinhas = new Lote(c, asas(), material({ alfa: 0.4 }), MAX_FADAS, 4);
-    L.enfeites = ENFEITES.map((_, i) => new Lote(c, enfeite(i), mq, MAX_FADAS));
     L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
+    L.gas = {}; INIMIGOS.forEach((d, k) => { if (d.passa) L.gas[k] = new Lote(c, MODELOS_INIMIGOS[d.id](), material({ alfa: 0.22, quica: true }), 400, 4); }); // versão transparente
     L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
     L.mimos = Object.fromEntries(Object.keys(MIMOS).map((k) => [k, new Lote(c, MODELOS_MIMOS[k](), mq, 4)]));
     L.chefes = {}; for (const k in MODELOS_CHEFES) L.chefes[k] = new Lote(c, MODELOS_CHEFES[k](), m, 1);
     L.arco = new Lote(c, O.arco(), m, 12); L.painel = new Lote(c, O.painel(), material({ alfa: 0.4 }), 12, 5);
-    for (const k of ['bau', 'barricada', 'barril', 'idolo']) L[k] = new Lote(c, O[k](), m, 16);
-    L.moeda = new Lote(c, O.moeda(), m, 300); L.foguete = new Lote(c, O.foguete(), m, 160); L.bumerangue = new Lote(c, O.bumerangue(), m, 160);
+    L.pino = new Lote(c, O.pino(), m, 80); for (const k of ['bau', 'barricada', 'barril', 'idolo']) L[k] = new Lote(c, O[k](), m, 16);
+    L.moeda = new Lote(c, O.moeda(), m, 300); L.escuro = new Lote(c, modeloEscuro(), m, 8); L.peixinho = new Lote(c, MODELOS_INIMIGOS.peixe(), m, 80);
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.enfeites, ...L.inimigos, ...L.mut, ...Object.values(L.mimos), ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.inimigos, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), ...Object.values(L.chefes), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
+    this.arsenal = new Arsenal(c, this.lotes); this.formas = {};
     this.mPeca = material({ quica: true, dois: true }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
     this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(MAX_FADAS);
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
     this.escala = 1; this.lento = 0; this.quadros = 0; this.somaDt = 0;
-    this.ajustar(); addEventListener('resize', () => this.ajustar());
+    this.ajustar(); addEventListener('resize', () => this.ajustar()); this.aquecer();
+  }
+
+  // Prepara todos os desenhos da placa de vídeo no começo, para o jogo não engasgar quando aparecer um mapa ou um item novo.
+  aquecer() {
+    const enc = encantoDe('osso_cabeca', 4), g = O.caco(), extra = [material({ encanto: enc }), material({ quica: true, dois: true, encanto: enc }), material({ dois: true, encanto: enc })].map((m) => { const o = new THREE.Mesh(g, m); o.visible = false; this.cena.add(o); return o; });
+    this.r.compileAsync?.(this.cena, this.cam).catch(() => {}).then(() => extra.forEach((o) => this.cena.remove(o)));
+  }
+
+  // O corpo de cada forma das fadinhas só vira malha quando ela aparece.
+  forma(i) {
+    if (this.formas[i]) return this.formas[i];
+    const { enc, cor, cor2 } = VISUAL[FORMAS[i].id], novo = (g, m) => { const l = new Lote(this.cena, g, m, MAX_FADAS); this.lotes.push(l); return l; };
+    return (this.formas[i] = { asas: novo(asasForma(i), material({ dois: true, encanto: { forma: enc, forca: 0.7, tam: 1.3, vel: 1.2, a: cor, b: cor2 } })), enf: novo(enfeiteForma(i), material({ quica: true, dois: true })) });
   }
 
   // Troca a roupa da Prilili. As peças só viram malha na primeira vez que aparecem.
   vestir(save) {
     this.roupa = Object.keys(ESPACOS).map((espaco) => {
       const id = save.equip[espaco], rar = id ? save.itens[id] : 0, k = id ? id + rar : espaco;
-      if (!(k in this.pecas)) { const g = peca(espaco, id && ITENS[id].conjunto.id, rar); this.pecas[k] = g && new Lote(this.cena, g, this.mPeca, 1); if (g) this.lotes.push(this.pecas[k]); }
-      return { espaco, lote: this.pecas[k], rar, tem: !!id };
+      if (!(k in this.pecas)) { const g = peca(espaco, id && ITENS[id].conjunto.id, rar), enc = id && encantoDe(id, rar); this.pecas[k] = g && new Lote(this.cena, g, enc ? material({ quica: true, dois: true, encanto: enc }) : this.mPeca, 1); if (g) this.lotes.push(this.pecas[k]); }
+      return { espaco, id, lote: this.pecas[k], rar, tem: !!id };
     });
+    this.conjunto = conjuntoCompleto(save.equip);
     this.asaPropria = !this.roupa.some((r) => r.espaco === 'asas' && r.tem);
   }
 
@@ -112,13 +128,13 @@ export class Cena {
     const antes = this.rol; this.rol = s ? s.dist : this.rol + dt * 0.8;
     const rola = Math.max(0, Math.min(1, this.rol - antes));
     this.camera(dt, s, menu); atualizarLuzes(dt);
-    this.cenario.desenhar(this.rol, t, L.brilhos);
+    this.cenario.desenhar(this.rol, t, L.brilhos, dt);
     fx.hx = X; fx.vivos = s ? s.n : 0;
     U.uHeroi.value.set(X, 0, 0);
 
     const vira = Math.PI * (1 - this.menu), inclina = s ? s.vx * 0.045 : Math.sin(t * 0.8) * 0.18, morto = s && s.modo === 'fim';
     if (!morto) this.grupo(L, t, s, X, vira + inclina, dt);
-    if (s) { this.monstros(L, s); this.balas(L, s, t); this.objetos(L, s, t); this.avisos(L, s); }
+    if (s) { if (!morto) this.estados(L, s, t, X); this.monstros(L, s); this.arsenal.feixes(L, s, t, X); this.balas(L, s, t); this.objetos(L, s, t); this.avisos(L, s); }
     fx.desenhar(dt, s ? rola : 0, L);
     for (const l of this.lotes) l.envia();
     this.r.render(this.cena, this.cam);
@@ -130,79 +146,99 @@ export class Cena {
     L.heroi.poe(X, y, this.fx.recuo * 0.12, 1.18, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
     if (this.asaPropria) L.asas.poe(X, y, 0, 1.18, rot, fase * 1.6);
     const sr = Math.sin(rot), cr = Math.cos(rot);
-    for (const { espaco, lote, rar, tem } of this.roupa) {
+    for (const { espaco, id, lote, rar, tem } of this.roupa) {
       if (lote) lote.poe(X, y, espaco === 'asas' ? 0 : this.fx.recuo * 0.12, 1.18, rot, espaco === 'asas' ? fase * 1.6 : fase, 0, 0, 1, 1, 1, espaco === 'asas' ? 1 : bate);
-      if (!tem || rar < 3) continue; // épico e lendário soltam luz
-      const c = RGB[rar], f = (rar - 2) * (espaco === 'corpo' ? 0.045 : 0.075) * (0.85 + Math.sin(t * 5 + espaco.length) * 0.15);
-      for (const [px, py, pz] of PONTO[espaco]) {
-        const x = X + (px * cr + pz * sr) * 1.18, z = (pz * cr - px * sr) * 1.18; L.brilhos.poe(F.bola, x, y + py * 1.18, z, 1.5, 0, 1, f, c[0], c[1], c[2]);
-        if (rar > 3 && Math.random() < dt * 7) this.fx.faiscas(x, y + py * 1.18, z, COR_RARIDADE[rar], 1, 1.1, 0.24, 0.8);
-      }
+      if (tem) desenharAura(L, id, rar, t, X, y, 0, sr, cr);
     }
+    if (this.conjunto) desenharConjunto(L, this.conjunto, t, X, 0);
     L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
-    // fadinhas: a cada fusão mudam de cor, crescem um pouco e ganham enfeites
-    const q = s ? s.soldados : 4, nv = s ? s.fadaNivel : 0, cn = RGB_NIVEL[nv % RGB_NIVEL.length], cresce = 1 + Math.min(0.4, nv * 0.03) + this.fx.fundiu * 0.35;
+    // fadinhas: a cada fusão viram outra forma, com asa, enfeite e brilho próprios
+    const q = s ? s.soldados : 4, nv = s ? s.fadaNivel : 0, cresce = 1 + Math.min(0.35, nv * 0.025) + this.fx.fundiu * 0.35;
     for (let i = 0; i < q; i++) {
       let x, z, r = rot, e = 0.7;
       if (s) { const a = i * 2.4 + 0.6, R = 1.2 + Math.sqrt(i) * 0.42; x = X + Math.cos(a) * R; z = 0.55 + Math.sin(a) * R * 0.62; e *= cresce; }
       else { x = [-1.5, 1.45, -2.5, 2.5][i]; z = [-0.6, -0.8, -1.9, -2.2][i]; r = -x * 0.25; e = 0.78; }
       if (Math.abs(this.fadaX[i] - x) > 6) this.fadaX[i] = x;
       this.fadaX[i] += (x - this.fadaX[i]) * Math.min(1, dt * (13 - i * 0.4));
-      const fx = Math.max(-5.3, Math.min(5.3, this.fadaX[i])), v = i % 3, yy = 0.16 + Math.sin(t * 4 + i) * 0.08;
-      L.fadinha.poe(fx, yy, z, e, r, fase + i * 1.7, 0, 0, [1, 0.86, 1][v] * (0.6 + cn[0] * 0.4), [1, 1, 0.88][v] * (0.6 + cn[1] * 0.4), [1, 1.12, 0.95][v] * (0.6 + cn[2] * 0.4));
-      L.asinhas.poe(fx, yy, z, e, r, fase * 1.6 + i, 0, 0, cn[0], cn[1], cn[2]);
-      ENFEITES.forEach((d, k) => { if (nv >= d.desde) L.enfeites[k].poe(fx, yy, z, e, r, k === 2 ? fase * 1.6 + i : fase + i * 1.7, 0, 0, cn[0], cn[1], cn[2]); });
-      if (nv > 4) L.brilhos.poe(F.bola, fx, yy + 0.75, z - 0.3, 1.5 * e, 0, 1, Math.min(0.16, nv * 0.012), cn[0], cn[1], cn[2]);
-      L.sombra.poe(F.risco, fx, 0.03, z, 1.05, 0, 1, 0.6, 0, 0, 0);
+      this.fada(L, t, i, Math.max(-5.3, Math.min(5.3, this.fadaX[i])), 0.16 + Math.sin(t * 4 + i) * 0.08, z, e, r, fase, nv);
     }
-    if (s) for (const w of s.armas) {
-      if (w.id === 'serras' && w.qtd) for (let p = 0; p < w.qtd * (w.evo ? 2 : 1); p++) { const fora = p >= w.qtd, a = (fora ? -s.girar : s.girar) + p / w.qtd * 6.283, R = w.raio * (fora ? 1.9 : 1); L.serra.poe(X + Math.cos(a) * R, 0.75, Math.sin(a) * R, w.r * 1.9, 0, t * 18); L.sombra.poe(F.risco, X + Math.cos(a) * R, 0.03, Math.sin(a) * R, w.r * 2.4, 0, 1, 0.4, 0, 0, 0); }
-      if (w.id === 'laser' && w.ativo > 0) { const k = Math.min(1, w.ativo * 6) * (0.9 + Math.sin(t * 60) * 0.1); L.brilhos.poe(F.risco, X, 1.1, -30, 66, 0, w.larg * 5 / 66 * k, 1.5, 1, 0.25, 0.7); L.brilhos.poe(F.risco, X, 1.15, -30, 64, 0, w.larg * 1.9 / 64 * k, 2, 1, 0.8, 0.95); L.brilhos.poe(F.bola, X, 1.2, -1.2, 1.5 * k, 0, 1, 0.7, 1, 0.4, 0.8); }
-      if (w.id === 'drone') for (let p = 0; p < 2; p++) L.brilhos.poe(F.bola, X + Math.cos(t * 2.5 + p * 3.14) * 1.5, 2 + Math.sin(t * 4 + p) * 0.25, Math.sin(t * 2.5 + p * 3.14) * 0.9, 0.85, 0, 1, 1, 0.6, 1, 0.3);
-    }
-    if (s && s.reliquias.escudo && s.escudoCd <= 0) L.brilhos.poe(F.anel, X, 0.9, 0, 2.5, 0, 1, 0.45, 0.6, 0.8, 1);
+    if (s) { this.arsenal.flutuar(L, s, t, X); if (s.reliquias.escudo && s.escudoCd <= 0) L.brilhos.poe(F.anel, X, 0.9, 0, 2.5, 0, 1, 0.45, 0.6, 0.8, 1); }
+  }
+
+  fada(L, t, i, x, y, z, e, r, fase, nv) {
+    const f = formaDe(nv), [c, d] = COR_FORMA[f], v = i % 3, tinta = f ? 0.45 : 0;
+    L.fadinha.poe(x, y, z, e, r, fase + i * 1.7, 0, 0, [1, 0.86, 1][v] * (1 - tinta + c[0] * tinta), [1, 1, 0.88][v] * (1 - tinta + c[1] * tinta), [1, 1.12, 0.95][v] * (1 - tinta + c[2] * tinta));
+    L.sombra.poe(F.risco, x, 0.03, z, 1.05, 0, 1, 0.6, 0, 0, 0);
+    if (!f) { L.asinhas.poe(x, y, z, e, r, fase * 1.6 + i); return; }
+    const k = this.forma(f), { figura, jeito } = VISUAL[FORMAS[f].id], est = estrelasDe(nv);
+    k.asas.poe(x, y, z, e * 0.85, r, fase * 1.6 + i); k.enf.poe(x, y, z, e, r, fase + i * 1.7);
+    L.brilhos.poe(F.bola, x, y + 0.9 * e, z, 2 * e, 0, 1, 0.055, c[0], c[1], c[2]);
+    for (let j = 0; j < 2; j++) { const [dx, dy, dz, a] = jeitos[jeito](t + i * 0.7, j, 2, 0.75), p = j ? c : d; L.brilhos.poe(F[figura], x + dx * e, y + (1.2 + dy) * e, z + dz * e, 0.42 * e, t + i, 1, a * 0.9, p[0], p[1], p[2]); }
+    for (let j = 0; j < Math.min(3, est); j++) L.brilhos.poe(F.estrela, x + (j - (Math.min(3, est) - 1) / 2) * 0.24, y + 2.7 * e, z, 0.24, t, 1, 1, 1, 0.8, 0.2); // já deu a volta em todas as formas
+  }
+
+  // Efeitos dos itens e relíquias que ficam ligados o tempo todo
+  estados(L, s, t, X) {
+    if (s.glace) { const R = s.glace * 2 * (1 + Math.sin(t * 2) * 0.02); L.chao.poe(F.poca, X, 0.035, 0, R, t * 0.12, 1, 0.75, 1, 0.62, 0.84); L.chao.poe(F.poca, X, 0.04, 0, R * 0.62, -t * 0.2, 1, 0.7, 1, 0.9, 0.96); }
+    if (s.bolha) { const p = 1 + Math.sin(t * 3) * 0.04; L.brilhos.poe(F.bolha, X, 1.25, 0, 3.5 * p, Math.sin(t) * 0.2, 2 - p, 0.9, 0.6, 0.98, 1); }
+    if (s.acucar > 0.4) { const k = s.acucar; for (let i = 0; i < 6; i++) { const c = ARCO[(i + Math.floor(t * 6)) % 7]; L.brilhos.poe(F.gota, X + Math.sin(i * 2.1) * 0.5, 0.7 + (i % 3) * 0.5, 0.9 + ((t * 5 + i * 0.4) % 1.2), 0.7 * k, 0, 0.35, k, c[0], c[1], c[2]); } }
+    if (s.radar) for (let i = 0; i < s.n; i++) if (s.eid[i] === s.radar && s.ehp[i] > 0) { const e = s.eesc[i], z = s.ez[i], x = s.ex[i]; L.chao.poe(F.circulo, x, 0.09, z, 2.2 * e, t * 3, 1, 0.9, 1, 0.65, 0.15); L.brilhos.poe(F.anel, x, 1 * e, z, 1.9 * e, 0, 1, 0.9, 1, 0.3, 0.85); for (let k = 0; k < 4; k++) { const a = k * 1.571 + t * 2; L.brilhos.poe(F.gota, x + Math.sin(a) * 1.25 * e, 1 * e + Math.cos(a) * 1.25 * e, z, 0.4, -a, 0.8, 1, 1, 0.75, 0.2); } break; }
+    const rel = Object.keys(s.reliquias); // cada relíquia acena com a figura dela, uma de cada vez
+    if (rel.length) { const T = 1.6, p = (t / T) % 1, id = rel[Math.floor(t / T) % rel.length], [f, r, g, b] = COR_REL[id], a = Math.sin(p * Math.PI); L.brilhos.poe(f, X - 1.05, 1.5 + p * 1.1, 0.3, 0.55, Math.sin(t * 2) * 0.25, 1, a, r, g, b); L.brilhos.poe(F.bola, X - 1.05, 1.5 + p * 1.1, 0.3, 1.1, 0, 1, a * 0.3, r, g, b); }
+    if (s.reliquias.fenix && !s.fenixUsada) L.brilhos.poe(F.chama, X, 2.95 + Math.sin(t * 5) * 0.05, -0.1, 0.5, 0, 1, 0.8, 1, 0.55, 0.15);
+    if (s.reliquias.pimenta && s.vida < s.S.vida * 0.6) for (let i = 0; i < 3; i++) L.brilhos.poe(F.chama, X + (i - 1) * 0.35, 2.5 + Math.sin(t * 9 + i) * 0.08, -0.1, 0.6 * (1.4 - s.vida / s.S.vida), 0, 1, 0.9, 1, 0.25, 0.1);
   }
 
   monstros(L, s) {
     for (let i = 0; i < s.n; i++) {
       if (s.ehp[i] <= 0) continue;
-      const k = s.etipo[i], el = s.eelite[i], e = s.eesc[i], z = s.ez[i], x = s.ex[i], mut = s.emut[i], fase = s.efase[i] * 1.4, alt = 1 - s.eflash[i] * 0.09;
+      const k = s.etipo[i], el = s.eelite[i], e = s.eesc[i], y = s.ey[i], z = s.ez[i], x = s.ex[i], mut = s.emut[i], fase = s.efase[i] * 1.4, alt = 1 - s.eflash[i] * 0.09;
       let r = el ? 1.5 : 1, g = el ? 0.95 : 1, b = el ? 0.6 : 1;
       if (mut) for (let q = 0, [cy, cz, cr] = CABECA[INIMIGOS[k].id]; mut >> q; q++) {
         if (!(mut >> q & 1)) continue;
         const d = MUTACOES[q], c = TINTA[d.id]; r *= c[0]; g *= c[1]; b *= c[2];
         if (d.casca && !s.ecasca[i]) continue; // a casca já quebrou
-        L.mut[q].poe(x, cy * e, z + cz * e, cr * e, 0, fase, s.eflash[i], 0, 1, 1, 1, alt);
+        L.mut[q].poe(x, y + cy * e, z + cz * e, cr * e, 0, fase, s.eflash[i], 0, 1, 1, 1, alt);
         if (d.id === 'turbo') L.brilhos.poe(F.risco, x, 0.5 * e, z - 1.1, 2.6, 0, 0.3, 0.5, 1, 0.8, 0.15);
       }
-      L.inimigos[k].poe(x, 0, z, e, 0, fase, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, r, g, b, alt);
+      const d = INIMIGOS[k], gas = d.passa?.(s, i); if (d.id === 'gargula' && s.ecd[i] < 99) { r *= 0.55; g *= 0.55; b *= 0.6; } // dormindo: pedra escura
+      (gas ? L.gas[k] : L.inimigos[k]).poe(x, y, z, e, 0, fase, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, r, g, b, alt);
+      this.marca(L, s, i, d.id, x, y, z, e);
       if (z > -46) L.sombra.poe(F.risco, x, 0.025, z, s.er[i] * 3.1, 0, 1, 0.6, 0, 0, 0);
+      if (s.ecasca[i] && !mut) L.brilhos.poe(F.bolha, x, y + 0.75 * e, z, s.er[i] * 3.4, 0, 1, 0.55, 0.55, 0.95, 1);
       if (el) { L.chao.poe(F.anel, x, 0.06, z, 3.6, 0, 1, 0.8, 1, 0.7, 0.15); if (s.ehp[i] < s.emax[i]) { const v = s.ehp[i] / s.emax[i]; L.letras.poe(num(s.ehp[i]), x, 4.3, z, 1.1, 1, 0.35 + v * 0.5, 0.3); } }
     }
     const b = s.chefe;
     if (b) {
-      const ent = b.entrando ? 1 : 0, y = b.d.id === 'caveirao' ? 0.3 + Math.sin(b.anim * 1.7) * 0.35 : 0;
+      const ent = b.entrando ? 1 : 0, [alto, bal] = FLUTUA[b.d.id] || [0, 0], y = alto + Math.sin(b.anim * 1.7) * bal + (b.pulo || 0);
       L.chefes[b.d.id].poe(b.x, y, b.z, 1.08 + (b.furia ? Math.sin(b.anim * 14) * 0.012 : 0), b.x * -0.05, b.anim * (b.furia ? 4.6 : 3) * (1 + ent), b.flash * 0.2, 0, b.furia ? 1.25 : 1, b.furia ? 0.8 : 1, b.furia ? 0.8 : 1);
       L.sombra.poe(F.risco, b.x, 0.03, b.z, b.r * 4.6, 0, 1.15, 0.85, 0, 0, 0);
     }
   }
 
+  marca(L, s, i, id, x, y, z, e) { // sinal de quem está prestes a fazer alguma coisa
+    if (id === 'carvao' && s.ecd[i] >= 99) { L.brilhos.poe(F.chama, x, 1.6 * e, z, 2.6 * e, 0, 1, 0.75, 1, 0.42, 0.1); L.brilhos.poe(F.bola, x, 1 * e, z, 3.4 * e, 0, 1, 0.4, 1, 0.35, 0.08); }
+    else if (id === 'ogro' && s.ecd[i] >= 50 && s.ecd[i] < 99) L.chao.poe(F.circulo, x, 0.08, z + e, 2 + (s.ecd[i] - 50) * 2.4, s.ecd[i] * 4, 1, 0.9, 1, 0.5, 0.15);
+    else if (id === 'rato' && s.ecd[i] >= 50 && s.ecd[i] < 99) L.letras.poe('!', x, y + 1.5 * e, z, 0.9, 1, 0.85, 0.2);
+    else if (id === 'ladrao') { const t = this.t; for (let k = 0; k < 5; k++) { const a = t * 2 + k * 1.257; L.brilhos.poe(F.estrela, x + Math.cos(a) * 1.3, 1.2 + Math.sin(t * 3 + k) * 0.6, z + Math.sin(a) * 1.3, 0.5, a, 1, 1, 1, 0.8, 0.25); } L.chao.poe(F.circulo, x, 0.08, z, 4.4, t, 1, 0.9, 1, 0.75, 0.2); }
+  }
+
   balas(L, s, t) {
-    for (let i = 0; i < s.bn; i++) {
-      const k = s.bk[i], x = s.bx[i], z = s.bz[i];
-      const evo = s.armas[s.bw[i]]?.evo; // bala de arma evoluída sai maior e mais clara
-      if (k === B.foguete) { L.foguete.poe(x, 0.9, z, evo ? 1.8 : 1.1, Math.atan2(s.bvx[i], s.bvz[i])); L.brilhos.poe(F.bola, x, 0.9, z + 0.6, 1.25, 0, 1, 0.9, 1, 0.5, 0.15); continue; }
-      if (k === B.bumerangue) { L.bumerangue.poe(x, 0.8, z, Math.min(2.4, s.br[i] * 1.5), 0, t * 16); L.brilhos.poe(F.bola, x, 0.8, z, s.br[i] * 2.4, 0, 1, 0.35, 1, 0.65, 0.2); continue; }
-      const c = BALA[k], f = 1 + Math.min(1, s.bp[i] * 0.12);
-      if (k === B.soldado && s.fadaNivel) { const n = RGB_NIVEL[s.fadaNivel % RGB_NIVEL.length], g = 1 + Math.min(0.9, s.fadaNivel * 0.06); L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f * g, 0, c[1] / c[0] * 1.5, 1.35, n[0] * 0.9, n[1] * 0.9, n[2] * 0.9); continue; }
-      L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f * (evo ? 1.5 : 1), Math.atan2(s.bvx[i], s.bvz[i]), c[1] / c[0] * 1.5, 1.35, evo ? c[2] * 0.6 + 0.4 : c[2], evo ? c[3] * 0.5 + 0.12 : c[3], evo ? c[4] * 0.5 + 0.5 : c[4]);
+    for (let i = 0; i < s.bn; i++) this.arsenal.bala(L, s, i, t);
+    for (let i = 0; i < s.tn; i++) { // tiro inimigo: sempre com a bola rosa-choque, para nunca confundir com o seu; o miolo mostra de quem é
+      const x = s.tx[i], z = s.tz[i], p = 1 + Math.sin(t * 18 + i) * 0.12, k = s.tk[i], [f, tam, gira, r, g, b] = TIRO[k], q = s.tr[i] / 0.3;
+      L.brilhos.poe(F.bola, x, 0.9, z, 1.55 * p * q, 0, 1, 0.85, 1, 0.1, 0.4); if (k === TK.magia) L.brilhos.poe(F.bola, x, 0.9, z, 0.75 * p, 0, 1, 1.3, 1, 0.75, 0.85);
+      else L.brilhos.poe(f, x, 0.95, z, tam * q, gira ? t * gira + i : -Math.atan2(s.tvx[i], -s.tvz[i]), 1, 1, r, g, b);
+      L.chao.poe(F.risco, x, 0.05, z, 1.4 * q, 0, 1, 0.4, 1, 0.1, 0.35);
     }
-    for (let i = 0; i < s.tn; i++) { // magia inimiga: sempre rosa-choque, para nunca confundir com a sua
-      const x = s.tx[i], z = s.tz[i], p = 1 + Math.sin(t * 18 + i) * 0.12;
-      L.brilhos.poe(F.bola, x, 0.9, z, 1.55 * p, 0, 1, 0.85, 1, 0.1, 0.4); L.brilhos.poe(F.bola, x, 0.9, z, 0.75 * p, 0, 1, 1.3, 1, 0.75, 0.85);
-      L.chao.poe(F.risco, x, 0.05, z, 1.4, 0, 1, 0.4, 1, 0.1, 0.35);
+    for (const a of s.zonas) { // chão queimando ou com esporos
+      if (a.espera > 0) continue;
+      const k = Math.min(1, a.t * 2, (a.T - a.t) * 5 + 0.2), fogo = a.tipo === 'fogo', R = a.r * 2.3 * k;
+      if (fogo) { L.chao.poe(F.poca, a.x, 0.05, a.z, R, a.x, 1, 0.95, 1, 0.28, 0.06); L.chao.poe(F.anel, a.x, 0.06, a.z, R * 0.95, 0, 1, 1, 1, 0.75, 0.2); for (let i = 0; i < 1 + a.r * 4; i++) { const q = i * 2.4 + a.x, d = (i % 3) / 3 * a.r; L.brilhos.poe(F.chama, a.x + Math.cos(q) * d, 0.4, a.z + Math.sin(q) * d, (0.7 + 0.25 * Math.sin(t * 9 + i * 2)) * k * (0.6 + a.r * 0.5), 0, 1, 1, 1, i % 2 ? 0.75 : 0.35, 0.1); } }
+      else { L.chao.poe(F.poca, a.x, 0.05, a.z, R, a.x + t * 0.3, 1, 0.8, 0.5, 0.85, 0.15); L.chao.poe(F.anel, a.x, 0.06, a.z, R * 0.95, 0, 1, 1, 0.85, 0.35, 1); for (let i = 0; i < 6; i++) { const p = (t * 0.5 + i / 6) % 1, q = i * 2.4; L.brilhos.poe(i % 2 ? F.bolha : F.bola, a.x + Math.cos(q) * a.r * 0.7, p * 1.6, a.z + Math.sin(q) * a.r * 0.7, 0.6, 0, 1, (1 - p) * 0.8, 0.75, 1, 0.3); } }
     }
+    if (s.preso > 0) { const k = Math.min(1, s.preso * 3); L.brilhos.poe(F.redemoinho, s.x, 0.9, 0.2, 2.2, t * 6, 1, 0.8 * k, 0.75, 0.95, 1); L.chao.poe(F.teia, s.x, 0.06, 0, 2.6, t, 1, 0.8 * k, 0.85, 0.95, 1); }
   }
 
   objetos(L, s, t) {
@@ -212,14 +248,19 @@ export class Cena {
         const bom = p.v > 0, cura = p.g === 'cura', [r, g, b] = !bom ? [1, 0.1, 0.18] : cura ? [0.25, 1, 0.4] : [0.12, 0.6, 1];
         L.arco.poe(p.x, 0, z, 1, 0, 0, 0, 0, 0.7 + r * 0.4, 0.7 + g * 0.4, 0.7 + b * 0.4); L.painel.poe(p.x, 0, z, 1, 0, 0, f, 0, r, g, b, 1 + Math.sin(t * 5 + p.x) * 0.02);
         L.chao.poe(F.risco, p.x, 0.05, z + 0.8, 5, 0, 1, 0.55, r, g, b);
-        const pct = p.g === 'dano' || p.g === 'cad' ? '%' : '';
-        const txt = (bom ? '+' : '-') + num(Math.abs(p.v)) + pct; // número grande encolhe para caber no portal
-        L.letras.poe(txt, p.x, 1.95, z, (1.55 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1); L.letras.poe(NOME_PORTAL[p.g], p.x, 0.75, z, 0.72 * longe, 1, 1, 1);
+        const pct = p.g === 'dano' || p.g === 'cad' ? '%' : '', v = Math.abs(p.v);
+        const txt = (bom ? '+' : '-') + (pct && v < 100 ? v.toFixed(1).replace('.0', '').replace('.', ',') : num(v)) + pct; // número grande encolhe para caber no portal
+        L.letras.poe(txt, p.x, 2.2, z, (1.4 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1); L.letras.poe(p.g === 'sold' && v === 1 ? 'FADA' : NOME_PORTAL[p.g], p.x, 1.28, z, 0.66 * longe, 1, 1, 1);
+        // quantos tiros faltam para subir mais um pouco
+        const cheio = 1 - p.falta / RITMO.portal[p.g].tiros(p.sobe);
+        L.letras.poe(p.falta === 1 ? 'MAIS 1 TIRO' : `MAIS ${num(p.falta)} TIROS`, p.x, 0.62, z, (0.5 + p.flash * 0.06) * longe, 1, 0.9, 0.35);
+        for (let i = 0; i < 10; i++) { const on = cheio * 10 > i + 0.001; L.pino.poe(p.x + (i - 4.5) * 0.37, 0.12, z + 0.3, 1, 0, 0, on ? 0.45 : 0, 0, on ? 1 : 0.16, on ? 0.8 : 0.1, on ? 0.2 : 0.22); }
         continue;
       }
       if (p.t === 'mimo') {
         const [r, g, b] = RGB_MIMO[p.g], pulo = Math.abs(Math.sin(t * 3.5)) * 0.35;
-        L.mimos[p.g].poe(p.x, 0.25 + pulo, z, 1.25, p.g === 'frango' ? t * 1.5 : Math.sin(t * 2) * 0.6, t * 3); L.sombra.poe(F.risco, p.x, 0.03, z, 1.7, 0, 1, 0.6, 0, 0, 0);
+        if (p.g === 'embrulho') { for (let i = 0; i < 10; i++) { const a = t * 1.4 + i * 0.628, c = ARCO[i % 7]; L.brilhos.poe(i % 2 ? F.estrela : F.brilho, p.x + Math.cos(a) * 2, 1.4 + Math.sin(t * 3 + i) * 0.8, z + Math.sin(a) * 2, 0.7, a, 1, 1, c[0], c[1], c[2]); } L.chao.poe(F.circulo, p.x, 0.08, z, 6.5, t, 1, 0.9, 1, 0.48, 0.88); L.brilhos.poe(F.gota, p.x, 6, z, 11, 0, 0.12, 0.6, 1, 0.6, 0.95); }
+        L.mimos[p.g].poe(p.x, 0.25 + pulo, z, 1.25, p.g === 'frango' || p.g === 'embrulho' ? t * 1.5 : Math.sin(t * 2) * 0.6, t * 3); L.sombra.poe(F.risco, p.x, 0.03, z, 1.7, 0, 1, 0.6, 0, 0, 0);
         L.chao.poe(F.anel, p.x, 0.06, z, 2.5 + Math.sin(t * 5) * 0.2, 0, 1, 0.9, r, g, b); L.brilhos.poe(F.bola, p.x, 1, z, 3, 0, 1, 0.16, r, g, b);
         continue;
       }

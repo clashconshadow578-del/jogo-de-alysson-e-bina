@@ -28,7 +28,7 @@ export function pensar(s) {
     for (const p of s.objetos) {
       if (p.z < -30) continue;
       const dentro = Math.abs(p.x - x) < p.w + (p.t === 'portal' ? -0.1 : 0.4);
-      if (p.t === 'portal') { if (dentro) v += (p.g === 'sold' ? p.v * 2 : p.v * 0.5) * (p.z > -12 ? 2 : 0.6); }
+      if (p.t === 'portal') { if (dentro) v += (p.g === 'sold' ? p.v * 3 : p.v * 1.5) * (p.z > -12 ? 2 : 0.6); }
       else if (p.t === 'mimo') { if (dentro) v += 12; }
       else if (dentro) v += p.z > -5 && p.t !== 'idolo' ? -25 : p.t === 'bau' ? 9 : 3;
     }

@@ -1,6 +1,6 @@
 // Nascimento e movimento dos inimigos comuns.
-import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
-import { PISTA } from '../conteudo/fases.js';
+import { INIMIGOS, ELITE, T } from '../conteudo/inimigos/index.js';
+import { PISTA, mapaDe, voltaDe, CHANCE_VISITA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
@@ -20,19 +20,25 @@ export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutac
   s.er[i] = d.r * (elite ? ELITE.escala : 1);
   s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1);
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
-  s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng();
+  s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
-  s.eesc[i] = elite ? ELITE.escala : 1; mutar(s, i, mut);
+  s.eesc[i] = elite ? ELITE.escala : 1; mutar(s, i, mut); s.ecasca[i] += d.casca || 0;
   return i;
 }
 
+// Quem mora no mapa desta fase. Da segunda volta em diante, de vez em quando aparece visita de outro mapa.
 export function sortearTipo(s) {
+  const { bichos } = mapaDe(s.fase);
+  if (voltaDe(s.fase) > 1 && s.rng() < CHANCE_VISITA) { const i = Math.floor(s.rng() * INIMIGOS.length); return INIMIGOS[i].sozinho ? 0 : i; }
+  const peso = (d) => bichos[d.id] || 0;
   let tot = 0;
-  for (const d of INIMIGOS) if (d.desde <= s.fase) tot += d.peso;
+  for (const d of INIMIGOS) tot += peso(d);
   let k = s.rng() * tot;
-  for (let i = 0; i < INIMIGOS.length; i++) if (INIMIGOS[i].desde <= s.fase && (k -= INIMIGOS[i].peso) < 0) return i;
+  for (let i = 0; i < INIMIGOS.length; i++) if ((k -= peso(INIMIGOS[i])) < 0) return i;
   return 0;
 }
+// os dois mais comuns do mapa: é quem o chefão chama
+export const tropa = (s) => Object.keys(mapaDe(s.fase).bichos).slice(0, 2).map((id) => T[id]);
 
 export function onda(s, qtd) {
   const r = s.rng, tipo = sortearTipo(s), forma = Math.floor(r() * 5);
@@ -66,7 +72,7 @@ export function moverInimigos(s, dt, vel) {
     if (d.mover) v = d.mover(s, i, dt, v, lento);
     ez[i] += (v * lento + ekz[i]) * dt;
     ekz[i] *= Math.max(0, 1 - 7 * dt);
-    if (!d.voa && ez[i] > -26 && ez[i] < 0) ex[i] += clamp(s.x - ex[i], -1, 1) * Math.min(2.4, 0.9 + ev[i] * 0.3) * lento * dt;
+    if (!d.voa && !d.reto && ez[i] > -26 && ez[i] < 0) ex[i] += clamp(s.x - ex[i], -1, 1) * Math.min(2.4, 0.9 + ev[i] * 0.3) * lento * dt;
     // empurra os vizinhos da mesma célula para a multidão não virar um só
     const c = s.gCel[i], a = s.gIni[c], q = s.gIni[c + 1] - a;
     if (q > 1) {

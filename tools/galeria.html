@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Galeria de modelos</title>
+<!-- Mostra todos os modelos 3D do jogo. Rode `npm run dev` e abra /tools/galeria.html?ver=armas (ou itens, fadas, monstros, chefes). -->
+<style>body{margin:0;background:#3a2944;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}figure{margin:0;text-align:center;background:#4b3658;border-radius:8px}img{width:100%;display:block}canvas{position:fixed;left:-9999px}</style>
+<body><script type="module">
+import * as THREE from 'three';
+import { Retrato } from '../src/visual/retrato.js';
+import { ARMAS } from '../src/conteudo/armas/index.js';
+import { ITENS } from '../src/conteudo/itens/index.js';
+import { FORMAS } from '../src/conteudo/formas.js';
+import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
+import { CHEFES } from '../src/conteudo/chefes/index.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); document.body.append(r.domElement);
+const q = new URLSearchParams(location.search), ver = q.get('ver') || 'armas', rar = +(q.get('rar') || 4), foto = new Retrato({ r, ajustar() {} }, 220);
+const poe = (nome, ...a) => { const f = document.createElement('figure'); f.innerHTML = `<img src="${foto.tira(...a).url}">${nome}`; document.body.append(f); };
+if (ver === 'armas') for (const id in ARMAS) for (const e of [0, 1]) poe(e ? ARMAS[id].evolui.nome : ARMAS[id].nome, 'arma', id, e);
+if (ver === 'itens') for (const id in ITENS) poe(ITENS[id].nome, 'peca', id, rar);
+if (ver === 'fadas') FORMAS.forEach((f, i) => poe(f.nome, 'fada', i));
+if (ver === 'monstros') for (const d of INIMIGOS) poe(d.nome, 'monstro', d.id);
+if (ver === 'chefes') for (const d of CHEFES) poe(d.nome, 'chefe', d.id);
+document.title = 'pronto';
+</script>

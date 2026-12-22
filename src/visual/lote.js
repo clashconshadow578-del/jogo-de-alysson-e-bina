@@ -8,7 +8,7 @@ export const P = { fixo: 0, pernaE: 1, pernaD: 2, bracoE: 3, bracoD: 4, asaE: 5,
 
 const vert = /* glsl */`
   attribute vec4 cor, junta, iPos, iDados, iCor;
-  varying vec4 vCor; varying vec3 vNor; varying vec2 vFx;
+  varying vec4 vCor; varying vec3 vNor; varying vec2 vFx; varying vec3 vPeca;
   ${VERT_COMUM}
   mat3 rx(float a) { float s = sin(a), c = cos(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   mat3 ry(float a) { float s = sin(a), c = cos(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
@@ -35,7 +35,7 @@ const vert = /* glsl */`
       p.y += abs(s) * 0.09;
     #endif
     mat3 r = ry(iDados.x);
-    vCor = vec4(cor.rgb * iCor.rgb, cor.a); vNor = r * n; vFx = iDados.zw;
+    vPeca = position; vCor = vec4(cor.rgb * iCor.rgb, cor.a); vNor = r * n; vFx = iDados.zw;
     gl_Position = projetar(r * p * iPos.w + iPos.xyz);
   }
 `;
@@ -43,12 +43,38 @@ const frag = /* glsl */`
   varying vec4 vCor; varying vec3 vNor; varying vec2 vFx;
   uniform float uAlfa;
   ${FRAG_COMUM}
+  #ifdef ENCANTO
+    // o brilho encantado que corre por cima do acessório: cada conjunto tem o seu desenho (ver auras.js)
+    varying vec3 vPeca; uniform vec4 uEnc; uniform vec3 uEncA, uEncB; // uEnc = desenho, força, tamanho, velocidade
+    float h1(vec3 p) { p = fract(p * vec3(0.1031, 0.1130, 0.1210)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z * 5.31); }
+    float ru(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
+      return mix(mix(mix(h1(i), h1(i + e.yxx), f.x), mix(h1(i + e.xyx), h1(i + e.yyx), f.x), f.y), mix(mix(h1(i + e.xxy), h1(i + e.yxy), f.x), mix(h1(i + e.xyy), h1(i + e.yyy), f.x), f.y), f.z); }
+    vec3 encanto(vec3 q, float borda) {
+      vec3 p = q * uEnc.z; float t = uTempo * uEnc.w, k = uEnc.x, a = 0.0, m = 0.5 + 0.5 * sin(t + p.y * 2.0);
+      if (k < 0.5) { a = pow(0.5 + 0.5 * sin(p.x * 1.4 + p.y * 2.6 - t * 3.0), 14.0); a += 0.5 * pow(ru(p * 1.5 - vec3(0.0, t, 0.0)), 4.0); }                 // fantasma: faixa de luz passando
+      else if (k < 1.5) { float w = sin(p.y * 5.0 + sin(p.x * 4.0 + t * 1.7) - t * 2.4); a = smoothstep(0.75, 1.0, w) + smoothstep(0.8, 1.0, sin(p.x * 6.0 + p.y * 3.0 + t * 2.0)) * 0.5; } // maré
+      else if (k < 2.5) { float g = min(abs(fract(p.y * 2.2 + 0.15 * sin(p.x * 9.0)) - 0.5), abs(fract(atan(p.x, p.z) * 1.6) - 0.5)); a = smoothstep(0.07, 0.0, g) * (0.4 + 0.6 * sin(t * 3.0 + p.y * 5.0)); } // teia
+      else if (k < 3.5) { float n = abs(ru(p * 2.0 + vec3(0.0, floor(t * 7.0) * 1.7, 0.0)) - 0.5); a = smoothstep(0.05, 0.0, n) * step(0.35, h1(vec3(floor(t * 9.0)))) * 1.6; }          // eletricidade
+      else if (k < 4.5) { float n = ru(p * vec3(3.0, 1.6, 3.0) - vec3(0.0, t * 2.4, 0.0)); a = smoothstep(0.5, 0.85, n) * 1.5; m = n; }                                           // fogo subindo
+      else if (k < 5.5) { a = 0.5 + 0.5 * sin(p.y * 3.0 + 4.0 * ru(p + t * 0.4)); m = fract(a + t * 0.2); a = pow(a, 3.0); }                                                      // madrepérola
+      else if (k < 6.5) { float n = abs(ru(p * 1.6) - 0.5) + abs(ru(p * 3.4 + 9.0) - 0.5) * 0.4; a = smoothstep(0.09, 0.02, n) * (0.7 + 0.6 * sin(t * 2.0)); }                    // rachadura acesa
+      else if (k < 7.5) { float s = fract((p.y * 1.3 + p.x * 0.9) - t * 0.35); a = smoothstep(0.42, 0.48, s) * smoothstep(0.98, 0.92, s) * 0.55; m = step(0.7, s); }               // listra de bala
+      else if (k < 8.5) { vec3 c = floor(p * 7.0); float b = h1(c); a = pow(0.5 + 0.5 * sin(t * 4.0 + b * 40.0), 18.0) * step(0.45, b) * 1.8 + 0.12; m = b; }                      // geada piscando
+      else if (k < 9.5) { float n = ru(p * 1.3 + t * 0.25); vec3 c = floor(p * 9.0); a = smoothstep(0.35, 0.9, n) * 0.8 + step(0.93, h1(c)) * (0.8 + 0.8 * sin(t * 5.0 + h1(c + 3.0) * 30.0)); m = n; } // galáxia
+      else { vec3 arco = 0.5 + 0.5 * cos(6.283 * (p.y * 0.35 + p.x * 0.2 - t * 0.25 + vec3(0.0, 0.33, 0.67))); return arco * (0.35 + borda * 1.3 + pow(0.5 + 0.5 * sin(p.y * 6.0 - t * 4.0), 10.0)) * uEnc.y; } // arco-íris
+      return mix(uEncA, uEncB, clamp(m, 0.0, 1.0)) * (a + borda * 0.9) * uEnc.y;
+    }
+  #endif
   void main() {
     vec3 n = normalize(vNor), v = normalize(cameraPosition - vMundo);
     float borda = pow(1.0 - max(dot(n, v), 0.0), 3.0);
     vec3 c = vCor.rgb * iluminar(n);
     c += borda * (uTocha * 0.16 + uHeroiCor * 0.05) * (0.4 + vCor.rgb);
     c += vCor.rgb * vCor.a * 1.9;                       // partes que brilham sozinhas
+    #ifdef ENCANTO
+      vec3 en = encanto(vPeca, borda); // no lugar da cor, não por cima: peça clara não estoura no branco
+      c = c * (1.0 - 0.7 * min(1.0, max(max(en.r, en.g), en.b))) + en * 0.8;
+    #endif
     c = mix(c, vec3(0.45, 0.85, 1.5) * (0.35 + c), vFx.y * 0.65); // congelado
     c = mix(c, vec3(1.7, 1.55, 1.5), vFx.x * 0.8);       // levou tiro
     gl_FragColor = vec4(finalizar(c), uAlfa * (1.0 + borda * 0.8));
@@ -56,10 +82,11 @@ const frag = /* glsl */`
   }
 `;
 
-export function material({ alfa = 1, quica = false, dois = false } = {}) {
+// encanto = { forma, forca, tam, vel, a, b }: só as peças raras usam
+export function material({ alfa = 1, quica = false, dois = false, encanto = null } = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa } },
-    defines: quica ? { QUICA: 1 } : {}, transparent: alfa < 1, depthWrite: alfa >= 1,
+    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa }, ...(encanto && { uEnc: { value: new THREE.Vector4(encanto.forma, encanto.forca, encanto.tam, encanto.vel) }, uEncA: { value: new THREE.Color(encanto.a) }, uEncB: { value: new THREE.Color(encanto.b) } }) },
+    defines: { ...(quica && { QUICA: 1 }), ...(encanto && { ENCANTO: 1 }) }, transparent: alfa < 1, depthWrite: alfa >= 1,
     side: dois || alfa < 1 ? THREE.DoubleSide : THREE.FrontSide,
   });
 }

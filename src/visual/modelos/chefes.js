@@ -1,6 +1,7 @@
 // Um modelo por chefão. A chave é o mesmo id usado em conteudo/chefes.
 import { Modelo, bola, caixa, cone, tubo, folha, pedra, cristal, rosca } from '../construtor.js';
 import { P } from '../lote.js';
+import { CHEFOES } from './chefoes.js';
 
 function coroa(m, y, z, r, op = {}) {
   m.poe(tubo(r, r * 0.92, r * 0.36, 10), '#ffc93c', [0, y, z], { brilho: 0.15, ...op });
@@ -111,4 +112,5 @@ function dragao() {
   return m.geo();
 }
 
-export const MODELOS_CHEFES = { caveirao, aranha, golem, lich, dragao };
+const fora = Object.fromEntries(Object.entries(CHEFOES).map(([k, fn]) => [k, () => { const m = new Modelo(); fn(m); return m.geo(); }]));
+export const MODELOS_CHEFES = { caveirao, aranha, golem, lich, dragao, ...fora };

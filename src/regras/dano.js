@@ -13,6 +13,8 @@ export const CHEFE = -1; // índice especial usado no lugar do número do inimig
 export function ferir(s, i, dano, w, crit = true) {
   const chefe = i === CHEFE;
   if (chefe ? !s.chefe || s.chefe.hp <= 0 || s.chefe.entrando : s.ehp[i] <= 0) return;
+  const d = chefe ? null : INIMIGOS[s.etipo[i]];
+  if (d?.passa?.(s, i)) return; // transparente: nada acerta
   if (!chefe && s.ecasca[i]) { s.ecasca[i]--; s.eflash[i] = 1; s.fx.casca(s.ex[i], s.ez[i], s.ecasca[i]); return; }
   let c = 0;
   if (crit) {
@@ -21,7 +23,8 @@ export function ferir(s, i, dano, w, crit = true) {
     if (c) dano *= 1 + s.S.critD * c;
   }
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
-  if (!chefe) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
+  if (!chefe && w !== 254) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
+  if (d?.defender) dano = d.defender(s, i, dano, w);
   const hp = chefe ? s.chefe.hp : s.ehp[i], real = Math.min(hp, dano);
   s.danoTotal += real; s.dpsAc += real;
   if (w === 255) s.danoSold += real; else if (s.armas[w]) s.armas[w].total += real;
@@ -33,7 +36,7 @@ export function ferir(s, i, dano, w, crit = true) {
     return;
   }
   s.ehp[i] -= dano; s.eflash[i] = 1;
-  if (s.reliquias.geladeira && s.rng() < 0.1) s.elento[i] = 2;
+  if (s.reliquias.geladeira && s.rng() < 0.1) { if (s.elento[i] <= 0) s.fx.reliquia('geladeira', s.ex[i], s.ez[i]); s.elento[i] = 2; }
   s.fx.acerto(s.ex[i], 1.2, s.ez[i], dano, c);
   if (s.ehp[i] <= 0) matar(s, i);
 }
@@ -41,17 +44,18 @@ export function ferir(s, i, dano, w, crit = true) {
 export function matar(s, i) {
   const x = s.ex[i], z = s.ez[i], tipo = s.etipo[i], elite = s.eelite[i], mut = s.emut[i];
   const d = INIMIGOS[tipo];
-  s.abates++;
-  moeda(s, x, z, elite ? ELITE.moedas : s.reliquias.porquinho && s.rng() < 0.08 ? 5 : mut ? PREMIO_MUTANTE : 1);
+  s.abates++; s.mortos[d.id] = (s.mortos[d.id] || 0) + 1;
+  const porco = !elite && !d.moedas && s.reliquias.porquinho && s.rng() < 0.08; if (porco) s.fx.reliquia('porquinho', x, z);
+  moeda(s, x, z, elite ? ELITE.moedas : d.moedas || (porco ? 5 : mut ? PREMIO_MUTANTE : 1));
   ganharXp(s, elite ? ELITE.xp : (d.xp || 1) * (mut ? PREMIO_MUTANTE : 1));
   if (s.ultAtivo <= 0) s.ult = Math.min(1, s.ult + (0.022 / (1 + s.fase * 0.25)) * (1 + s.S.ult) * (elite ? 6 : 1));
-  if (s.reliquias.vampiro && s.rng() < 0.04) curar(s, 1);
+  if (s.reliquias.vampiro && s.rng() < 0.04) { curar(s, 1); s.fx.reliquia('vampiro', x, z); }
   s.fx.morte(tipo, x, z, elite, s.eesc[i]);
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
   for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
   if (mut) s.conta.mutantes++;
   if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);
-  if (d.morrer) d.morrer(s, x, z, s.emax[i]);
+  if (d.morrer) d.morrer(s, x, z, s.emax[i], s.ed[i], s.eesc[i], i);
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: s.emax[i] * 0.8, t: 0.06, w: 254 });
 }
 
@@ -71,6 +75,7 @@ export function apanhar(s, d) {
   if (s.modo === 'fim' || s.modo === 'vitoria') return;
   if (s.reliquias.escudo && s.escudoCd <= 0) { s.escudoCd = 8; s.fx.bloqueio(); return; }
   if (s.reliquias.colete) d *= 0.8;
+  for (const { mod, f } of s.modApanhar) if ((d = mod.apanhar(s, d, f)) <= 0) return;
   d = Math.max(1, d - s.S.arm);
   s.vida -= d; s.recebido += d;
   s.fx.dor(d);

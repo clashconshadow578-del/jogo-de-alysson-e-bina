@@ -8,11 +8,15 @@ export const RITMO = {
   dano: (f) => Math.pow(1.4, f - 1),
   onda: (f, t) => (f === 1 ? 1.5 + t * 4.5 : 3 + (f - 2) * 4 + t * (4 + f * 2.5)),
   intervalo: (f, t) => Math.max(0.8, 2.4 - f * 0.12 - t * 0.6),
-  // quanto tiro cada subida do portal pede (n = quantas vezes já subiu). Não tem limite: depois da
-  // quinta cada uma custa mais, e depois de umas 30 bem mais. Sem isso, em save muito forte os portais
-  // viram bola de neve e a partida nunca acaba (medido com o robô).
-  portal: (n) => { const m = Math.max(0, n - 5); return 1 + m + (m / 12) ** 3; },
-  hpChefe: (f) => (f <= 5 ? 1 : Math.pow(3.9, f - 5)),
+  // Portais. Cada tiro que acerta conta 1, não importa o dano: é o número que aparece no portal.
+  //   n = quantas vezes já subiu. Nunca para de subir, mas cada subida pede mais tiros que a anterior.
+  portal: {
+    sold: { passo: 1, tiros: (n) => Math.round(10 + n * 5 + (n / 12) ** 3) },
+    dano: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
+    cad: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
+    cura: { passo: 1, tiros: (n) => Math.round(5 + n * 2 + (n / 12) ** 3) },
+  },
+  hpChefe: (f) => [300, 1900, 8000, 32000, 130000][f - 1] ?? 130000 * Math.pow(3.9, f - 5), // vida do chefão de cada fase
   moeda: (f) => Math.pow(1.25, Math.max(0, f - 5)), // da fase 6 em diante a moeda vale mais, para o progresso não travar
   xp: (n) => Math.floor(3 + n * 2.4 + n * n * 0.55),
 };

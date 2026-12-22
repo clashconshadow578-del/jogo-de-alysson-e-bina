@@ -12,7 +12,7 @@ export default {
       const k = maisPerto(s, x, z, alcance, ja);
       if (k === -2) break;
       const nx = k === CHEFE ? s.chefe.x : s.ex[k], nz = k === CHEFE ? s.chefe.z + 1 : s.ez[k];
-      s.fx.raio(x, z, nx, nz);
+      s.fx.raio(x, z, nx, nz, w.evo ? '#ffd23c' : '#9e80ff');
       ja.push(k); x = nx; z = nz; alcance = 7;
       ferir(s, k, dano, wi);
     }

@@ -1,6 +1,8 @@
 // Um modelo por inimigo. A chave é o mesmo id usado em conteudo/inimigos.
 import { Modelo, bola, caixa, cone, tubo, folha, pedra, rosca } from '../construtor.js';
 import { P } from '../lote.js';
+import { VISITANTES } from './visitantes.js';
+import { MORADORES } from './moradores.js';
 
 function esqueleto() {
   const m = new Modelo(), o = '#e8dcc0', s = '#b9a680', v = '#120a10';
@@ -110,4 +112,5 @@ function morcego() {
   return m.geo();
 }
 
-export const MODELOS_INIMIGOS = { esqueleto, rato, ogro, cultista, slime, morcego };
+const visita = Object.fromEntries(Object.entries({ ...VISITANTES, ...MORADORES }).map(([k, fn]) => [k, () => { const m = new Modelo(); fn(m); return m.geo(); }]));
+export const MODELOS_INIMIGOS = { esqueleto, rato, ogro, cultista, slime, morcego, ...visita };

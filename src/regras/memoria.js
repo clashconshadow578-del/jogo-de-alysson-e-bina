@@ -9,9 +9,9 @@ const GRANDE = { ehp: 1, emax: 1, ed: 1, bd: 1, td: 1 }; // vida e dano crescem 
 const cria = (k, n) => (GRANDE[k] ? new Float64Array(n) : F(n));
 
 export function criarMemoria(s) {
-  // inimigos: posição, vida, raio, velocidade, dano, empurrão, brilho, lentidão, fase da animação, recarga
+  // inimigos: posição, vida, raio, velocidade, dano, empurrão, brilho, lentidão, fase da animação, recarga, tamanho, altura, velocidade de lado
   s.n = 0;
-  for (const k of ['ex', 'ez', 'ehp', 'emax', 'er', 'ev', 'ed', 'ekz', 'eflash', 'elento', 'efase', 'ecd', 'eesc']) s[k] = cria(k, MAX_INI);
+  for (const k of ['ex', 'ez', 'ehp', 'emax', 'er', 'ev', 'ed', 'ekz', 'eflash', 'elento', 'efase', 'ecd', 'eesc', 'ey', 'ekx']) s[k] = cria(k, MAX_INI);
   s.etipo = new Uint8Array(MAX_INI); s.eelite = new Uint8Array(MAX_INI); s.eid = new Uint32Array(MAX_INI);
   s.emut = new Uint16Array(MAX_INI); s.ecasca = new Uint8Array(MAX_INI); // mutações e acertos que a casca ainda segura
   // balas: posição, velocidade, dano, raio, vida, relógio, perfuração, tipo, arma, último inimigo e último objeto acertados
@@ -22,12 +22,13 @@ export function criarMemoria(s) {
   // tiros dos inimigos
   s.tn = 0;
   for (const k of ['tx', 'tz', 'tvx', 'tvz', 'td', 'tr']) s[k] = cria(k, MAX_TIRO);
+  s.tk = new Uint8Array(MAX_TIRO);
   // grade espacial
   s.gIni = new Int32Array(GX * GZ + 1); s.gItem = new Int32Array(MAX_INI); s.gCel = new Int32Array(MAX_INI);
 
-  s._ini = [s.ex, s.ez, s.ehp, s.emax, s.er, s.ev, s.ed, s.ekz, s.eflash, s.elento, s.efase, s.ecd, s.etipo, s.eelite, s.eid, s.eesc, s.emut, s.ecasca];
+  s._ini = [s.ex, s.ez, s.ehp, s.emax, s.er, s.ev, s.ed, s.ekz, s.eflash, s.elento, s.efase, s.ecd, s.etipo, s.eelite, s.eid, s.eesc, s.emut, s.ecasca, s.ey, s.ekx];
   s._bal = [s.bx, s.bz, s.bvx, s.bvz, s.bd, s.br, s.bl, s.bt, s.bp, s.bk, s.bw, s.bu, s.bprop];
-  s._tir = [s.tx, s.tz, s.tvx, s.tvz, s.td, s.tr];
+  s._tir = [s.tx, s.tz, s.tvx, s.tvz, s.td, s.tr, s.tk];
 }
 
 // tira os mortos trocando com o último da fila

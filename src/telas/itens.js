@@ -3,12 +3,12 @@ import { h, mostrar } from './dom.js';
 import { ic } from './icones.js';
 import { RARIDADES } from '../conteudo/raridades.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
-import { ITENS, CONJUNTOS, ESPACOS, ATRIBUTO, statsDoItem, forcaMod } from '../conteudo/itens/index.js';
+import { ITENS, CONJUNTOS, SECRETO, ESPACOS, ATRIBUTO, statsDoItem, forcaDoItem, conjuntoCompleto } from '../conteudo/itens/index.js';
 import { vestido, equipar, tirar } from '../progresso/itens.js';
 
 const valor = (k, v) => ATRIBUTO[k][1] ? `${+(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`.replace('.', ',') : `${+v.toFixed(1)}`.replace('.', ',');
 export const linhas = (id, rar, nivel) => statsDoItem(id, rar, nivel).map(([k, v]) => `${ATRIBUTO[k][0]} +${valor(k, v)}`);
-const modificacao = (id, rar) => { const f = forcaMod(rar), m = ITENS[id].conjunto.mod; return f ? h('span', { class: 'mod' }, h('b', {}, m.nome), ` ${m.desc(f)}`) : null; };
+const modificacao = (id, rar, inteiro) => { const m = ITENS[id].mod; return h('span', { class: 'mod' }, h('b', {}, m.nome), ` ${m.desc(forcaDoItem(rar) + (inteiro ? 1 : 0))}`); };
 const mais = (save, id) => (save.itemNivel[id] ? ` +${save.itemNivel[id]}` : '');
 const daRar = (rar) => RARIDADES[rar].id;
 

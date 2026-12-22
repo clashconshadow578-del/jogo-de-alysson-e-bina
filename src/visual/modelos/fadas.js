@@ -1,24 +1,55 @@
-// O que as fadinhas ganham quando se fundem. Tudo sai branco: a cena pinta com a cor do nível.
-import { Modelo, bola, cone, cristal, rosca, folha } from '../construtor.js';
+// O corpo de cada forma das fadinhas (ver conteudo/formas.js). Cada uma tem asa, enfeite, figura que solta e tiro próprios.
+import { Modelo, bola, caixa, cone, cristal, rosca, folha, tubo } from '../construtor.js';
 import { P } from '../lote.js';
+import { FORMAS } from '../../conteudo/formas.js';
+import { CAB, DEITA, PUNHO, liga, aponta } from './pecas.js';
 
-export const COR_NIVEL = ['#ffffff', '#7cf0ff', '#6dff9a', '#ffe14d', '#ff9a3c', '#ff5a7c', '#ff7ae0', '#b98cff'];
-const CAB = { parte: P.cabeca, junta: [0, 1.2, 0] };
+const MOLA = { parte: P.mola, junta: [0, 1.7, 0] };
+const asa = (l) => ({ parte: l < 0 ? P.asaE : P.asaD, junta: [l * 0.05, 1.05, -0.17] });
+// leque de folhas: lista de [ângulo, comprimento, largura, cor]
+function leque(m, lista, op = {}) {
+  m.par((l) => lista.forEach(([a, h, w, cor, z = 0]) => m.poe(folha(h, w, 0.025, 7), cor, PUNHO(l), { r: aponta(PUNHO(l), [l * (0.05 + Math.sin(a) * h), 1.05 + Math.cos(a) * h, -0.42 - z]), brilho: 0.4, ...asa(l), ...op })));
+}
+const ponta = (l, a, h) => [l * (0.05 + Math.sin(a) * h), 1.05 + Math.cos(a) * h, -0.42];
+const roda = (m, n, r, y, fn) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; fn([Math.sin(a) * r, y, Math.cos(a) * r - 0.06], a, i); } };
 
-export const ENFEITES = [
-  { desde: 1, fazer(m) { // coroinha
-    m.poe(rosca(0.27, 0.05, 12), '#ffffff', [0, 1.98, -0.08], { r: [Math.PI / 2, 0, 0], brilho: 0.35, ...CAB });
-    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; m.poe(cone(0.07, 0.26, 4), '#ffffff', [Math.sin(a) * 0.26, 2.11, Math.cos(a) * 0.26 - 0.08], { brilho: 0.35, ...CAB }); }
-  } },
-  { desde: 3, fazer(m) { // ombreiras e gema no peito
-    m.par((l) => { m.poe(bola(0.13, 6), '#ffffff', [l * 0.25, 1.17, 0], { brilho: 0.25 }); m.poe(cone(0.06, 0.26, 4), '#ffffff', [l * 0.36, 1.3, 0], { r: [0, 0, l * -0.7], brilho: 0.4 }); });
-    m.poe(cristal(0.1), '#ffffff', [0, 1.05, 0.24], { brilho: 0.8 }); m.poe(cristal(0.1), '#ffffff', [0, 1.0, -0.26], { brilho: 0.8 });
-  } },
-  { desde: 6, fazer(m) { // asas de cristal
-    m.par((l) => { const o = { parte: l < 0 ? P.asaE : P.asaD, junta: [l * 0.05, 1.05, -0.17] }; [0.5, 1.15, 1.8].forEach((a, i) => m.poe(folha(1.25 - i * 0.22, 0.24, 0.05, 5), '#ffffff', [l * 0.08, 1.08, -0.3], { r: [0, 0, l * -a], brilho: 0.45, ...o })); });
-  } },
-  { desde: 10, fazer(m) { // auréola de estrelas
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; m.poe(cristal(0.085), '#ffffff', [Math.sin(a) * 0.62, 2.35 + (i % 2) * 0.1, Math.cos(a) * 0.62 - 0.08], { brilho: 1, parte: P.mola }); }
-  } },
-];
-export const enfeite = (i) => { const m = new Modelo(); ENFEITES[i].fazer(m); return m.geo(); };
+// cor = da forma  cor2 = segunda cor  figura = o que ela solta (F em brilhos.js)  jeito = como a figura se mexe (auras.js)  enc = desenho que corre nas asas (lote.js)  tiro = figura do tiro
+export const VISUAL = {
+  filhote: { cor: '#ffffff', cor2: '#7cf0ff', figura: 'brilho', jeito: 'sobe', enc: 0, tiro: 'brilho', asas: null, enfeite: null },
+  flor: { cor: '#ff8ac0', cor2: '#ffe14d', figura: 'flor', jeito: 'salta', enc: 7, tiro: 'flor',
+    asas(m) { leque(m, [[0.55, 1.05, 0.55, '#ff9acc'], [1.15, 1.15, 0.6, '#ffc0de'], [1.8, 0.85, 0.5, '#ff7ab4']]); },
+    enfeite(m) { roda(m, 8, 0.33, 1.86, (p, a, i) => m.poe(folha(0.34, 0.24, 0.05, 6), i % 2 ? '#ff7ab4' : '#ffb8da', p, { r: [Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9], brilho: 0.2, ...CAB })); m.poe(bola(0.13, 8), '#ffe14d', [0, 1.99, -0.05], { brilho: 0.6, ...CAB }); roda(m, 7, 0.3, 0.72, (p, a, i) => m.poe(folha(0.4, 0.26, 0.04, 6), i % 2 ? '#ff9acc' : '#ffd0e6', p, { r: [Math.PI - Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7], brilho: 0.15, ...MOLA, junta: [0, 0.8, 0] })); } },
+  vagalume: { cor: '#c8ff5a', cor2: '#ffe14d', figura: 'brilho', jeito: 'enxame', enc: 8, tiro: 'brilho',
+    asas(m) { leque(m, [[0.85, 1.25, 0.4, '#e8ffb0'], [1.5, 1.05, 0.36, '#c8ff8a']]); m.par((l) => m.poe(folha(0.75, 0.42, 0.16, 7), '#3a5a2a', PUNHO(l), { r: aponta(PUNHO(l), ponta(l, 0.5, 0.7)), ...asa(l) })); },
+    enfeite(m) { m.par((l) => { liga(m, [l * 0.12, 1.88, 0.05], [l * 0.34, 2.32, 0.12], 0.022, 0.014, '#3a5a2a', CAB, 4); m.poe(bola(0.085, 7), '#f4ff8a', [l * 0.35, 2.36, 0.12], { brilho: 1.2, ...CAB }); }); for (let i = 0; i < 3; i++) m.poe(bola(0.24 - i * 0.045, 9), i % 2 ? '#3a5a2a' : '#e8ff5a', [0, 0.72 - i * 0.15, -0.3 - i * 0.12], { brilho: i % 2 ? 0 : 1.1, ...MOLA, junta: [0, 0.8, -0.2] }); } },
+  cristal: { cor: '#7cf0ff', cor2: '#ffffff', figura: 'cristal', jeito: 'orbita', enc: 8, tiro: 'cristal',
+    asas(m) { m.par((l) => [[0.45, 1.05], [0.9, 1.4], [1.4, 1.2], [1.95, 0.8]].forEach(([a, h], i) => { const f = ponta(l, a, h), e = PUNHO(l); m.poe(cristal(1), i % 2 ? '#d8fbff' : '#6adcff', [(e[0] + f[0]) / 2, (e[1] + f[1]) / 2, -0.32], { e: [0.12, h * 0.5, 0.06], r: aponta(e, f), brilho: 0.55, ...asa(l) }); })); },
+    enfeite(m) { roda(m, 7, 0.3, 1.95, (p, a, i) => m.poe(cristal(1), i % 2 ? '#ffffff' : '#7cf0ff', p, { e: [0.06, i % 2 ? 0.2 : 0.32, 0.06], r: [Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35], brilho: 0.6, ...CAB })); m.par((l) => m.poe(cristal(0.15), '#a8f4ff', [l * 0.27, 1.2, 0], { brilho: 0.5 })); m.poe(cristal(0.12), '#ffffff', [0, 1.05, -0.28], { brilho: 1 }); } },
+  fogo: { cor: '#ff7a24', cor2: '#ffe14d', figura: 'chama', jeito: 'rastro', enc: 4, tiro: 'chama',
+    asas(m) { leque(m, [[0.45, 1.3, 0.34, '#ff4a1f'], [0.8, 1.45, 0.36, '#ff7a24'], [1.2, 1.3, 0.36, '#ffb02e'], [1.65, 1.0, 0.32, '#ff7a24'], [2.1, 0.7, 0.28, '#ff4a1f']], { brilho: 0.8 }); },
+    enfeite(m) { for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.08 + (i % 3) * 0.08; m.poe(cone(0.1, 0.62 - (i % 3) * 0.13, 5), i % 2 ? '#ffb02e' : '#ff5a1f', [Math.sin(a) * q, 2.12 - (i % 3) * 0.08, Math.cos(a) * q - 0.08], { r: [Math.cos(a) * 0.35 - 0.15, 0, -Math.sin(a) * 0.4], brilho: 0.9, ...MOLA }); } m.poe(rosca(0.27, 0.05, 12), '#ff7a24', [0, 0.8, 0], { r: DEITA, brilho: 0.8 }); } },
+  trovao: { cor: '#ffe14d', cor2: '#8ab4ff', figura: 'raio', jeito: 'orbita', enc: 3, tiro: 'raio',
+    asas(m) { m.par((l) => [[0.6, 1.45], [1.15, 1.35], [1.75, 1.0]].forEach(([a, h], i) => { const e = PUNHO(l), f = ponta(l, a, h), k = ponta(l, a + 0.22, h * 0.45), k2 = ponta(l, a - 0.16, h * 0.5), c = i % 2 ? '#8ab4ff' : '#ffe14d'; liga(m, e, k, 0.075, 0.09, c, { brilho: 0.9, ...asa(l) }, 4); liga(m, k, k2, 0.05, 0.05, c, { brilho: 0.9, ...asa(l) }, 4); liga(m, k2, f, 0.09, 0.008, c, { brilho: 0.9, ...asa(l) }, 4); })); },
+    enfeite(m) { m.par((l) => { liga(m, [l * 0.2, 1.85, 0], [l * 0.42, 2.1, 0], 0.06, 0.06, '#ffe14d', { brilho: 0.8, ...CAB }, 4); liga(m, [l * 0.42, 2.1, 0], [l * 0.3, 2.18, 0], 0.045, 0.045, '#ffe14d', { brilho: 0.8, ...CAB }, 4); liga(m, [l * 0.3, 2.18, 0], [l * 0.5, 2.5, 0], 0.06, 0.006, '#ffe14d', { brilho: 0.8, ...CAB }, 4); m.poe(rosca(0.1, 0.03, 8), '#8ab4ff', [l * 0.25, 1.17, 0], { brilho: 0.8 }); }); m.poe(cristal(0.13), '#ffe14d', [0, 1.02, -0.28], { e: [0.6, 1.6, 0.6], brilho: 1 }); } },
+  sereia: { cor: '#38e0c8', cor2: '#ff9ab8', figura: 'bolha', jeito: 'sobe', enc: 1, tiro: 'bolha',
+    asas(m) { leque(m, [[0.5, 1.1, 0.4, '#38c8d8'], [0.85, 1.3, 0.42, '#5cf0d8'], [1.25, 1.25, 0.42, '#38c8d8'], [1.7, 0.95, 0.38, '#5cf0d8']]); m.par((l) => [[0.5, 1.1], [0.85, 1.3], [1.25, 1.25], [1.7, 0.95]].forEach(([a, h]) => liga(m, PUNHO(l), ponta(l, a, h), 0.025, 0.008, '#ff9ab8', { brilho: 0.4, ...asa(l) }, 4))); },
+    enfeite(m) { for (let i = 0; i < 5; i++) { const a = (i / 4 - 0.5) * 1.7; m.poe(folha(0.4, 0.16, 0.05, 6), i % 2 ? '#ffd0dc' : '#ff9ab8', [0, 1.84, 0.12], { r: [-0.15, 0, -a], brilho: 0.25, ...CAB }); } m.poe(bola(0.08, 7), '#ffffff', [0, 1.9, 0.2], { brilho: 0.8, ...CAB }); for (let i = 0; i < 4; i++) m.poe(bola(0.23 - i * 0.045, 8), i % 2 ? '#2ab0b8' : '#38e0c8', [0, 0.62 - i * 0.1, -0.18 - i * 0.19], { brilho: 0.2, ...MOLA, junta: [0, 0.8, 0] }); m.par((l) => m.poe(folha(0.5, 0.3, 0.05, 6), '#5cf0d8', [0, 0.3, -0.8], { r: [-1.9, 0, l * 0.55], brilho: 0.35, ...MOLA, junta: [0, 0.8, 0] })); } },
+  lua: { cor: '#c8b4ff', cor2: '#ffe9a8', figura: 'lua', jeito: 'orbita', enc: 9, tiro: 'lua',
+    asas(m) { leque(m, [[0.7, 1.4, 0.75, '#b8a0f4'], [1.6, 1.05, 0.62, '#9a84e0']], { brilho: 0.25 }); m.par((l) => { for (const [a, h, t] of [[0.72, 0.98, 0.13], [1.58, 0.72, 0.1]]) { const f = ponta(l, a, h); m.poe(bola(t, 8), '#ffe9a8', [f[0], f[1], -0.4], { e: [1, 1, 0.3], brilho: 0.9, ...asa(l) }); m.poe(bola(t * 0.5, 6), '#3a2a6c', [f[0], f[1], -0.45], { e: [1, 1, 0.3], ...asa(l) }); } }); },
+    enfeite(m) { m.poe(rosca(0.36, 0.055, 16, 3.9), '#ffe9a8', [0, 2.34, -0.08], { r: [0, 0, 2.75], brilho: 0.9, ...CAB }); m.par((l) => { liga(m, [l * 0.1, 1.9, 0.08], [l * 0.3, 2.14, 0.22], 0.03, 0.012, '#c8b4ff', CAB, 4); m.poe(folha(0.95, 0.36, 0.04, 6), '#6a54b0', [l * 0.14, 1.16, -0.2], { r: [Math.PI + 0.25, 0, l * -0.2], brilho: 0.15, ...MOLA, junta: [0, 1.15, -0.2] }); }); } },
+  sombra: { cor: '#c03cff', cor2: '#ff3f7a', figura: 'olho', jeito: 'enxame', enc: 6, tiro: 'lua',
+    asas(m) { m.par((l) => { const E = [l * 0.5, 1.62, -0.32]; liga(m, PUNHO(l), E, 0.05, 0.04, '#2a1240', asa(l), 5); [[1.25, 1.95], [1.4, 1.45], [1.05, 0.95]].forEach(([x, y], i) => { const f = [l * x, y, -0.42]; liga(m, E, f, 0.035, 0.012, '#c03cff', { brilho: 0.6, ...asa(l) }, 4); m.poe(folha(+Math.hypot(x - 0.5, y - 1.62).toFixed(2), 0.5, 0.02, 6), i % 2 ? '#3a1458' : '#541c7c', E, { r: aponta(E, [f[0], f[1] - 0.12, f[2]]), brilho: 0.15, ...asa(l) }); }); }); },
+    enfeite(m) { m.par((l) => { liga(m, [l * 0.18, 1.86, 0], [l * 0.36, 2.16, -0.05], 0.075, 0.055, '#2a1240', CAB, 5); liga(m, [l * 0.36, 2.16, -0.05], [l * 0.26, 2.46, 0.05], 0.055, 0.006, '#ff3f7a', { brilho: 0.7, ...CAB }, 5); }); m.poe(cone(0.4, 0.75, 9), '#3a1458', [0, 1.02, -0.06], { brilho: 0.05 }); m.poe(cristal(0.12), '#ff3f7a', [0, 1.12, -0.3], { brilho: 1 }); for (let i = 0; i < 4; i++) m.poe(bola(0.07 - i * 0.01, 5), i > 2 ? '#ff3f7a' : '#541c7c', [Math.sin(i) * 0.1, 0.62 - i * 0.1, -0.35 - i * 0.16], { brilho: i > 2 ? 1 : 0, ...MOLA, junta: [0, 0.8, -0.2] }); } },
+  anjo: { cor: '#fff6d8', cor2: '#ffd24a', figura: 'pena', jeito: 'chove', enc: 0, tiro: 'pena',
+    asas(m) { m.par((l) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) { const t = i / 5, p = [l * (0.12 + t * (1.05 - k * 0.3)), 1.2 + Math.sin(t * 1.9) * (0.75 - k * 0.75) - k * 0.15, -0.3 - k * 0.06]; m.poe(folha(+(0.55 + t * 0.4).toFixed(2), 0.22, 0.035, 5), k ? '#ffe9b0' : '#ffffff', p, { r: [Math.PI, 0, l * (0.1 - t * 0.8 - k * 0.3)], brilho: 0.35, ...asa(l) }); } }); },
+    enfeite(m) { m.poe(rosca(0.32, 0.04, 20), '#ffd24a', [0, 2.3, -0.06], { r: [Math.PI / 2 - 0.15, 0, 0], brilho: 1.1, ...MOLA }); roda(m, 10, 0.44, 2.3, (p, a) => m.poe(cone(0.03, 0.16, 4), '#ffe98a', p, { r: [Math.PI / 2, a, 0], brilho: 1, ...MOLA })); m.poe(tubo(0.22, 0.38, 0.6, 11), '#ffffff', [0, 0.86, 0], { brilho: 0.15 }); m.poe(rosca(0.28, 0.035, 12), '#ffd24a', [0, 0.95, 0], { r: DEITA, brilho: 0.6 }); } },
+  galaxia: { cor: '#8a7cff', cor2: '#ff7af0', figura: 'estrela', jeito: 'espiral', enc: 9, tiro: 'planeta',
+    asas(m) { leque(m, [[0.6, 1.45, 0.62, '#3a2a9c'], [1.2, 1.3, 0.6, '#6a3cd0'], [1.8, 0.95, 0.5, '#c050e0']], { brilho: 0.3 }); m.par((l) => { for (let i = 0; i < 10; i++) { const f = ponta(l, 0.5 + (i * 0.37 % 1.4), 0.45 + (i * 0.29 % 0.85)); m.poe(cristal(0.04 + (i % 3) * 0.018), ['#ffffff', '#ffe98a', '#7cf0ff'][i % 3], [f[0], f[1], -0.46], { brilho: 1.3, ...asa(l) }); } }); },
+    enfeite(m) { const g = { parte: P.gira, junta: [0, 1.9, 0] }; m.poe(rosca(0.62, 0.02, 24), '#b8a8ff', [0, 1.9, 0], { r: [1.35, 0, 0], brilho: 0.8, ...g }); [['#ffb02e', 0.12, 0], ['#7cf0ff', 0.09, 2.1], ['#ff7af0', 0.1, 4.2]].forEach(([c, t, a]) => m.poe(bola(t, 8), c, [Math.sin(a) * 0.62, 1.9 + Math.cos(a) * 0.13, Math.cos(a) * 0.6], { brilho: 0.5, ...g })); m.poe(cristal(0.17), '#ffffff', [0, 2.16, -0.04], { brilho: 1.2, ...CAB }); m.poe(cone(0.38, 0.65, 9), '#2a1c7c', [0, 0.92, -0.03], { brilho: 0.15 }); } },
+  rainha: { cor: '#ffd24a', cor2: '#ff5af0', figura: 'estrela', jeito: 'coroa', enc: 10, tiro: 'estrela',
+    asas(m) { leque(m, [[0.35, 1.35, 0.42, '#ff5a7a'], [0.68, 1.55, 0.44, '#ff9a3c'], [1.02, 1.6, 0.44, '#ffe14d'], [1.36, 1.45, 0.42, '#5cf08a'], [1.72, 1.2, 0.4, '#5cc8ff'], [2.1, 0.9, 0.36, '#b07cff']], { brilho: 0.6 }); m.par((l) => [[0.35, 1.35], [0.68, 1.55], [1.02, 1.6], [1.36, 1.45], [1.72, 1.2]].forEach(([a, h]) => m.poe(cristal(0.075), '#ffffff', ponta(l, a, h), { brilho: 1.3, ...asa(l) }))); },
+    enfeite(m) { m.poe(tubo(0.33, 0.27, 0.17, 12), '#ffd24a', [0, 1.95, -0.07], { brilho: 0.5, ...CAB }); roda(m, 8, 0.31, 2.13, (p, a, i) => { m.poe(cone(0.07, i % 2 ? 0.24 : 0.38, 4), '#ffd24a', p, { brilho: 0.5, ...CAB }); m.poe(bola(0.045, 6), ['#ff3f6c', '#5cc8ff', '#5cf08a', '#ff5af0'][i % 4], [p[0], p[1] + (i % 2 ? 0.14 : 0.21), p[2]], { brilho: 1, ...CAB }); }); m.poe(tubo(0.21, 0.46, 0.7, 12), '#ff7ad0', [0, 0.82, -0.02], { brilho: 0.15 }); m.poe(rosca(0.45, 0.05, 14), '#ffd24a', [0, 0.48, -0.02], { r: DEITA, brilho: 0.6 }); m.par((l) => m.poe(folha(1.0, 0.44, 0.04, 6), '#b03ce0', [l * 0.12, 1.18, -0.22], { r: [Math.PI + 0.35, 0, l * -0.24], brilho: 0.15, ...MOLA, junta: [0, 1.15, -0.2] })); } },
+};
+const monta = (fn) => { if (!fn) return null; const m = new Modelo(); fn(m); return m.geo(); };
+export const asasForma = (i) => monta(VISUAL[FORMAS[i].id].asas);
+export const enfeiteForma = (i) => monta(VISUAL[FORMAS[i].id].enfeite);

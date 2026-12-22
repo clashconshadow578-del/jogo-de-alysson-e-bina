@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, VERT_COMUM } from './luz.js';
 
-const LETRAS = '0123456789+-×%.,!?ABCDEFGHIJKLMNOPQRSTUVWXYZÇÃÁÂÉÊÍÓÔÕÚ$ ', COL = 10, CEL = 96;
+const LETRAS = '0123456789+-×%.,!?ABCDEFGHIJKLMNOPQRSTUVWXYZÇÃÁÂÉÊÍÓÔÕÚÑÀ$★ ', COL = 10, CEL = 96;
 const LIN = Math.ceil(LETRAS.length / COL);
 
 export class Letras {

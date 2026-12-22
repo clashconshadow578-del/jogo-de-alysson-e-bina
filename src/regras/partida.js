@@ -15,6 +15,10 @@ import { moverChefe } from './chefe.js';
 import { moverTiros } from './tiros.js';
 import { moverObjetos } from './objetos.js';
 import { explodir } from './dano.js';
+import { moverPerigos } from './perigos.js';
+import { moverBuracos } from './buracos.js';
+import { moverZonas } from './zonas.js';
+import { verSegredos } from './segredos.js';
 import { ganharFadas } from './fadas.js';
 import { clamp } from './util.js';
 
@@ -28,17 +32,20 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.caos = save.caos || 0;
   criarMemoria(s);
   s.prox = 1; // próximo número de identificação
-  s.objetos = []; s.perigos = []; s.bombas = []; s.chefe = null;
+  s.objetos = []; s.perigos = []; s.bombas = []; s.buracos = []; s.zonas = []; s.chefe = null;
 
   s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0;
   s.fase = 1; s.ft = 0; s.modo = 'corrida'; // corrida | limpando | chefe | vitoria | fim
-  s.proxOnda = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.pausaFase = 0; s.venceu = false;
+  s.proxOnda = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = 0; s.pausaFase = 0; s.venceu = false;
 
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);
   s.pendentes = save.arvore.comeco || 0; // cartas esperando escolha
   s.bausPend = 0;                        // baús esperando abrir
   s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0 }; // para as metas
-  s.mimoCd = 8; s.congela = 0;           // presentes no chão: ver mimos.js
+  s.mortos = {};                         // quantos de cada monstro caíram
+  s.cs = { escutou: 0, idolos: 0, perfeitos: [], antes: 0, olha: 0 }; // contadores dos segredos: ver segredos.js
+  s.achados = []; s.segredosPend = [];   // armas secretas achadas nesta partida, e as que falta mostrar
+  s.preso = 0; s.mimoCd = 8; s.congela = 0;           // presentes no chão: ver mimos.js
   s.reliquiasPend = 0;                   // relíquias esperando escolha
   s.reliquiasChefe = 0;                  // quantas dessas são de chefão
   s.itensPend = [];                      // itens que o chefão dropou e ninguém pegou ainda
@@ -53,7 +60,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.danoTotal = 0; s.danoSold = 0; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.soldCd = 0; s.fenixUsada = false; s.girar = 0;
   s.soldados = 0; s.fadaCarga = 0; s.fadaNivel = 0; // fadinhas: ver fadas.js
-  s.S = {};
+  s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js
 
   addArma(s, 'pistola');
   recalcular(s);
@@ -67,7 +74,8 @@ export function passo(s, dt) {
   if (s.modo === 'fim') return;
   s.t += dt;
   const antes = s.x;
-  s.x = clamp(s.x + clamp(s.alvo - s.x, -15 * dt, 15 * dt), -PISTA + 0.7, PISTA - 0.7);
+  const passada = s.preso > 0 ? 4.5 : 15; if (s.preso > 0) s.preso -= dt; // enrolada ou congelada: anda devagar
+  s.x = clamp(s.x + clamp(s.alvo - s.x, -passada * dt, passada * dt), -PISTA + 0.7, PISTA - 0.7);
   s.vx = (s.x - antes) / dt;
   const vel = s.modo === 'chefe' ? 2 : RITMO.corrida;
   s.dist += vel * dt;
@@ -87,12 +95,16 @@ export function passo(s, dt) {
   atacar(s, dt);
   moverBalas(s, dt);
   moverInimigos(s, dt, vel);
+  if (s.buracos.length) moverBuracos(s, dt);
   if (s.chefe) moverChefe(s, dt);
+  if (s.perigos.length) moverPerigos(s, dt);
   moverTiros(s, dt);
+  if (s.zonas.length) moverZonas(s, dt, vel);
   moverObjetos(s, dt, vel);
   for (let i = s.bombas.length - 1; i >= 0; i--) {
     const b = s.bombas[i];
     if ((b.t -= dt) <= 0) { s.bombas.splice(i, 1); explodir(s, b.x, b.z, b.r, b.d, b.w); }
   }
+  verSegredos(s, dt);
   compactar(s);
 }

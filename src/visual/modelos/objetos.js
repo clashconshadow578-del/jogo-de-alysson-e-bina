@@ -1,5 +1,4 @@
 // Portais, baús, barricadas, moedas, projéteis com corpo e enfeites do cenário.
-import * as THREE from 'three';
 import { Modelo, bola, caixa, cone, tubo, pedra, cristal, folha } from '../construtor.js';
 import { P } from '../lote.js';
 
@@ -11,6 +10,7 @@ export const MODELOS_OBJETOS = {
     return m.geo();
   },
   painel() { return new Modelo().poe(caixa(4.2, 2.8, 0.04), '#ffffff', [0, 1.42, 0], { brilho: 0.55 }).geo(); },
+  pino() { return new Modelo().poe(caixa(0.31, 0.17, 0.1), '#ffffff', [0, 0, 0], { brilho: 0.7 }).geo(); }, // um pedacinho da barra de tiros do portal
   bau() {
     const m = new Modelo(), t = '#8a4f2a', o = '#ffc93c';
     m.poe(caixa(1.7, 0.85, 1.1), t, [0, 0.45, 0]); m.poe(tubo(0.56, 0.56, 1.7, 10), t, [0, 0.9, 0], { r: [0, 0, 1.571] });
@@ -40,8 +40,6 @@ export const MODELOS_OBJETOS = {
     return m.geo();
   },
   moeda() { return new Modelo().poe(tubo(0.2, 0.2, 0.06, 10), '#ffc227', [0, 0, 0], { r: [1.571, 0, 0], brilho: 0.4, parte: P.gira }).poe(tubo(0.12, 0.12, 0.08, 8), '#fff0a0', [0, 0, 0], { r: [1.571, 0, 0], brilho: 0.5, parte: P.gira }).geo(); },
-  foguete() { return new Modelo().poe(tubo(0.13, 0.13, 0.5, 7), '#e9e2d8', [0, 0, 0], { r: [1.571, 0, 0] }).poe(cone(0.14, 0.26, 7), '#ff3f5c', [0, 0, 0.36], { r: [1.571, 0, 0] }).poe(caixa(0.44, 0.04, 0.16), '#ff3f5c', [0, 0, -0.2]).poe(caixa(0.04, 0.44, 0.16), '#ff3f5c', [0, 0, -0.2]).geo(); },
-  bumerangue() { return new Modelo().poe(caixa(0.8, 0.1, 0.22), '#ff9d2e', [0.28, 0, 0], { r: [0, 0.6, 0], junta: [0, 0, 0], parte: P.gira, brilho: 0.4 }).poe(caixa(0.8, 0.1, 0.22), '#ffe14d', [-0.28, 0, 0], { r: [0, -0.6, 0], junta: [0, 0, 0], parte: P.gira, brilho: 0.4 }).geo(); },
   serra() {
     const m = new Modelo(), g = { parte: P.gira, junta: [0, 0, 0] };
     m.poe(tubo(0.42, 0.42, 0.07, 12), '#d5dbe4', [0, 0, 0], g); m.poe(tubo(0.15, 0.15, 0.12, 8), '#ff3f92', [0, 0, 0], { brilho: 0.4, ...g });
@@ -81,5 +79,5 @@ export const MODELOS_CENARIO = {
   gelo() { const m = new Modelo(); for (const [x, z, h, i] of [[0, 0, 1.7, 0.1], [0.42, 0.15, 1.05, -0.35], [-0.4, 0.2, 0.9, 0.4], [0.1, 0.4, 0.6, 0]]) m.poe(cristal(0.36), '#9fe6ff', [x, h * 0.45, z], { e: [0.8, h * 1.6, 0.8], r: [0.1, x, i], brilho: 0.3 }); return m.geo(); },
   brasa() { const m = new Modelo(); m.poe(pedra(0.65), '#3a2226', [0, 0.3, 0]); m.poe(pedra(0.4), '#54292a', [0.55, 0.18, 0.25]); m.poe(cristal(0.3), '#ff7a1f', [0.1, 0.75, 0.2], { brilho: 1 }); m.poe(cristal(0.2), '#ffb52e', [-0.4, 0.4, 0.35], { brilho: 1 }); return m.geo(); },
 };
-export const planoChao = () => new THREE.PlaneGeometry(1, 1, 1, 24);
+export const modeloEscuro = () => new Modelo().poe(bola(1, 14), '#04020a').geo(); // miolo do buraco negro
 

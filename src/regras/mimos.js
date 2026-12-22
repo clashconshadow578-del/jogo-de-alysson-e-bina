@@ -15,4 +15,4 @@ export function soltarMimo(s, g, x, z) {
   s.mimoCd = ESPERA_MIMO;
   s.objetos.push({ id: s.prox++, t: 'mimo', g, x: clamp(x, -PISTA + 0.8, PISTA - 0.8), z, w: 0.7, hp: 0, flash: 0 });
 }
-export function pegarMimo(s, p) { p.fora = true; s.fx.mimo(p); MIMOS[p.g].usar(s); }
+export function pegarMimo(s, p) { p.fora = true; s.fx.mimo(p); MIMOS[p.g].usar(s, p); }

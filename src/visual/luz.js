@@ -6,7 +6,8 @@ export const PASSO_TOCHA = 12, VOLTA = 960; // VOLTA: o cenário se repete a cad
 export const MAX_LUZ = 5;
 
 export const U = {
-  uTempo: { value: 0 }, uRol: { value: 0 }, uCurva: { value: 0.0016 },
+  uTempo: { value: 0 }, uRol: { value: 0 }, uCurva: { value: 0.0016 }, uCobre: { value: 0 }, // uCobre: ver brilhos.js
+  uSol: { value: new THREE.Color('#7c7386') }, uFim: { value: 60 }, // luz do céu e onde a neblina fecha
   uNeblina: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uTocha: { value: new THREE.Color() },
   uHeroi: { value: new THREE.Vector3() }, uHeroiCor: { value: new THREE.Color('#ffc9d2') },
   uLuz: { value: Array.from({ length: MAX_LUZ }, () => new THREE.Vector4(0, 0, 0, 0)) },
@@ -26,7 +27,8 @@ export const VERT_COMUM = /* glsl */`
 
 export const FRAG_COMUM = /* glsl */`
   uniform float uTempo, uRol;
-  uniform vec3 uNeblina, uAmb, uTocha, uHeroi, uHeroiCor;
+  uniform vec3 uNeblina, uAmb, uTocha, uHeroi, uHeroiCor, uSol;
+  uniform float uFim;
   uniform vec4 uLuz[${MAX_LUZ}];
   uniform vec3 uLuzCor[${MAX_LUZ}];
   varying vec3 vMundo;
@@ -34,7 +36,7 @@ export const FRAG_COMUM = /* glsl */`
   vec3 iluminar(vec3 n) {
     vec3 p = vMundo;
     vec3 l = uAmb * (0.75 + 0.45 * n.y);
-    l += vec3(0.20, 0.17, 0.24) * max(dot(n, normalize(vec3(0.25, 0.8, 0.55))), 0.0);
+    l += uSol * max(dot(n, normalize(vec3(0.25, 0.8, 0.55))), 0.0);
     // tochas: a mais próxima de cada lado
     float k = floor((p.z - uRol) / ${PASSO_TOCHA.toFixed(1)} + 0.5);
     float dz = (p.z - uRol) - k * ${PASSO_TOCHA.toFixed(1)};
@@ -54,7 +56,7 @@ export const FRAG_COMUM = /* glsl */`
     return l;
   }
   vec3 finalizar(vec3 c) {
-    float f = smoothstep(24.0, 60.0, -vMundo.z);
+    float f = smoothstep(uFim * 0.4, uFim, -vMundo.z);
     c = mix(c, uNeblina, f);
     c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; // segura o estouro sem lavar a cor
     return c;

@@ -1,29 +1,62 @@
-// O corredor da masmorra: chão, paredes, pilares, tochas e enfeites.
+// O mapa: o corredor da masmorra (paredes, pilares, tochas) ou um mundo aberto (ver mundos/).
 // O chão não anda de verdade: o desenho das pedras é que rola dentro do shader.
 import * as THREE from 'three';
 import { U, corDoFundo, VERT_COMUM, FRAG_COMUM, PASSO_TOCHA, VOLTA } from './luz.js';
 import { Lote, material } from './lote.js';
 import { MODELOS_CENARIO } from './modelos/objetos.js';
 import { TEMAS } from './temas.js';
+import { MUNDOS, hash } from './mundos/index.js';
+import { ENFEITES } from './mundos/enfeites.js';
 
 const LARG = 5.85, ALT = 5.2, PERTO = 14, FUNDO = -84;
 
-function corredor() {
+function corredor(aberto) {
   const pos = [], nor = [], idx = [], N = 48;
   const faixa = (a, b, n) => { // a e b: pontas [x, y] da faixa, esticada ao longo de z
     const base = pos.length / 3;
     for (let i = 0; i <= N; i++) { const z = PERTO + (FUNDO - PERTO) * i / N; pos.push(...a, z, ...b, z); nor.push(...n, ...n); }
     for (let i = 0; i < N; i++) { const k = base + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   };
+  if (aberto) faixa([-90, 0], [90, 0], [0, 1, 0]);
+  else {
   faixa([-LARG, 0], [LARG, 0], [0, 1, 0]);
   faixa([-LARG, ALT], [-LARG, 0], [1, 0, 0]);
   faixa([LARG, 0], [LARG, ALT], [-1, 0, 0]);
   faixa([-LARG - 9, ALT], [-LARG, ALT], [0, 1, 0]);
   faixa([LARG, ALT], [LARG + 9, ALT], [0, 1, 0]);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
   return g;
 }
+
+const RUIDO = /* glsl */`
+  float h(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+  float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  vec3 S(float r, float g, float b) { return pow(vec3(r, g, b), vec3(2.2)); }
+`;
+const matChao = (glsl) => new THREE.ShaderMaterial({
+  uniforms: U, vertexShader: `${VERT_COMUM} void main() { gl_Position = projetar(position); }`,
+  fragmentShader: /* glsl */`
+    ${FRAG_COMUM} ${RUIDO}
+    void main() {
+      vec2 p = vec2(vMundo.x, mod(vMundo.z - uRol, ${VOLTA.toFixed(1)})); vec3 c = vec3(0.5), n = vec3(0.0, 1.0, 0.0), e2 = vec3(0.0);
+      float e = 0.0, perto = smoothstep(34.0, 14.0, -vMundo.z); // detalhe miúdo some de longe, senão pisca
+      ${glsl}
+      gl_FragColor = vec4(finalizar(c * iluminar(n) + c * e + e2 + e * 0.35), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+const matCeu = (glsl) => new THREE.ShaderMaterial({
+  uniforms: { ...U, uTopo: { value: new THREE.Color() } }, depthWrite: false, depthTest: false,
+  vertexShader: `varying vec3 vDir; void main() { vec4 v = inverse(projectionMatrix) * vec4(position.xy * 2.0, 1.0, 1.0); vDir = transpose(mat3(viewMatrix)) * v.xyz; gl_Position = vec4(position.xy * 2.0, 0.9999, 1.0); }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo; ${RUIDO}
+    float nuvens(vec3 d, float q) { if (d.y < -0.02) return 0.0; vec2 p = d.xz / (d.y + 0.16) * q + uTempo * 0.03; float n = ruido(p * 1.3) * 0.6 + ruido(p * 3.1) * 0.28 + ruido(p * 6.7) * 0.12; return smoothstep(0.50, 0.72, n) * smoothstep(-0.02, 0.05, d.y); }
+    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)); ${glsl} c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
 
 const matPedra = () => new THREE.ShaderMaterial({
   uniforms: { ...U, uPiso: { value: new THREE.Color() }, uParede: { value: new THREE.Color() }, uVeio: { value: new THREE.Color() }, uVeioF: { value: 0 }, uTapete: { value: new THREE.Color() }, uTapeteF: { value: 0 } },
@@ -32,8 +65,7 @@ const matPedra = () => new THREE.ShaderMaterial({
     varying vec3 vNor;
     uniform vec3 uPiso, uParede, uVeio, uTapete; uniform float uVeioF, uTapeteF;
     ${FRAG_COMUM}
-    float h(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
-    float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    ${RUIDO}
     void main() {
       float zf = mod(vMundo.z - uRol, ${VOLTA.toFixed(1)});
       vec3 n = vNor, base; vec2 uv, cel;
@@ -71,32 +103,63 @@ const matPedra = () => new THREE.ShaderMaterial({
     }`,
 });
 
+const SOL_MASMORRA = '#7c7386', PRETO = '#000000';
+
 export class Cenario {
   constructor(cena) {
-    this.fundo = cena.background = new THREE.Color();
+    this.cena = cena; this.fundo = cena.background = new THREE.Color();
     this.mat = matPedra();
-    const m = new THREE.Mesh(corredor(), this.mat); m.frustumCulled = false; cena.add(m);
-    const s = material();
+    const malha = (g, m, ordem = 0) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = ordem; cena.add(o); return o; };
+    this.corredor = malha(corredor(), this.mat);
+    const s = (this.solido = material());
     this.pilar = new Lote(cena, MODELOS_CENARIO.pilar(), s, 24);
     this.chama = new Lote(cena, MODELOS_CENARIO.chama(), s, 24);
     this.enf = {};
     for (const k of ['ossos', 'cogumelo', 'runa', 'gelo', 'brasa']) this.enf[k] = new Lote(cena, MODELOS_CENARIO[k](), s, 40);
-    this.cor = new THREE.Color();
+    // mundos abertos: chão e céu próprios (só um aparece por vez)
+    const chao = corredor(true), quadro = new THREE.PlaneGeometry(1, 1); this.mundos = {};
+    for (const id in MUNDOS) this.mundos[id] = { chao: malha(chao, matChao(MUNDOS[id].chao)), ceu: malha(quadro, matCeu(MUNDOS[id].ceu), -10) };
+    this.cor = new THREE.Color(); this.abre = 1;
     this.trocar('catacumba');
   }
 
   trocar(id) {
-    const t = (this.tema = TEMAS[id]), u = this.mat.uniforms;
-    U.uNeblina.value.set(t.neblina); U.uAmb.value.set(t.amb); U.uTocha.value.set(t.tocha);
-    u.uPiso.value.set(t.piso); u.uParede.value.set(t.parede); u.uVeio.value.set(t.veio); u.uVeioF.value = t.veioForca;
-    u.uTapete.value.set(t.tapete || '#000'); u.uTapeteF.value = t.tapete ? 1 : 0;
-    this.cor.set(t.chama); corDoFundo(this.fundo);
+    const t = (this.tema = TEMAS[id]), u = this.mat.uniforms; this.id = id; this.mundo = MUNDOS[id] || null;
+    U.uNeblina.value.set(t.neblina); U.uAmb.value.set(t.amb); U.uTocha.value.set(t.tocha || PRETO); U.uSol.value.set(t.sol || SOL_MASMORRA); U.uCobre.value = t.cobre || 0;
+    this.fim = t.fim || 60; this.abre = 0; // a neblina fecha e vai abrindo no mapa novo
+    this.corredor.visible = !this.mundo; for (const k in this.mundos) this.mundos[k].chao.visible = this.mundos[k].ceu.visible = k === id;
+    if (this.mundo) {
+      this.mundos[id].ceu.material.uniforms.uTopo.value.set(t.topo);
+      for (const [k] of this.mundo.lados) this.enf[k] ||= new Lote(this.cena, ENFEITES[k](), this.solido, 90);
+    } else {
+      u.uPiso.value.set(t.piso); u.uParede.value.set(t.parede); u.uVeio.value.set(t.veio); u.uVeioF.value = t.veioForca;
+      u.uTapete.value.set(t.tapete || PRETO); u.uTapeteF.value = t.tapete ? 1 : 0; this.cor.set(t.chama);
+    }
+    corDoFundo(this.fundo);
     document.documentElement.style.setProperty('--nevoa', t.neblina);
     return t;
   }
 
-  desenhar(dist, tempo, brilhos) {
+  desenhar(dist, tempo, brilhos, dt = 0) {
     const rol = dist % VOLTA; U.uRol.value = rol;
+    this.abre = Math.min(1, this.abre + dt * 0.8); U.uFim.value = this.fim * (0.16 + 0.84 * (1 - (1 - this.abre) ** 2));
+    if (this.mundo) this.aberto(rol, tempo, brilhos); else this.masmorra(rol, tempo, brilhos);
+    this.pilar.envia(); this.chama.envia(); for (const k in this.enf) this.enf[k].envia();
+  }
+
+  aberto(rol, tempo, brilhos) {
+    this.mundo.lados.forEach(([m, passo, x0, x1, e0, e1, chance, { lado = 0, reto = 0, olha = 0, gira = 0, y = 0 } = {}], q) => {
+      const l = this.enf[m];
+      for (let k = Math.ceil((-this.fim - 2 - rol) / passo); k <= Math.floor((11 - rol) / passo); k++) for (const s of lado ? [lado] : [-1, 1]) {
+        const i = ((k % 499) + 499) % 499 * 7 + q * 131 + s * 3; if (hash(i) > chance) continue;
+        const a = hash(i + 0.37), b = hash(i + 0.71); // reto = alinhado na beira da pista; olha = virado para a câmera
+        l.poe(s * (x0 + (x1 - x0) * a), y, k * passo + rol + (reto ? 0 : (b - 0.5) * passo * 0.6), e0 + (e1 - e0) * b, reto ? 0 : olha ? s * -0.35 : gira ? s * -gira : a * 6.283, tempo * 1.4 + i);
+      }
+    });
+    this.mundo.clima(brilhos, tempo, rol);
+  }
+
+  masmorra(rol, tempo, brilhos) {
     const t = this.tema, c = this.cor, k0 = Math.ceil((FUNDO + 10 - rol) / PASSO_TOCHA), k1 = Math.floor((PERTO - 2 - rol) / PASSO_TOCHA);
     for (let k = k0; k <= k1; k++) {
       const z = k * PASSO_TOCHA + rol;
@@ -114,6 +177,5 @@ export class Cenario {
       if (r < 0.25) continue;
       e.poe(l * (5.15 + r * 0.25), 0, k * P + rol + r * 2, 0.7 + r * 0.55, r * 6);
     }
-    this.pilar.envia(); this.chama.envia(); for (const k in this.enf) this.enf[k].envia();
   }
 }

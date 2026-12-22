@@ -19,7 +19,8 @@ import { nivelMeta, totalMetas, bonusMetas, fecharPartida } from '../src/progres
 const nova = (save = novoSave(), sd = 1, bonus) => { const s = novaPartida({ save, rng: semente(sd), bonus }); s.proxOnda = s.proxObjeto = 1e9; return s; };
 
 test('toda arma tem evolução com um livro que existe, sem repetir livro', () => {
-  const l = Object.values(ARMAS).map((a) => a.evolui.com); for (const c of l) assert.ok(LIVROS[c], c); assert.equal(new Set(l).size, l.length);
+  const l = Object.values(ARMAS); for (const a of l) assert.ok(LIVROS[a.evolui.com], a.id);
+  const c = l.filter((a) => !a.secreta).map((a) => a.evolui.com); assert.equal(new Set(c).size, c.length); // as secretas podem dividir livro
 });
 
 test('evolução pede nível e livro, aparece na carta e acontece uma vez só', () => {

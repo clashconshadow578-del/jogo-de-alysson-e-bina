@@ -1,21 +1,19 @@
 // Vida do chefão: entrada, movimento, fúria e morte. Os golpes ficam em conteudo/chefes/ataques.js.
-import { CHEFES } from '../conteudo/chefes/index.js';
 import { ATAQUES } from '../conteudo/chefes/ataques.js';
-import { PISTA } from '../conteudo/fases.js';
+import { PISTA, FASES } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
 import { clamp } from './util.js';
-import { apanhar, ganharXp, matar, moeda } from './dano.js';
+import { ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
 import { dadosChefe } from './diretor.js';
 import { sortearItem } from './itens.js';
-import { perderFadas } from './fadas.js';
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
-  const hp = d.hp * (s.fase > 5 ? CHEFES[4].hp / d.hp : 1) * RITMO.hpChefe(s.fase) * (1 + CAOS.vida * s.caos);
-  s.modo = 'chefe';
+  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos);
+  s.modo = 'chefe'; s.cs.antes = s.recebido;
   s.chefe = { d, x: 0, z: LONGE, r: d.r, hp, max: hp, flash: 0, entrando: true, t: 0, cd: 1.6, ataque: 0, alvoX: 0, furia: false, seq: null, anim: 0 };
   s.fx.chefe(d);
 }
@@ -33,7 +31,8 @@ export function matarChefe(s) {
   s.conta.chefes++;
   s.itensPend.push(sortearItem(s, b.d.id));
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
-  if (s.fase === 5) s.venceu = true;
+  if (s.recebido === s.cs.antes) s.cs.perfeitos.push(b.d.id); // sem tomar nenhum golpe
+  if (s.fase === FASES.length) s.venceu = true;
   s.fx.chefeMorto(b, s.fase);
 }
 
@@ -57,16 +56,5 @@ export function moverChefe(s, dt) {
     b.ataque++;
     b.cd = ATAQUES[id](s, b, dano, b.z + b.r);
     s.fx.ataqueChefe(id);
-  }
-  // perigos no chão: avisam primeiro, machucam depois
-  for (let i = s.perigos.length - 1; i >= 0; i--) {
-    const p = s.perigos[i];
-    p.t -= dt;
-    if (p.t <= 0) {
-      s.perigos.splice(i, 1);
-      s.fx.perigo(p);
-      const dx = Math.abs(s.x - p.x);
-      if (dx < p.w + 0.35) { apanhar(s, p.d); if (s.modo === 'fim') return; perderFadas(s, 2); }
-    }
   }
 }

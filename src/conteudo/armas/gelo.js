@@ -6,7 +6,7 @@ export default {
   evolui: { com: 'regen', nome: 'Era do Gelo', desc: 'Onda gigante. Quem já está gelado leva o dobro.', muda: { dano: 2.5, cad: 1.6, tam: 1.5 } },
   atirar(s, w, wi, { dano, tam }) {
     const r = 6.5 * tam;
-    s.fx.nevasca(s.x, 0, r);
+    s.fx.nevasca(s.x, 0, r, w.evo);
     for (let i = 0, n = s.n; i < n; i++) {
       const dx = s.ex[i] - s.x, dz = s.ez[i];
       if (s.ehp[i] <= 0 || dx * dx + dz * dz >= r * r) continue;

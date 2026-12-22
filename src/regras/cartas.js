@@ -22,14 +22,17 @@ export function sortearRaridade(s, min = 0, extra = 0, propria = s.S.sorte) {
 }
 
 export function sortearCartas(s) {
-  const pool = [];
+  const pool = [], novas = [];
   for (const w of s.armas) pool.push({ tipo: 'arma+', id: w.id, p: 3 });
   if (s.armas.length < s.slotsArma)
     for (const id in ARMAS) {
       if (s.armas.some((w) => w.id === id)) continue;
       if (ARMAS[id].estrela && !s.save.arvore[id]) continue;
-      pool.push({ tipo: 'arma', id, p: s.armas.length < 2 ? 2 : 1.1 });
+      if (ARMAS[id].secreta && !s.save.segredos[id]) continue;
+      novas.push({ tipo: 'arma', id });
     }
+  // ter mais armas no jogo não pode deixar os livros e os níveis mais raros: a chance total é dividida entre elas
+  for (const c of novas) pool.push({ ...c, p: (s.armas.length < 2 ? 2 : 1.1) * Math.min(1, 5 / novas.length) });
   const nl = Object.keys(s.livros).length;
   for (const id in LIVROS) {
     if (s.livros[id]) pool.push({ tipo: 'livro', id, p: 1.7 });

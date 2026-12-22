@@ -5,7 +5,7 @@ import { LIVROS } from '../conteudo/livros.js';
 import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { LOJA } from '../conteudo/loja.js';
 import { REBIRTH, CAOS } from '../conteudo/rebirth.js';
-import { ITENS, statsDoItem, forcaMod } from '../conteudo/itens/index.js';
+import { ITENS, statsDoItem, forcaDoItem, conjuntoCompleto } from '../conteudo/itens/index.js';
 import { clamp } from './util.js';
 
 export function recalcular(s) {
@@ -23,14 +23,13 @@ export function recalcular(s) {
   soma(BENCAOS[s.bencao].bonus);
   for (const id in s.livros) S[LIVROS[id].stat] += s.livros[id].v;
   for (const id in s.reliquias) soma(RELIQUIAS[id].bonus);
-  const item = { dano: 1, cad: 1, ouro: 1 }, mods = new Map(); // itens vestidos multiplicam por fora, igual à loja
+  const item = { dano: 1, cad: 1, ouro: 1 }, lista = [], extra = conjuntoCompleto(s.save.equip) ? 1 : 0; // itens vestidos multiplicam por fora, igual à loja
   for (const espaco in s.save.equip) {
-    const id = s.save.equip[espaco], rar = s.save.itens[id], f = forcaMod(rar), mod = ITENS[id].conjunto.mod;
+    const id = s.save.equip[espaco], rar = s.save.itens[id];
     for (const [k, v] of statsDoItem(id, rar, s.save.itemNivel[id])) if (k in item) item[k] += v; else S[k] += v;
-    if (f) mods.set(mod, (mods.get(mod) || 0) + f);
+    lista.push({ mod: ITENS[id].mod, f: forcaDoItem(rar) + extra });
   }
-  const lista = [...mods].map(([mod, f]) => ({ mod, f }));
-  s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre);
+  s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre); s.modApanhar = lista.filter((m) => m.mod.apanhar);
   const a = s.save.arvore, rb = s.save.rebirths, eterno = s.bonusMetas * 1.1 ** (a.constelacao || 0);
   S.dano = (1 + S.dano + s.gate.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano * eterno;
   S.cad = (1 + S.cad + s.gate.cad) * lojaCad * item.cad;
@@ -47,7 +46,7 @@ export function multHeroi(s) {
 }
 
 export function multCad(s) {
-  return s.S.cad * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1);
+  return s.S.cad * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
 }
 
 export function danoArma(s, w) {

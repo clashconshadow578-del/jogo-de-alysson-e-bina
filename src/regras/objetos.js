@@ -14,15 +14,15 @@ export function sortearObjeto(s) {
   if (k % 2 === 0) {
     const bom = () => {
       const q = r();
-      if (q < 0.5) return { g: 'sold', v: 1 + Math.floor(r() * 3), passo: 1 };
-      if (q < 0.7) return { g: 'dano', v: 8 + Math.floor(r() * 3) * 2, passo: 2 };
-      if (q < 0.88) return { g: 'cad', v: 6 + Math.floor(r() * 3) * 2, passo: 2 };
-      return { g: 'cura', v: 15, passo: 5 };
+      if (q < 0.5) return { g: 'sold', v: 1 };
+      if (q < 0.7) return { g: 'dano', v: 2.4 + Math.floor(r() * 3) * 0.6 };
+      if (q < 0.88) return { g: 'cad', v: 1.8 + Math.floor(r() * 3) * 0.6 };
+      return { g: 'cura', v: 10 };
     };
-    const ruim = () => (r() < 0.6 ? { g: 'sold', v: -2 - Math.floor(r() * 4) - s.fase, passo: 1 } : { g: 'dano', v: -6 - Math.floor(r() * 3) * 2, passo: 2 });
+    const ruim = () => (r() < 0.6 ? { g: 'sold', v: -1 - Math.floor(r() * 2) - Math.floor(s.fase / 2) } : { g: 'dano', v: -1.8 - Math.floor(r() * 3) * 0.6 });
     const a = bom(), b = r() < 0.6 ? ruim() : bom(), t = r() < 0.5 ? [a, b] : [b, a];
     const par = s.prox++;
-    for (let i = 0; i < 2; i++) novo({ t: 'portal', x: i ? PISTA / 2 : -PISTA / 2, w: PISTA / 2 - 0.05, hp: 0, carga: 0, meta: 13 * esc, sobe: 0, par, ...t[i] });
+    for (let i = 0; i < 2; i++) novo({ t: 'portal', x: i ? PISTA / 2 : -PISTA / 2, w: PISTA / 2 - 0.05, hp: 0, falta: RITMO.portal[t[i].g].tiros(0), sobe: 0, par, ...t[i] });
     return;
   }
   const q = r();
@@ -34,11 +34,14 @@ export function sortearObjeto(s) {
   else novo({ t: 'idolo', x: (r() * 2 - 1) * 3.4, w: 0.8, hp: 22 * esc, max: 1 });
 }
 
-export function carregarPortal(s, p, d) {
-  p.carga += d; p.flash = 1;
-  const antes = p.sobe;
-  for (let c; p.carga >= (c = p.meta * RITMO.portal(p.sobe));) { p.carga -= c; p.sobe++; p.v += p.passo; if (p.v === 0) p.v = p.passo; }
-  if (p.sobe > antes) s.fx.portalSubiu(p);
+// Um tiro acertou o portal. p.falta = quantos ainda faltam para ele subir.
+export function carregarPortal(s, p) {
+  p.flash = 1;
+  if (--p.falta > 0) return;
+  const { passo, tiros } = RITMO.portal[p.g];
+  p.sobe++; p.falta = tiros(p.sobe); p.v = Math.round((p.v + passo) * 10) / 10;
+  if (Math.abs(p.v) < passo / 2) p.v = passo; // de negativo passa direto para positivo
+  s.fx.portalSubiu(p);
 }
 
 export function baterObjeto(s, p, d) {
@@ -49,7 +52,7 @@ export function baterObjeto(s, p, d) {
   s.fx.quebrou(p);
   if (p.t === 'barricada') moeda(s, p.x, p.z, p.moedas);
   else if (p.t === 'barril') s.bombas.push({ x: p.x, z: p.z, r: 3.6, d: 32 * RITMO.hp(s.fase, 0.5) * Math.sqrt(multHeroi(s)), t: 0.03, w: 254 });
-  else if (p.t === 'idolo') s.multOuro = 12;
+  else if (p.t === 'idolo') { s.multOuro = 12; s.cs.idolos++; }
   else if (p.t === 'bau') s.bausPend++;
 }
 

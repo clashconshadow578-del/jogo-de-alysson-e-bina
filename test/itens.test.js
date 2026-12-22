@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
 import { recalcular } from '../src/regras/atributos.js';
 import { inimigo } from '../src/regras/hordas.js';
-import { ferir } from '../src/regras/dano.js';
+import { ferir, apanhar } from '../src/regras/dano.js';
+import { tiro } from '../src/regras/tiros.js';
 import { sortearItem } from '../src/regras/itens.js';
 import { mutar, sortearMutacoes } from '../src/regras/mutar.js';
 import { semente } from '../src/regras/util.js';
@@ -33,9 +34,10 @@ test('quanto mais raro, mais forte: valor, quantidade de atributos e modificaç�
   for (const id in ITENS) for (let r = 1; r < 5; r++) {
     const a = statsDoItem(id, r - 1), b = statsDoItem(id, r); assert.ok(b.length >= a.length && b[0][1] >= a[0][1], id);
   }
-  const forca = (r) => { const s = nova(comConjunto(CONJUNTOS[0], r)); return [s.S.dano, s.modMatar[0]?.f || 0]; };
+  const forca = (r) => { const s = nova(comConjunto(CONJUNTOS[0], r)); return [s.S.dano, s.modMatar[0].f]; };
   const f = [0, 1, 2, 3, 4].map(forca); for (let r = 1; r < 5; r++) assert.ok(f[r][0] > f[r - 1][0]);
-  assert.deepEqual(f.map((x) => x[1]), [0, 0, 0, 4, 8]);
+  assert.deepEqual(f.map((x) => x[1]), [2, 3, 4, 5, 6]); // conjunto completo soma 1
+  const v = novoSave(); v.itens.osso_mao = 4; equipar(v, 'osso_mao'); assert.equal(nova(v).modMatar[0].f, 5);
 });
 
 test('vestir no meio da partida vale na hora, e tirar desfaz', () => {
@@ -62,16 +64,24 @@ test('raridade do item melhora com a fase, com piso nas fases fundas', () => {
   assert.ok(media(5) > media(1) && media(10) > media(5)); const s = nova(); s.fase = 10; for (let i = 0; i < 300; i++) assert.ok(sortearItem(s, 'golem').rar >= 2);
 });
 
-test('as cinco modificações fazem efeito sem gerar número inválido', () => {
-  for (const c of CONJUNTOS) {
-    const s = nova(comConjunto(c, 4), 7); let fadas = 0; s.fx = new Proxy({}, { get: (_, k) => (q) => { if (k === 'soldado' && q === 1) fadas++; } }); s.armas[0].dano = c.id === 'teia' ? 1 : 30; let bombas = 0, lentos = 0, ossos = 0;
-    for (let q = 0; q < 60 * 25; q++) {
-      s.vida = 1e9; s.pendentes = 0; s.ft = 1; s.modo = 'corrida'; while (s.n < 60) inimigo(s, 0, (s.rng() * 2 - 1) * 4, -8 - s.rng() * 20);
-      passo(s, 1 / 60); bombas += s.bombas.length; for (let i = 0; i < s.n; i++) lentos += s.elento[i] > 0; for (let b = 0; b < s.bn; b++) ossos += s.bk[b] === 6;
+test('cada peça tem um efeito só dela, que acontece de verdade e avisa a tela', () => {
+  const nomes = new Set(), textos = new Set();
+  for (const id in ITENS) {
+    const it = ITENS[id]; assert.ok(it.mod, id); nomes.add(it.mod.nome); textos.add(it.mod.desc(3)); for (let f = 1; f < 7; f++) assert.ok(!/undefined|NaN/.test(it.mod.desc(f)), id);
+    for (const rar of [0, 4]) {
+      const v = novoSave(); v.itens[id] = rar; equipar(v, id); const s = nova(v, 7); let vezes = 0, erro = ''; s.fx = new Proxy({}, { get: (_, k) => (...a) => { if (k !== 'magia') return; if (a[0] === id) vezes++; else erro = a[0]; if (!a.slice(1).every(Number.isFinite)) erro = 'número inválido'; } });
+      s.armas[0].dano = it.mod.matar ? 60 : 0.1; if (it.mod.matar) s.armas[0].proj = 6; s.armas[0].cad = 8; let ult = 0;
+      for (let q = 0; q < 60 * 40 && vezes < 3; q++) {
+        if (!it.mod.matar) s.armas[0].dano = 0.1 + s.rng() * 1.5; // golpes variados: sobra pouca vida em alguém
+        const calmo = id === 'segredo_corpo'; // a soneca só vem para quem fica sem apanhar
+        s.vida = s.S.vida * 0.8; s.pendentes = 0; s.ft = 1; s.modo = 'corrida'; if (calmo) s.n = 0; while (s.n < 60 && !calmo) inimigo(s, 0, (s.rng() * 2 - 1) * 4, -3 - s.rng() * 20);
+        if (q % 60 === 0 && !calmo) apanhar(s, 45); if (q - ult > 40 && !calmo) { ult = q; tiro(s, s.x, -1.5, 0, 0.1, 1, 0.1); }
+        passo(s, 1 / 60);
+      }
+      assert.ok(vezes > 0, `${id} raridade ${rar}: não aconteceu`); assert.equal(erro, '', id); assert.ok(Number.isFinite(s.danoTotal + s.vida), id);
     }
-    assert.ok(Number.isFinite(s.danoTotal));
-    assert.ok({ osso: ossos, teia: lentos, pedra: s.tremorCd !== undefined, gelo: fadas, fogo: bombas }[c.id], c.id);
   }
+  assert.equal(nomes.size, Object.keys(ITENS).length); assert.equal(textos.size, nomes.size);
 });
 
 test('fase 1 não tem mutante; nas fases fundas a maioria muta', () => {
