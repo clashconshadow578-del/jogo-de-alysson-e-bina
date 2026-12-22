@@ -4,12 +4,15 @@ import { RITMO } from '../conteudo/ritmo.js';
 import { matarChefe } from './chefe.js';
 import { curar, multHeroi } from './atributos.js';
 import { baterObjeto } from './objetos.js';
+import { cadaMutacao } from './mutar.js';
+import { PREMIO_MUTANTE } from '../conteudo/mutacoes.js';
 
 export const CHEFE = -1; // índice especial usado no lugar do número do inimigo
 
 export function ferir(s, i, dano, w, crit = true) {
   const chefe = i === CHEFE;
   if (chefe ? !s.chefe || s.chefe.hp <= 0 || s.chefe.entrando : s.ehp[i] <= 0) return;
+  if (!chefe && s.ecasca[i]) { s.ecasca[i]--; s.eflash[i] = 1; s.fx.casca(s.ex[i], s.ez[i], s.ecasca[i]); return; }
   let c = 0;
   if (crit) {
     const ch = s.S.crit;
@@ -17,6 +20,7 @@ export function ferir(s, i, dano, w, crit = true) {
     if (c) dano *= 1 + s.S.critD * c;
   }
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
+  if (!chefe) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
   const hp = chefe ? s.chefe.hp : s.ehp[i], real = Math.min(hp, dano);
   s.danoTotal += real; s.dpsAc += real;
   if (w === 255) s.danoSold += real; else if (s.armas[w]) s.armas[w].total += real;
@@ -34,14 +38,16 @@ export function ferir(s, i, dano, w, crit = true) {
 }
 
 export function matar(s, i) {
-  const x = s.ex[i], z = s.ez[i], tipo = s.etipo[i], elite = s.eelite[i];
+  const x = s.ex[i], z = s.ez[i], tipo = s.etipo[i], elite = s.eelite[i], mut = s.emut[i];
   const d = INIMIGOS[tipo];
   s.abates++;
-  moeda(s, x, z, elite ? ELITE.moedas : s.reliquias.porquinho && s.rng() < 0.08 ? 5 : 1);
-  ganharXp(s, elite ? ELITE.xp : d.xp || 1);
+  moeda(s, x, z, elite ? ELITE.moedas : s.reliquias.porquinho && s.rng() < 0.08 ? 5 : mut ? PREMIO_MUTANTE : 1);
+  ganharXp(s, elite ? ELITE.xp : (d.xp || 1) * (mut ? PREMIO_MUTANTE : 1));
   if (s.ultAtivo <= 0) s.ult = Math.min(1, s.ult + (0.022 / (1 + s.fase * 0.25)) * (1 + s.S.ult) * (elite ? 6 : 1));
   if (s.reliquias.vampiro && s.rng() < 0.04) curar(s, 1);
-  s.fx.morte(tipo, x, z, elite);
+  s.fx.morte(tipo, x, z, elite, s.eesc[i]);
+  if (mut) cadaMutacao(s, i, 'morrer', x, z);
+  for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
   if (elite) s.reliquiasPend++;
   if (d.morrer) d.morrer(s, x, z, s.emax[i]);
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: s.emax[i] * 0.8, t: 0.06, w: 254 });

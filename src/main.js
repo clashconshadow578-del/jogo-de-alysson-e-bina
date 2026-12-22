@@ -5,6 +5,7 @@ import './estilo/telas.css';
 import { novaPartida, passo } from './regras/partida.js';
 import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from './regras/cartas.js';
 import { usarPoder } from './regras/ataque.js';
+import { recalcular } from './regras/atributos.js';
 import { dadosFase, dadosChefe } from './regras/diretor.js';
 import { Cena } from './visual/cena.js';
 import { criarHud } from './telas/hud.js';
@@ -13,11 +14,14 @@ import { telaMenu, telaAjustes } from './telas/menu.js';
 import { telaLoja, telaRebirth } from './telas/loja.js';
 import { telaCartas, telaReliquias } from './telas/cartas.js';
 import { telaPausa, telaFim } from './telas/fim.js';
+import { telaItemCaiu, telaArmario } from './telas/itens.js';
 import { criarEntrada } from './controle/entrada.js';
 import { ligarAudio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima } from './som/musica.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
+import { receberItem, equipar } from './progresso/itens.js';
+import { MUTACOES } from './conteudo/mutacoes.js';
 import { LOJA } from './conteudo/loja.js';
 import { RELIQUIAS } from './conteudo/reliquias.js';
 
@@ -50,7 +54,7 @@ const telasFx = {
 const ouvintes = [cena.fx, somFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
 
-function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); const t = s.fase === 1 ? s.trazidas : []; hud.faixa(f.nome, `Fase ${s.fase}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '')); }
+function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Fase ${s.fase}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
 
 function jogar() {
   ligarAudio(); s = novaPartida({ save, fx }); guardado = 0; folga = 0; modo = 'jogo';
@@ -76,7 +80,12 @@ function poder() { if (modo === 'jogo' && usarPoder(s)) vibrar(60); }
 function abrirEscolha() {
   modo = 'escolha'; entrada.ativo = false;
   const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; } };
-  if (s.pendentes > 0) {
+  if (s.itensPend.length) {
+    const item = s.itensPend.shift(), res = receberItem(save, item);
+    if (res.tipo === 'repetido') s.moedas += res.moedas; else tocar('item');
+    const seguir = () => { recalcular(s); cena.vestir(save); guardarMoedas(); tocar('carta'); voltar(); };
+    guardarMoedas(); telaItemCaiu({ item, res, save, aoSeguir: seguir, aoVestir: () => { equipar(save, item.id); seguir(); } });
+  } else if (s.pendentes > 0) {
     const sorteio = () => { const cartas = sortearCartas(s); telaCartas({ cartas, nivel: s.nivel, trocas: s.trocas, aoEscolher: (i) => { tocar('carta'); escolher(s, cartas[i]); voltar(); }, aoTrocar: () => { s.trocas--; tocar('toque'); sorteio(); } }); };
     sorteio();
   } else {
@@ -85,7 +94,7 @@ function abrirEscolha() {
     tocar('reliquia'); telaReliquias({ ids, doChefe, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i], doChefe); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
@@ -94,7 +103,8 @@ function ir(onde) {
   const voltar = () => ir('menu'), base = { save, salvar, som: tocar, voltar };
   if (onde === 'loja') telaLoja({ ...base, jogar });
   else if (onde === 'rebirth') telaRebirth(base);
-  else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); aplicarSom(); salvar(); ir('menu'); } });
+  else if (onde === 'itens') telaArmario({ ...base, mudou: () => cena.vestir(save) });
+  else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); cena.vestir(save); aplicarSom(); salvar(); ir('menu'); } });
   else telaMenu({ save, salvar, compraveis, ir });
 }
 function aplicarSom() { volume(save.som); musica(save.musica); }
@@ -126,7 +136,7 @@ function quadro(agora) {
   cena.desenhar(parado ? dt * 0.06 : modo === 'jogo' ? anda : dt, s, modo === 'menu');
   if (!document.hidden) cena.regular(real);
 }
-aplicarSom(); ir('menu');
+cena.vestir(save); aplicarSom(); ir('menu');
 requestAnimationFrame(quadro);
 
 // atalho para os testes automáticos

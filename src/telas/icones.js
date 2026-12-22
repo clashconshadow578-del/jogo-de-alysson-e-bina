@@ -50,6 +50,13 @@ const D = {
   slotLivro: '<path d="M2 3h4v18H2zM7 5h4v16H7zM12 3h4v18h-4zM17.500 5l4-1 2 16-4 1z"/>',
   heranca: '<path d="m2 6 5 5 5-8 5 8 5-5-2 12H4zM4 19h16v3H4z"/>',
   reliquia: '<path d="M6 3h12l5 6-11 13L1 9z"/><path d="m6 3 3 6-8 0zM12 22 9 9h6z" fill="#0004"/>',
+  // itens de chefão
+  cabeca: '<path d="M2 18 1 6l6 4 5-8 5 8 6-4-1 12zM3 20h18v2H3z"/>',
+  corpo: '<path d="M8 2 1 6l2 7 3-1v10h12V12l3 1 2-7-7-4c-1 3-7 3-8 0z"/>',
+  asas: '<path d="M11 12C9 4 5 2 1 2c0 5 1 8 4 10-2 0-3 0-4 1 1 5 6 8 10 4zM13 12c2-8 6-10 10-10 0 5-1 8-4 10 2 0 3 0 4 1-1 5-6 8-10 4z"/>',
+  mao: '<path d="M15 1c4 0 8 3 8 8l-4-1-3 3-3-3 3-3zM12 9l3 3L5 22c-2 1-4-1-3-3z"/>',
+  cadeado: '<path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/>',
+  ajustes: '<path d="M10 1h4l.6 3 2 .9L19.200 3 22 5.800l-1.800 2.600.9 2L24 11v4l-3 .5-.9 2 1.800 2.600-2.800 2.800-2.600-1.800-2 .9L14 24h-4l-.5-3-2-.9-2.600 1.800L2.100 19.100l1.800-2.600-.9-2L0 14v-4l3-.6.9-2L2.100 4.900 4.900 2.100l2.600 1.800 2-.9zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/>',
   // botões
   pausa: '<path d="M5 3h5v18H5zM14 3h5v18h-5z"/>',
   voltar: '<path d="M15 3 5 12l10 9 2-2-7-7 7-7z"/>',

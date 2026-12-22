@@ -5,6 +5,8 @@ import { num, tempo } from './formato.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { LIVROS } from '../conteudo/livros.js';
 import { RELIQUIAS } from '../conteudo/reliquias.js';
+import { ITENS } from '../conteudo/itens/index.js';
+import { RARIDADES } from '../conteudo/raridades.js';
 import { dadosFase } from '../regras/diretor.js';
 
 function danoPorArma(s) {
@@ -24,6 +26,7 @@ export function telaPausa({ s, continuar, sair }) {
       h('dl', { class: 'dados' }, dado('Dano', pct(S.dano)), dado('Cadência', pct(S.cad)), dado('Crítico', pct(S.crit)), dado('Armadura', num(S.arm)), dado('Sorte', pct(S.sorte)), dado('Moedas', pct(S.ouro))),
       danoPorArma(s),
       Object.keys(s.livros).length ? h('p', { class: 'nota' }, Object.keys(s.livros).map((id) => `${LIVROS[id].nome} ${s.livros[id].nivel}`).join(', ')) : null,
+      Object.keys(s.save.equip).length ? h('p', { class: 'nota' }, 'Vestindo: ' + Object.values(s.save.equip).map((id) => `${ITENS[id].nome} (${RARIDADES[s.save.itens[id]].nome.toLowerCase()})`).join(', ')) : null,
       rel.length ? h('ul', { class: 'reliquias' }, rel.map((id) => h('li', {}, ic(id), h('span', {}, h('strong', {}, RELIQUIAS[id].nome), RELIQUIAS[id].desc)))) : null),
     h('footer', {}, h('button', { class: 'botao jogar', autofocus: true, onclick: continuar }, 'Continuar'), h('button', { class: 'botao fraco', onclick: sair }, 'Desistir e guardar as moedas'))));
 }

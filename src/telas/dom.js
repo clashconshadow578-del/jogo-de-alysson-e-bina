@@ -19,6 +19,7 @@ let atual = null;
 export function mostrar(e) {
   const antes = atual; atual = e;
   if (antes) antes.remove();
+  $raiz().classList.toggle('coberto', !!e); // esconde os avisos do jogo atrás da tela
   if (e) { $raiz().append(e); (e.querySelector('[autofocus]') || e).focus?.({ preventScroll: true }); }
 }
 export const telaAtual = () => atual;

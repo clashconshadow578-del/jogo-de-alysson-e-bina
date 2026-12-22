@@ -1,6 +1,7 @@
 // Progresso permanente: moedas, loja, rebirth, recordes. Não depende do navegador.
 import { LOJA } from '../conteudo/loja.js';
 import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
+import { limparItens } from './itens.js';
 import { RELIQUIAS, CHANCE_GUARDAR } from '../conteudo/reliquias.js';
 
 export const novoSave = () => ({
@@ -8,6 +9,7 @@ export const novoSave = () => ({
   ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
   melhorFase: 0, partidas: 0, abates: 0, moedasTotal: 0,
   reliquias: [], // ficaram da última partida e valem na próxima
+  itens: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
   bencao: 'alysson', caos: 0, som: true, musica: true, vibrar: true,
 });
 
@@ -21,6 +23,7 @@ export function carregarSave(txt) {
       if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
     base.reliquias = Array.isArray(base.reliquias) ? [...new Set(base.reliquias)].filter((id) => Object.hasOwn(RELIQUIAS, id)) : [];
   } catch { /* save estragado: começa do zero */ }
+  limparItens(base);
   return base;
 }
 

@@ -57,24 +57,29 @@ export function prilili() {
   const cores = { pele: '#f2c4c4', sombra: '#c98f95', dentro: '#f58fa2', folhas: ['#5c7f3a', '#456b33', '#7a9a45'], q: 14 };
   const m = new Modelo();
   corpo(m, cores); cabeca(m, cores); fios(m, '#fff0ea', 30, 0.34);
-  // laço rosa gigante
-  const laco = '#ff3f92', laco2 = '#e02476', lj = { parte: P.mola, junta: [0, 1.95, -0.05] };
-  m.par((l) => {
-    m.poe(folha(0.62, 0.46, 0.2, 10), laco, [l * 0.03, 1.94, -0.04], { r: [0.1, 0, l * -1.18], ...lj });
-    m.poe(folha(0.4, 0.24, 0.22, 8), laco2, [l * 0.07, 1.95, -0.03], { r: [0.1, 0, l * -1.18], ...lj });
-    m.poe(folha(0.85, 0.26, 0.07, 8), laco, [l * 0.05, 1.93, -0.14], { r: [Math.PI + 0.42, 0, l * -0.32], ...lj });
-  });
-  m.poe(bola(0.11, 8), laco2, [0, 1.95, -0.03], { e: [1, 1.1, 1], ...lj });
-  // braços e a famosa pistolinha
+  // braços
   m.poe(tubo(0.045, 0.04, 0.36, 6), cores.pele, [-0.27, 0.95, 0.02], { r: [0, 0, -0.45], parte: P.bracoE, junta: [-0.18, 1.1, 0] });
   m.poe(bola(0.06, 6), cores.pele, [-0.35, 0.77, 0.03], { parte: P.bracoE, junta: [-0.18, 1.1, 0] });
   m.poe(tubo(0.045, 0.04, 0.44, 6), cores.pele, [0.26, 1.02, 0.22], { r: [1.4, 0, 0.18] });
   m.poe(bola(0.07, 6), cores.pele, [0.3, 1.0, 0.44]);
+  return m.geo();
+}
+
+// O que ela usa quando não tem item: laço rosa na cabeça e pistolinha na mão (peças soltas, ver itens.js).
+export function laco(m) {
+  const cor = '#ff3f92', cor2 = '#e02476', lj = { parte: P.mola, junta: [0, 1.95, -0.05] };
+  m.par((l) => {
+    m.poe(folha(0.62, 0.46, 0.2, 10), cor, [l * 0.03, 1.94, -0.04], { r: [0.1, 0, l * -1.18], ...lj });
+    m.poe(folha(0.4, 0.24, 0.22, 8), cor2, [l * 0.07, 1.95, -0.03], { r: [0.1, 0, l * -1.18], ...lj });
+    m.poe(folha(0.85, 0.26, 0.07, 8), cor, [l * 0.05, 1.93, -0.14], { r: [Math.PI + 0.42, 0, l * -0.32], ...lj });
+  });
+  m.poe(bola(0.11, 8), cor2, [0, 1.95, -0.03], { e: [1, 1.1, 1], ...lj });
+}
+export function pistolinha(m) {
   m.poe(caixa(0.1, 0.13, 0.46), '#3a3f4d', [0.3, 1.1, 0.62]);
   m.poe(caixa(0.075, 0.2, 0.11), '#6b3f2a', [0.3, 0.99, 0.46], { r: [-0.25, 0, 0] });
   m.poe(caixa(0.11, 0.035, 0.47), '#ffc93c', [0.3, 1.045, 0.62], { brilho: 0.15 });
   m.poe(tubo(0.035, 0.035, 0.1, 6), '#14161d', [0.3, 1.12, 0.88], { r: [1.571, 0, 0] });
-  return m.geo();
 }
 
 export function asas() {

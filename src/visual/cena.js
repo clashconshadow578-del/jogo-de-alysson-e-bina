@@ -14,12 +14,20 @@ import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { B } from '../regras/balas.js';
 import { MAX_INI } from '../regras/memoria.js';
 import { num } from '../telas/formato.js';
+import { peca, COR_RARIDADE } from './modelos/itens.js';
+import { MODELOS_MUTACOES, TINTA, CABECA } from './modelos/mutacoes.js';
+import { ITENS, ESPACOS } from '../conteudo/itens/index.js';
+import { MUTACOES } from '../conteudo/mutacoes.js';
 
 const NOME_PORTAL = { sold: 'FADAS', dano: 'DANO', cad: 'CADÊNCIA', cura: 'VIDA' };
 // aparência das balas: comprimento, largura, cor
 const BALA = {
-  [B.bala]: [1.5, 0.3, 1, 0.62, 0.2], [B.chumbo]: [1.0, 0.38, 1, 0.42, 0.16], [B.drone]: [0.9, 0.6, 0.5, 1, 0.25], [B.soldado]: [1.1, 0.26, 0.35, 0.85, 1],
+  [B.bala]: [1.5, 0.3, 1, 0.62, 0.2], [B.chumbo]: [1.0, 0.38, 1, 0.42, 0.16], [B.drone]: [0.9, 0.6, 0.5, 1, 0.25], [B.soldado]: [1.1, 0.26, 0.35, 0.85, 1], [B.osso]: [0.9, 0.5, 1, 0.9, 0.7],
 };
+
+// ponto de cada peça no corpo da Prilili, para o brilho das raras
+const PONTO = { cabeca: [[0, 2.15, 0]], corpo: [[0, 0.95, -0.45]], asas: [[-0.95, 1.5, -0.35], [0.95, 1.5, -0.35]], mao: [[0.3, 1.15, 0.8]] };
+const RGB = COR_RARIDADE.map((c) => new THREE.Color(c).toArray());
 
 export class Cena {
   constructor(canvas, fonte) {
@@ -32,6 +40,7 @@ export class Cena {
     L.heroi = new Lote(c, prilili(), mq, 1); L.asas = new Lote(c, asas(), material({ alfa: 0.55 }), 1, 4);
     L.fadinha = new Lote(c, fadinha(), mq, 60); L.asinhas = new Lote(c, asas(), material({ alfa: 0.4 }), 60, 4);
     L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
+    L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
     L.chefes = {}; for (const k in MODELOS_CHEFES) L.chefes[k] = new Lote(c, MODELOS_CHEFES[k](), m, 1);
     L.arco = new Lote(c, O.arco(), m, 12); L.painel = new Lote(c, O.painel(), material({ alfa: 0.4 }), 12, 5);
     for (const k of ['bau', 'barricada', 'barril', 'idolo']) L[k] = new Lote(c, O[k](), m, 16);
@@ -39,11 +48,22 @@ export class Cena {
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.inimigos, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.inimigos, ...L.mut, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.mPeca = material({ quica: true, dois: true }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
     this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(60);
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
     this.escala = 1; this.lento = 0; this.quadros = 0; this.somaDt = 0;
     this.ajustar(); addEventListener('resize', () => this.ajustar());
+  }
+
+  // Troca a roupa da Prilili. As peças só viram malha na primeira vez que aparecem.
+  vestir(save) {
+    this.roupa = Object.keys(ESPACOS).map((espaco) => {
+      const id = save.equip[espaco], rar = id ? save.itens[id] : 0, k = id ? id + rar : espaco;
+      if (!(k in this.pecas)) { const g = peca(espaco, id && ITENS[id].conjunto.id, rar); this.pecas[k] = g && new Lote(this.cena, g, this.mPeca, 1); if (g) this.lotes.push(this.pecas[k]); }
+      return { espaco, lote: this.pecas[k], rar, tem: !!id };
+    });
+    this.asaPropria = !this.roupa.some((r) => r.espaco === 'asas' && r.tem);
   }
 
   ajustar() {
@@ -99,7 +119,17 @@ export class Cena {
     const fase = t * 9, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
     const y = 0.12 + Math.sin(t * 3) * 0.06;
     L.heroi.poe(X, y, this.fx.recuo * 0.12, 1.18, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
-    L.asas.poe(X, y, 0, 1.18, rot, fase * 1.6);
+    if (this.asaPropria) L.asas.poe(X, y, 0, 1.18, rot, fase * 1.6);
+    const sr = Math.sin(rot), cr = Math.cos(rot);
+    for (const { espaco, lote, rar, tem } of this.roupa) {
+      if (lote) lote.poe(X, y, espaco === 'asas' ? 0 : this.fx.recuo * 0.12, 1.18, rot, espaco === 'asas' ? fase * 1.6 : fase, 0, 0, 1, 1, 1, espaco === 'asas' ? 1 : bate);
+      if (!tem || rar < 3) continue; // épico e lendário soltam luz
+      const c = RGB[rar], f = (rar - 2) * (espaco === 'corpo' ? 0.045 : 0.075) * (0.85 + Math.sin(t * 5 + espaco.length) * 0.15);
+      for (const [px, py, pz] of PONTO[espaco]) {
+        const x = X + (px * cr + pz * sr) * 1.18, z = (pz * cr - px * sr) * 1.18; L.brilhos.poe(F.bola, x, y + py * 1.18, z, 1.5, 0, 1, f, c[0], c[1], c[2]);
+        if (rar > 3 && Math.random() < dt * 7) this.fx.faiscas(x, y + py * 1.18, z, COR_RARIDADE[rar], 1, 1.1, 0.24, 0.8);
+      }
+    }
     L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
     const q = s ? Math.min(60, s.soldados) : 4;
@@ -125,8 +155,16 @@ export class Cena {
   monstros(L, s) {
     for (let i = 0; i < s.n; i++) {
       if (s.ehp[i] <= 0) continue;
-      const k = s.etipo[i], el = s.eelite[i], e = el ? 1.8 : 1, z = s.ez[i], x = s.ex[i];
-      L.inimigos[k].poe(x, 0, z, e, 0, s.efase[i] * 1.4, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, el ? 1.5 : 1, el ? 0.95 : 1, el ? 0.6 : 1, 1 - s.eflash[i] * 0.09);
+      const k = s.etipo[i], el = s.eelite[i], e = s.eesc[i], z = s.ez[i], x = s.ex[i], mut = s.emut[i], fase = s.efase[i] * 1.4, alt = 1 - s.eflash[i] * 0.09;
+      let r = el ? 1.5 : 1, g = el ? 0.95 : 1, b = el ? 0.6 : 1;
+      if (mut) for (let q = 0, [cy, cz, cr] = CABECA[INIMIGOS[k].id]; mut >> q; q++) {
+        if (!(mut >> q & 1)) continue;
+        const d = MUTACOES[q], c = TINTA[d.id]; r *= c[0]; g *= c[1]; b *= c[2];
+        if (d.casca && !s.ecasca[i]) continue; // a casca já quebrou
+        L.mut[q].poe(x, cy * e, z + cz * e, cr * e, 0, fase, s.eflash[i], 0, 1, 1, 1, alt);
+        if (d.id === 'turbo') L.brilhos.poe(F.risco, x, 0.5 * e, z - 1.1, 2.6, 0, 0.3, 0.5, 1, 0.8, 0.15);
+      }
+      L.inimigos[k].poe(x, 0, z, e, 0, fase, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, r, g, b, alt);
       if (z > -46) L.sombra.poe(F.risco, x, 0.025, z, s.er[i] * 3.1, 0, 1, 0.6, 0, 0, 0);
       if (el) { L.chao.poe(F.anel, x, 0.06, z, 3.6, 0, 1, 0.8, 1, 0.7, 0.15); if (s.ehp[i] < s.emax[i]) { const v = s.ehp[i] / s.emax[i]; L.letras.poe(num(s.ehp[i]), x, 4.3, z, 1.1, 1, 0.35 + v * 0.5, 0.3); } }
     }

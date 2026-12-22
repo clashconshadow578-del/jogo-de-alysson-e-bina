@@ -10,8 +10,8 @@ export function addArma(s, id) {
   s.armas.push({ id, nivel: 1, dano: 1, cad: 1, tam: 1, proj: b.proj, perf: b.perf, cd: 0.3, total: 0, ativo: 0, x: 0 });
 }
 
-export function sortearRaridade(s, min = 0) {
-  const sorte = 1 + s.S.sorte;
+export function sortearRaridade(s, min = 0, extra = 0, propria = s.S.sorte) {
+  const sorte = 1 + propria + extra;
   let tot = 0;
   const p = RARIDADES.map((r, i) => { const v = i < min ? 0 : r.peso * Math.pow(sorte, i); tot += v; return v; });
   let k = s.rng() * tot;

@@ -36,6 +36,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
   s.pendentes = save.arvore.comeco || 0; // cartas esperando escolha
   s.reliquiasPend = 0;                   // relíquias esperando escolha
   s.reliquiasChefe = 0;                  // quantas dessas são de chefão
+  s.itensPend = [];                      // itens que o chefão dropou e ninguém pegou ainda
   s.doChefe = [];                        // relíquias de chefão pegas: concorrem a ficar para a próxima
   s.trazidas = save.reliquias.slice();   // as que ficaram da partida passada
   s.armas = []; s.livros = {}; s.reliquias = {};
@@ -71,6 +72,8 @@ export function passo(s, dt) {
   s.dpsT += dt;
   if (s.dpsT >= 0.5) { s.dps += (s.dpsAc / s.dpsT - s.dps) * 0.35; s.dpsAc = 0; s.dpsT = 0; }
 
+  for (const { mod, f } of s.modSempre) mod.sempre(s, dt, f);
+  if (s.modo === 'fim') return;
   diretor(s, dt);
   montarGrade(s);
   atacar(s, dt);

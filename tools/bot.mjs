@@ -6,6 +6,9 @@ import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from '../src/
 import { usarPoder } from '../src/regras/ataque.js';
 import { semente } from '../src/regras/util.js';
 import { novoSave, comprar, custo, ganharMoedas, podeRebirth, estrelasDoRebirth, rebirth, guardarReliquias } from '../src/progresso/progresso.js';
+import { receberItem, equipar } from '../src/progresso/itens.js';
+import { recalcular } from '../src/regras/atributos.js';
+import { ITENS } from '../src/conteudo/itens/index.js';
 import { LOJA } from '../src/conteudo/loja.js';
 import { ARVORE } from '../src/conteudo/rebirth.js';
 
@@ -41,6 +44,11 @@ export function partida(save, rng, limite = 1500) {
   while (s.modo !== 'fim' && s.t < limite) {
     while (s.pendentes > 0) { const c = sortearCartas(s); c.sort((a, b) => valor(b, s) - valor(a, s)); escolher(s, c[0]); }
     while (s.reliquiasPend > 0) { const r = proximaReliquia(s); pegarReliquia(s, r.ids[0], r.doChefe); }
+    while (s.itensPend.length) { // veste sempre o mais raro
+      const it = s.itensPend.pop(), r = receberItem(save, it), agora = save.equip[ITENS[it.id].espaco];
+      if (r.tipo === 'repetido') s.moedas += r.moedas; else if (!agora || it.rar >= save.itens[agora]) equipar(save, it.id);
+      recalcular(s);
+    }
     if ((reacao -= 1 / 40) <= 0) { reacao = 0.18; s.alvo = pensar(s); } // reflexo de gente
     if (s.ult >= 1 && (s.chefe || s.n > 12)) usarPoder(s);
     passo(s, 1 / 40);

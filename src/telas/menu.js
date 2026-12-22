@@ -13,7 +13,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
   const refaz = () => telaMenu({ save, salvar, compraveis, ir });
   const n = compraveis();
   mostrar(h('section', { class: 'tela menu' },
-    carteira(save),
+    carteira(save), h('button', { class: 'redondo engrenagem', 'aria-label': 'Ajustes', onclick: () => ir('ajustes') }, ic('ajustes')),
     h('header', {}, h('h1', {}, h('span', {}, 'Prilili'), h('small', {}, 'na Masmorra')), h('p', {}, 'Um jogo de Alysson e Bina')),
     h('div', { class: 'painel' },
       h('div', { class: 'bencaos', role: 'radiogroup', 'aria-label': 'Bênção da partida' }, Object.values(BENCAOS).map((b) =>
@@ -27,7 +27,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
       h('nav', {},
         h('button', { class: 'botao', onclick: () => ir('loja') }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null),
         h('button', { class: 'botao', onclick: () => ir('rebirth') }, 'Rebirth', podeRebirth(save) ? h('b', { class: 'bolinha' }, '!') : null),
-        h('button', { class: 'botao', onclick: () => ir('ajustes') }, 'Ajustes')),
+        h('button', { class: 'botao', onclick: () => ir('itens') }, 'Itens')),
       save.partidas ? h('p', { class: 'recorde' }, `Recorde: fase ${save.melhorFase}. ${num(save.abates)} monstros em ${num(save.partidas)} ${save.partidas === 1 ? 'partida' : 'partidas'}.`) : null)));
 }
 

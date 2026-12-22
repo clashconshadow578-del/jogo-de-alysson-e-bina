@@ -7,7 +7,7 @@ import { baterObjeto, carregarPortal } from './objetos.js';
 import { explodir, ferir } from './dano.js';
 import { maisPerto, perto } from './grade.js';
 
-export const B = { bala: 0, chumbo: 1, foguete: 2, drone: 3, bumerangue: 4, soldado: 5 };
+export const B = { bala: 0, chumbo: 1, foguete: 2, drone: 3, bumerangue: 4, soldado: 5, osso: 6 };
 
 export function bala(s, k, x, z, vx, vz, dano, raio, perf, vida, w) {
   if (s.bn >= MAX_BALA) return;

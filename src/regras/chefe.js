@@ -9,6 +9,7 @@ import { clamp } from './util.js';
 import { apanhar, ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
 import { dadosChefe } from './diretor.js';
+import { sortearItem } from './itens.js';
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
@@ -28,6 +29,7 @@ export function matarChefe(s) {
   ganharXp(s, 6 + s.fase * 5);
   curar(s, s.S.vida * 0.35);
   s.reliquiasPend++; s.reliquiasChefe++;
+  s.itensPend.push(sortearItem(s, b.d.id));
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
   if (s.fase === 5) s.venceu = true;
   s.fx.chefeMorto(b, s.fase);

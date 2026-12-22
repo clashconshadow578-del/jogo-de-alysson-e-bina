@@ -6,8 +6,10 @@ import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
 import { apanhar } from './dano.js';
+import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 
-export function inimigo(s, tipo, x, z, elite = 0) {
+// mut = mutações dele; sem dizer nada, sorteia (elite já é especial e não muta)
+export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
   const i = s.n++, d = INIMIGOS[tipo], t = clamp(s.ft / RITMO.duracao(s.fase), 0, 1);
   const hp = d.hp * RITMO.hp(s.fase, t) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
@@ -18,6 +20,7 @@ export function inimigo(s, tipo, x, z, elite = 0) {
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
   s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng();
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
+  s.eesc[i] = elite ? ELITE.escala : 1; mutar(s, i, mut);
   return i;
 }
 
@@ -51,6 +54,7 @@ export function moverInimigos(s, dt, vel) {
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
+    if (s.emut[i]) cadaMutacao(s, i, 'sempre', dt);
     let lento = 1;
     if (s.elento[i] > 0) { s.elento[i] -= dt; lento = 0.45; }
     s.efase[i] += dt * (4 + ev[i] * 1.6) * lento;

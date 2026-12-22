@@ -30,6 +30,7 @@
 .faixa { position: absolute; top: 25%; left: 0; right: 0; padding: 14px 16px 18px; text-align: center; opacity: 0; background: linear-gradient(90deg, transparent, rgb(28 13 31 / .88) 25% 75%, transparent); }
 .faixa strong { display: block; font: 800 clamp(38px, 9vw, 64px)/.95 var(--titulo); } .faixa span { font-size: 21px; }
 .faixa.on { animation: faixa 2.6s both; } @keyframes faixa { 0% { opacity: 0; transform: scaleX(1.5); } 9%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.coberto .faixa, .coberto .dica { visibility: hidden; }
 .faixa.mal strong { color: #ff8290; } .faixa.bom strong { color: var(--ouro); }
 .dica { position: absolute; left: 16px; right: 16px; bottom: calc(124px + var(--baixo)); text-align: center; font-size: 24px; font-weight: 800; opacity: 0; transition: opacity .3s; } .dica.on { opacity: 1; }
 @media (max-width: 620px) {

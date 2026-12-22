@@ -50,9 +50,10 @@ export class Efeitos {
   moeda(x, z, q) {
     for (let i = 0; i < Math.min(q, 14); i++) this.mo.novo({ x, y: 0.7, z, vx: rnd(-1.8, 1.8), vy: rnd(4, 7), vz: rnd(-1.5, 1.5), t: 3, e: q > 14 ? 1.5 : 1 });
   }
-  morte(tipo, x, z, elite) {
+  casca(x, z, resta) { this.faiscas(x, 1, z + 0.4, '#bfe4ff', resta ? 3 : 8, 4, 0.35, 0.3); if (!resta) this.cacos(x, 1, z, '#8fa3bd', 9, 5, 0.32); }
+  morte(tipo, x, z, elite, escala = 1) {
     const d = INIMIGOS[tipo], c = CORES_MORTE[d.id] || '#ffffff', y = d.voa ? 1.3 : 0.8, muito = this.vivos > 220;
-    this.fant.novo({ x, z, k: tipo, e: elite ? 1.8 : 1, f: Math.random() * 6, t: 0.16 });
+    this.fant.novo({ x, z, k: tipo, e: escala, f: Math.random() * 6, t: 0.16 });
     this.cacos(x, y, z, c, elite ? 24 : muito ? 2 : 5, elite ? 7 : 4, elite ? 0.5 : 0.28);
     this.faiscas(x, y, z, c, elite ? 20 : muito ? 1 : 3, 3.5, 0.5);
     if (elite) { this.anel(x, z, 6, '#ffc93c', 0.5); this.tremer(0.5); clarao(x, 2, z, '#ffc93c', 9, 0.5); }
