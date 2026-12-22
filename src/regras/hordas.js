@@ -1,0 +1,85 @@
+// Nascimento e movimento dos inimigos comuns.
+import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
+import { PISTA } from '../conteudo/fases.js';
+import { RITMO } from '../conteudo/ritmo.js';
+import { CAOS } from '../conteudo/rebirth.js';
+import { MAX_INI, LONGE } from './memoria.js';
+import { clamp } from './util.js';
+import { apanhar } from './dano.js';
+
+export function inimigo(s, tipo, x, z, elite = 0) {
+  if (s.n >= MAX_INI) return -1;
+  const i = s.n++, d = INIMIGOS[tipo], t = clamp(s.ft / RITMO.duracao(s.fase), 0, 1);
+  const hp = d.hp * RITMO.hp(s.fase, t) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
+  s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
+  s.ehp[i] = s.emax[i] = hp;
+  s.er[i] = d.r * (elite ? ELITE.escala : 1);
+  s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1);
+  s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
+  s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng();
+  s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
+  return i;
+}
+
+export function sortearTipo(s) {
+  let tot = 0;
+  for (const d of INIMIGOS) if (d.desde <= s.fase) tot += d.peso;
+  let k = s.rng() * tot;
+  for (let i = 0; i < INIMIGOS.length; i++) if (INIMIGOS[i].desde <= s.fase && (k -= INIMIGOS[i].peso) < 0) return i;
+  return 0;
+}
+
+export function onda(s, qtd) {
+  const r = s.rng, tipo = sortearTipo(s), forma = Math.floor(r() * 5);
+  if (INIMIGOS[tipo].horda) qtd = INIMIGOS[tipo].horda(qtd);
+  qtd = Math.max(1, Math.round(qtd));
+  const cx = (r() * 2 - 1) * (PISTA - 1.4);
+  for (let i = 0; i < qtd; i++) {
+    let x, z;
+    if (forma === 0) { x = (r() * 2 - 1) * PISTA; z = -r() * 10; }                                    // solto
+    else if (forma === 1) { x = ((i % 9) / 8 * 2 - 1) * (PISTA - 0.6); z = -Math.floor(i / 9) * 1.3; } // linha
+    else if (forma === 2) { x = cx + ((i % 3) - 1) * 1.05; z = -Math.floor(i / 3) * 1.15; }           // coluna
+    else if (forma === 3) { const l = Math.ceil(i / 2) * (i % 2 ? 1 : -1); x = cx * 0.4 + l * 0.6; z = -Math.abs(l) * 0.9; } // cunha
+    else { const a = r() * 6.28, d = Math.sqrt(r()) * (0.8 + Math.sqrt(qtd) * 0.45); x = cx + Math.cos(a) * d; z = Math.sin(a) * d - 3; } // bolo
+    inimigo(s, tipo, x, LONGE + z);
+  }
+}
+
+export function moverInimigos(s, dt, vel) {
+  const { ex, ez, ehp, ev, er, ekz, etipo } = s;
+  const larg = 0.75 + Math.sqrt(s.soldados) * 0.2;
+  for (let i = 0; i < s.n; i++) {
+    if (ehp[i] <= 0) continue;
+    if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
+    let lento = 1;
+    if (s.elento[i] > 0) { s.elento[i] -= dt; lento = 0.45; }
+    s.efase[i] += dt * (4 + ev[i] * 1.6) * lento;
+    const tipo = etipo[i], d = INIMIGOS[tipo];
+    let v = vel + ev[i];
+    if (d.mover) v = d.mover(s, i, dt, v, lento);
+    ez[i] += (v * lento + ekz[i]) * dt;
+    ekz[i] *= Math.max(0, 1 - 7 * dt);
+    if (!d.voa && ez[i] > -26 && ez[i] < 0) ex[i] += clamp(s.x - ex[i], -1, 1) * Math.min(2.4, 0.9 + ev[i] * 0.3) * lento * dt;
+    // empurra os vizinhos da mesma célula para a multidão não virar um só
+    const c = s.gCel[i], a = s.gIni[c], q = s.gIni[c + 1] - a;
+    if (q > 1) {
+      const j = s.gItem[a + ((s.eid[i] + (s.t * 60 | 0)) % q)];
+      if (j !== i && ehp[j] > 0) {
+        const dx = ex[i] - ex[j], dz = ez[i] - ez[j], R = (er[i] + er[j]) * 0.9, d2 = dx * dx + dz * dz;
+        if (d2 < R * R) { const d = Math.sqrt(d2) || 0.01, e = (R - d) * Math.min(1, dt * 14); ex[i] += (dx / d || 0.5) * e; ez[i] += dz / d * e; }
+      }
+    }
+    ex[i] = clamp(ex[i], -PISTA + er[i] * 0.6, PISTA - er[i] * 0.6);
+    // encostou no grupo
+    if (ez[i] > -0.7 && ez[i] < 1.2 && Math.abs(ex[i] - s.x) < (s.soldados > 0 ? larg : 0.75) + er[i]) {
+      let dor = s.ed[i];
+      ehp[i] = 0; s.fx.contato(ex[i], ez[i], tipo);
+      if (s.soldados > 0) { // soldado entra na frente
+        const q2 = Math.min(s.soldados, Math.max(1, Math.round(dor / 14)));
+        s.soldados -= q2; dor -= q2 * 14; s.fx.soldado(-q2);
+      }
+      if (dor > 0) apanhar(s, dor);
+      if (s.modo === 'fim') return;
+    } else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda
+  }
+}

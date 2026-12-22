@@ -1,0 +1,184 @@
+// Junta tudo o que aparece na tela. Lê o estado da partida e desenha; nunca muda as regras.
+import * as THREE from 'three';
+import { U, atualizarLuzes } from './luz.js';
+import { Lote, material } from './lote.js';
+import { Brilhos, F } from './brilhos.js';
+import { Letras } from './letras.js';
+import { Cenario } from './cenario.js';
+import { Efeitos } from './efeitos.js';
+import { prilili, asas, fadinha } from './modelos/prilili.js';
+import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
+import { MODELOS_CHEFES } from './modelos/chefes.js';
+import { MODELOS_OBJETOS as O } from './modelos/objetos.js';
+import { INIMIGOS } from '../conteudo/inimigos/index.js';
+import { B } from '../regras/balas.js';
+import { MAX_INI } from '../regras/memoria.js';
+import { num } from '../telas/formato.js';
+
+const NOME_PORTAL = { sold: 'FADAS', dano: 'DANO', cad: 'CADÊNCIA', cura: 'VIDA' };
+// aparência das balas: comprimento, largura, cor
+const BALA = {
+  [B.bala]: [1.5, 0.3, 1, 0.62, 0.2], [B.chumbo]: [1.0, 0.38, 1, 0.42, 0.16], [B.drone]: [0.9, 0.6, 0.5, 1, 0.25], [B.soldado]: [1.1, 0.26, 0.35, 0.85, 1],
+};
+
+export class Cena {
+  constructor(canvas, fonte) {
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+    this.cena = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(50, 1, 0.5, 130);
+    const c = this.cena, m = material(), mq = material({ quica: true });
+    this.cenario = new Cenario(c);
+    const L = (this.L = {});
+    L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
+    L.heroi = new Lote(c, prilili(), mq, 1); L.asas = new Lote(c, asas(), material({ alfa: 0.55 }), 1, 4);
+    L.fadinha = new Lote(c, fadinha(), mq, 60); L.asinhas = new Lote(c, asas(), material({ alfa: 0.4 }), 60, 4);
+    L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
+    L.chefes = {}; for (const k in MODELOS_CHEFES) L.chefes[k] = new Lote(c, MODELOS_CHEFES[k](), m, 1);
+    L.arco = new Lote(c, O.arco(), m, 12); L.painel = new Lote(c, O.painel(), material({ alfa: 0.4 }), 12, 5);
+    for (const k of ['bau', 'barricada', 'barril', 'idolo']) L[k] = new Lote(c, O[k](), m, 16);
+    L.moeda = new Lote(c, O.moeda(), m, 300); L.foguete = new Lote(c, O.foguete(), m, 160); L.bumerangue = new Lote(c, O.bumerangue(), m, 160);
+    L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
+    L.letras = new Letras(c, 1400, fonte);
+    this.fx = new Efeitos();
+    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.inimigos, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(60);
+    this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
+    this.escala = 1; this.lento = 0; this.quadros = 0; this.somaDt = 0;
+    this.ajustar(); addEventListener('resize', () => this.ajustar());
+  }
+
+  ajustar() {
+    const w = innerWidth || 1, h = innerHeight || 1;
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.escala); this.r.setSize(w, h, false);
+    this.cam.aspect = w / h;
+  }
+
+  // Aparelho sofrendo? Baixa a resolução aos poucos. Sobrou folga? Sobe de novo.
+  regular(dt) {
+    this.somaDt += dt; if (++this.quadros < 45) return;
+    const ms = this.somaDt / this.quadros * 1000; this.quadros = 0; this.somaDt = 0; this.fps = 1000 / ms;
+    const nova = ms > 21 ? Math.max(0.45, this.escala - 0.12) : ms < 17.4 && this.escala < 1 ? Math.min(1, this.escala + 0.04) : this.escala;
+    if (nova !== this.escala && ++this.lento > 1) { this.escala = nova; this.lento = 0; this.ajustar(); } else if (nova === this.escala) this.lento = 0;
+  }
+
+  camera(dt, s, menu) {
+    this.menu += ((menu ? 1 : 0) - this.menu) * Math.min(1, dt * 4.5);
+    const a = this.cam.aspect, k = this.menu, e = Math.min(1, Math.max(0, (a - 0.6) / 0.8)); // 0 = celular em pé, 1 = tela deitada
+    const mix = (x, y, t) => x + (y - x) * t;
+    // jogo
+    const y = mix(12.2, 9.2, e), z = mix(8.4, 9.2, e), alvoZ = mix(-9.2, -6.6, e), hx = s ? s.x : 0;
+    const dist = (y * y + z * (z - alvoZ)) / Math.hypot(y, z - alvoZ);
+    const fovJ = Math.min(86, Math.max(48, 2 * Math.atan(5.3 / dist / a) * 57.3));
+    // menu: de frente para a Prilili
+    const mx = e > 0.5 ? -1.5 : 0, fovM = mix(50, 40, e);
+    this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6, 6.2, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(0, mix(0.95, 1.55, e), k), mix(alvoZ, 0, k));
+    const T = this.fx.treme * this.fx.treme * 0.55, t = this.t * 38;
+    this.pos.x += Math.sin(t * 1.1) * T; this.pos.y += Math.sin(t * 1.37 + 2) * T;
+    this.cam.position.copy(this.pos); this.cam.fov = mix(fovJ, fovM, k); this.cam.lookAt(this.olha);
+    this.cam.rotateZ(Math.sin(t * 0.9) * T * 0.02); this.cam.updateProjectionMatrix();
+  }
+
+  desenhar(dt, s, menu) {
+    this.t += dt; U.uTempo.value = this.t;
+    const L = this.L, t = this.t, fx = this.fx, X = s ? s.x : 0;
+    const antes = this.rol; this.rol = s ? s.dist : this.rol + dt * 0.8;
+    const rola = Math.max(0, Math.min(1, this.rol - antes));
+    this.camera(dt, s, menu); atualizarLuzes(dt);
+    this.cenario.desenhar(this.rol, t, L.brilhos);
+    fx.hx = X; fx.vivos = s ? s.n : 0;
+    U.uHeroi.value.set(X, 0, 0);
+
+    const vira = Math.PI * (1 - this.menu), inclina = s ? s.vx * 0.045 : Math.sin(t * 0.8) * 0.18, morto = s && s.modo === 'fim';
+    if (!morto) this.grupo(L, t, s, X, vira + inclina, dt);
+    if (s) { this.monstros(L, s); this.balas(L, s, t); this.objetos(L, s, t); this.avisos(L, s); }
+    fx.desenhar(dt, s ? rola : 0, L);
+    for (const l of this.lotes) l.envia();
+    this.r.render(this.cena, this.cam);
+  }
+
+  grupo(L, t, s, X, rot, dt) {
+    const fase = t * 9, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
+    const y = 0.12 + Math.sin(t * 3) * 0.06;
+    L.heroi.poe(X, y, this.fx.recuo * 0.12, 1.18, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
+    L.asas.poe(X, y, 0, 1.18, rot, fase * 1.6);
+    L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
+    if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
+    const q = s ? Math.min(60, s.soldados) : 4;
+    for (let i = 0; i < q; i++) {
+      let x, z, r = rot, e = 0.7;
+      if (s) { const a = i * 2.4 + 0.6, R = 1.15 + Math.sqrt(i) * 0.33; x = X + Math.cos(a) * R; z = 0.55 + Math.sin(a) * R * 0.62; }
+      else { x = [-1.5, 1.45, -2.5, 2.5][i]; z = [-0.6, -0.8, -1.9, -2.2][i]; r = -x * 0.25; e = 0.78; }
+      if (Math.abs(this.fadaX[i] - x) > 6) this.fadaX[i] = x;
+      this.fadaX[i] += (x - this.fadaX[i]) * Math.min(1, dt * (13 - i * 0.12));
+      const fx = Math.max(-5.3, Math.min(5.3, this.fadaX[i])), v = i % 3, yy = 0.16 + Math.sin(t * 4 + i) * 0.08;
+      L.fadinha.poe(fx, yy, z, e, r, fase + i * 1.7, 0, 0, [1, 0.86, 1][v], [1, 1, 0.88][v], [1, 1.12, 0.95][v]);
+      L.asinhas.poe(fx, yy, z, e, r, fase * 1.6 + i);
+      L.sombra.poe(F.risco, fx, 0.03, z, 1.05, 0, 1, 0.6, 0, 0, 0);
+    }
+    if (s) for (const w of s.armas) {
+      if (w.id === 'serras' && w.qtd) for (let p = 0; p < w.qtd; p++) { const a = s.girar + p / w.qtd * 6.283; L.serra.poe(X + Math.cos(a) * w.raio, 0.75, Math.sin(a) * w.raio, w.r * 1.9, 0, t * 18); L.sombra.poe(F.risco, X + Math.cos(a) * w.raio, 0.03, Math.sin(a) * w.raio, w.r * 2.4, 0, 1, 0.4, 0, 0, 0); }
+      if (w.id === 'laser' && w.ativo > 0) { const k = Math.min(1, w.ativo * 6) * (0.9 + Math.sin(t * 60) * 0.1); L.brilhos.poe(F.risco, X, 1.1, -30, 66, 0, w.larg * 5 / 66 * k, 1.5, 1, 0.25, 0.7); L.brilhos.poe(F.risco, X, 1.15, -30, 64, 0, w.larg * 1.9 / 64 * k, 2, 1, 0.8, 0.95); L.brilhos.poe(F.bola, X, 1.2, -1.2, 1.5 * k, 0, 1, 0.7, 1, 0.4, 0.8); }
+      if (w.id === 'drone') for (let p = 0; p < 2; p++) L.brilhos.poe(F.bola, X + Math.cos(t * 2.5 + p * 3.14) * 1.5, 2 + Math.sin(t * 4 + p) * 0.25, Math.sin(t * 2.5 + p * 3.14) * 0.9, 0.85, 0, 1, 1, 0.6, 1, 0.3);
+    }
+    if (s && s.reliquias.escudo && s.escudoCd <= 0) L.brilhos.poe(F.anel, X, 0.9, 0, 2.5, 0, 1, 0.45, 0.6, 0.8, 1);
+  }
+
+  monstros(L, s) {
+    for (let i = 0; i < s.n; i++) {
+      if (s.ehp[i] <= 0) continue;
+      const k = s.etipo[i], el = s.eelite[i], e = el ? 1.8 : 1, z = s.ez[i], x = s.ex[i];
+      L.inimigos[k].poe(x, 0, z, e, 0, s.efase[i] * 1.4, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, el ? 1.5 : 1, el ? 0.95 : 1, el ? 0.6 : 1, 1 - s.eflash[i] * 0.09);
+      if (z > -46) L.sombra.poe(F.risco, x, 0.025, z, s.er[i] * 3.1, 0, 1, 0.6, 0, 0, 0);
+      if (el) { L.chao.poe(F.anel, x, 0.06, z, 3.6, 0, 1, 0.8, 1, 0.7, 0.15); if (s.ehp[i] < s.emax[i]) { const v = s.ehp[i] / s.emax[i]; L.letras.poe(num(s.ehp[i]), x, 4.3, z, 1.1, 1, 0.35 + v * 0.5, 0.3); } }
+    }
+    const b = s.chefe;
+    if (b) {
+      const ent = b.entrando ? 1 : 0, y = b.d.id === 'caveirao' ? 0.3 + Math.sin(b.anim * 1.7) * 0.35 : 0;
+      L.chefes[b.d.id].poe(b.x, y, b.z, 1.08 + (b.furia ? Math.sin(b.anim * 14) * 0.012 : 0), b.x * -0.05, b.anim * (b.furia ? 4.6 : 3) * (1 + ent), b.flash * 0.2, 0, b.furia ? 1.25 : 1, b.furia ? 0.8 : 1, b.furia ? 0.8 : 1);
+      L.sombra.poe(F.risco, b.x, 0.03, b.z, b.r * 4.6, 0, 1.15, 0.85, 0, 0, 0);
+    }
+  }
+
+  balas(L, s, t) {
+    for (let i = 0; i < s.bn; i++) {
+      const k = s.bk[i], x = s.bx[i], z = s.bz[i];
+      if (k === B.foguete) { L.foguete.poe(x, 0.9, z, 1.1, Math.atan2(s.bvx[i], s.bvz[i])); L.brilhos.poe(F.bola, x, 0.9, z + 0.6, 1.25, 0, 1, 0.9, 1, 0.5, 0.15); continue; }
+      if (k === B.bumerangue) { L.bumerangue.poe(x, 0.8, z, Math.min(2.4, s.br[i] * 1.5), 0, t * 16); L.brilhos.poe(F.bola, x, 0.8, z, s.br[i] * 2.4, 0, 1, 0.35, 1, 0.65, 0.2); continue; }
+      const c = BALA[k], f = 1 + Math.min(1, s.bp[i] * 0.12);
+      L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f, Math.atan2(s.bvx[i], s.bvz[i]), c[1] / c[0] * 1.5, 1.35, c[2], c[3], c[4]);
+    }
+    for (let i = 0; i < s.tn; i++) { // magia inimiga: sempre rosa-choque, para nunca confundir com a sua
+      const x = s.tx[i], z = s.tz[i], p = 1 + Math.sin(t * 18 + i) * 0.12;
+      L.brilhos.poe(F.bola, x, 0.9, z, 1.55 * p, 0, 1, 0.85, 1, 0.1, 0.4); L.brilhos.poe(F.bola, x, 0.9, z, 0.75 * p, 0, 1, 1.3, 1, 0.75, 0.85);
+      L.chao.poe(F.risco, x, 0.05, z, 1.4, 0, 1, 0.4, 1, 0.1, 0.35);
+    }
+  }
+
+  objetos(L, s, t) {
+    for (const p of s.objetos) {
+      const f = p.flash * 0.6, z = p.z, longe = 1 + Math.max(0, -z) * 0.02;
+      if (p.t === 'portal') {
+        const bom = p.v > 0, cura = p.g === 'cura', [r, g, b] = !bom ? [1, 0.1, 0.18] : cura ? [0.25, 1, 0.4] : [0.12, 0.6, 1];
+        L.arco.poe(p.x, 0, z, 1, 0, 0, 0, 0, 0.7 + r * 0.4, 0.7 + g * 0.4, 0.7 + b * 0.4); L.painel.poe(p.x, 0, z, 1, 0, 0, f, 0, r, g, b, 1 + Math.sin(t * 5 + p.x) * 0.02);
+        L.chao.poe(F.risco, p.x, 0.05, z + 0.8, 5, 0, 1, 0.55, r, g, b);
+        const pct = p.g === 'dano' || p.g === 'cad' ? '%' : '';
+        L.letras.poe((bom ? '+' : '-') + Math.abs(p.v) + pct, p.x, 1.95, z, (1.55 + p.flash * 0.25) * longe, 1, 1, 1); L.letras.poe(NOME_PORTAL[p.g], p.x, 0.75, z, 0.72 * longe, 1, 1, 1);
+        continue;
+      }
+      const [y, alt] = { bau: [2.4, 1.3], barricada: [2.2, 1.05], barril: [2, 0], idolo: [2.9, 0.95] }[p.t];
+      L[p.t].poe(p.x, 0, z, p.t === 'bau' ? 1.12 : 1, p.t === 'idolo' ? Math.sin(t * 2) * 0.5 : 0, t * 3, f, 0, 1, 1, 1, 1 - p.flash * 0.07);
+      L.sombra.poe(F.risco, p.x, 0.03, z, p.w * 3.2, 0, 1, 0.6, 0, 0, 0);
+      if (p.t === 'bau') L.chao.poe(F.anel, p.x, 0.06, z, 3.6 + Math.sin(t * 5) * 0.25, 0, 1, 0.75, 1, 0.75, 0.15);
+      if (alt) L.letras.poe(num(p.hp), p.x, y, z, (alt + p.flash * 0.2) * longe, 1, p.t === 'barricada' ? 1 : 0.85, p.t === 'barricada' ? 1 : 0.3);
+      if (p.t === 'idolo') L.letras.poe('×2', p.x, 3.7, z, 1.1 * longe, 1, 0.85, 0.3);
+    }
+  }
+
+  avisos(L, s) { // onde o chefão vai bater: enche de cor até a hora do golpe
+    for (const p of s.perigos) {
+      const k = 1 - p.t / p.T, x = p.x, w = p.w * 2, comp = 26;
+      L.chao.poe(F.faixa, x, 0.07, -comp / 2 + 3, comp, 0, w / comp, 0.4 + k * 0.75, 1, 0.16, 0.12);
+      L.chao.poe(F.faixa, x, 0.08, -comp / 2 + 3, comp, 0, w / comp * k, 0.5, 1, 0.45, 0.15);
+      if (k > 0.8) L.brilhos.poe(F.risco, x, 3.2, -1, 5, 0, p.w * 0.6, (k - 0.8) * 5, 1, 0.5, 0.3);
+    }
+  }
+}

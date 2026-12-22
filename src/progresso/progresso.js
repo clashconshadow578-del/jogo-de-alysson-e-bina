@@ -1,0 +1,58 @@
+// Progresso permanente: moedas, loja, rebirth, recordes. Não depende do navegador.
+import { LOJA } from '../conteudo/loja.js';
+import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
+
+export const novoSave = () => ({
+  v: 1, moedas: 0, loja: {}, arvore: {}, estrelas: 0, rebirths: 0,
+  ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
+  melhorFase: 0, partidas: 0, abates: 0, moedasTotal: 0,
+  bencao: 'alysson', caos: 0, som: true, musica: true, vibrar: true,
+});
+
+export function carregarSave(txt) {
+  const base = novoSave();
+  try {
+    const s = JSON.parse(txt);
+    if (!s || typeof s !== 'object') return base;
+    for (const k in base) if (typeof s[k] === typeof base[k] && s[k] !== null) base[k] = s[k];
+    for (const k of ['moedas', 'estrelas', 'rebirths', 'ganhasNaVida', 'chefeNaVida', 'caos'])
+      if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
+  } catch { /* save estragado: começa do zero */ }
+  return base;
+}
+
+export const custo = (def, nivel) => Math.round(def.custo * Math.pow(def.cresce || 1, nivel));
+
+export function comprar(save, loja, id) {
+  const defs = loja === 'loja' ? LOJA : ARVORE;
+  const bolso = loja === 'loja' ? 'moedas' : 'estrelas';
+  const d = defs[id], n = save[loja][id] || 0;
+  if (!d || n >= d.max) return false;
+  const c = custo(d, n);
+  if (save[bolso] < c) return false;
+  save[bolso] -= c;
+  save[loja][id] = n + 1;
+  return true;
+}
+
+export const podeRebirth = (s) => s.chefeNaVida >= REBIRTH.faseMin;
+
+export function estrelasDoRebirth(s) {
+  if (!podeRebirth(s)) return 0;
+  return Math.floor(Math.pow(s.chefeNaVida - REBIRTH.faseMin + 1, 1.45) * 2 + Math.sqrt(s.ganhasNaVida / 400));
+}
+
+export function rebirth(s) {
+  const g = estrelasDoRebirth(s);
+  if (!g) return 0;
+  s.estrelas += g;
+  s.rebirths++;
+  s.moedas = 0; s.ganhasNaVida = 0; s.chefeNaVida = 0;
+  const guarda = 0.08 * (s.arvore.heranca || 0);
+  for (const k in s.loja) s.loja[k] = Math.floor(s.loja[k] * guarda);
+  return g;
+}
+
+export function ganharMoedas(s, n) {
+  s.moedas += n; s.ganhasNaVida += n; s.moedasTotal += n;
+}

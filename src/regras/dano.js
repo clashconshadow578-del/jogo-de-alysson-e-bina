@@ -1,0 +1,91 @@
+// Quem machuca quem: acertos, mortes, explosões, moedas e experiência.
+import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
+import { RITMO } from '../conteudo/ritmo.js';
+import { matarChefe } from './chefe.js';
+import { curar, multHeroi } from './atributos.js';
+import { baterObjeto } from './objetos.js';
+
+export const CHEFE = -1; // índice especial usado no lugar do número do inimigo
+
+export function ferir(s, i, dano, w, crit = true) {
+  const chefe = i === CHEFE;
+  if (chefe ? !s.chefe || s.chefe.hp <= 0 || s.chefe.entrando : s.ehp[i] <= 0) return;
+  let c = 0;
+  if (crit) {
+    const ch = s.S.crit;
+    c = Math.floor(ch) + (s.rng() < ch - Math.floor(ch) ? 1 : 0); // passou de 100%? crítico duplo
+    if (c) dano *= 1 + s.S.critD * c;
+  }
+  if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
+  const hp = chefe ? s.chefe.hp : s.ehp[i], real = Math.min(hp, dano);
+  s.danoTotal += real; s.dpsAc += real;
+  if (w === 255) s.danoSold += real; else if (s.armas[w]) s.armas[w].total += real;
+  if (chefe) {
+    const b = s.chefe;
+    b.hp -= dano; b.flash = 1;
+    s.fx.acerto(b.x + (s.rng() - 0.5) * b.r * 1.6, 2.5 + s.rng() * 2, b.z + b.r * 0.6, dano, c);
+    if (b.hp <= 0) matarChefe(s);
+    return;
+  }
+  s.ehp[i] -= dano; s.eflash[i] = 1;
+  if (s.reliquias.geladeira && s.rng() < 0.1) s.elento[i] = 2;
+  s.fx.acerto(s.ex[i], 1.2, s.ez[i], dano, c);
+  if (s.ehp[i] <= 0) matar(s, i);
+}
+
+export function matar(s, i) {
+  const x = s.ex[i], z = s.ez[i], tipo = s.etipo[i], elite = s.eelite[i];
+  const d = INIMIGOS[tipo];
+  s.abates++;
+  moeda(s, x, z, elite ? ELITE.moedas : s.reliquias.porquinho && s.rng() < 0.08 ? 5 : 1);
+  ganharXp(s, elite ? ELITE.xp : d.xp || 1);
+  if (s.ultAtivo <= 0) s.ult = Math.min(1, s.ult + (0.022 / (1 + s.fase * 0.25)) * (1 + s.S.ult) * (elite ? 6 : 1));
+  if (s.reliquias.vampiro && s.rng() < 0.04) curar(s, 1);
+  s.fx.morte(tipo, x, z, elite);
+  if (elite) s.reliquiasPend++;
+  if (d.morrer) d.morrer(s, x, z, s.emax[i]);
+  else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: s.emax[i] * 0.8, t: 0.06, w: 254 });
+}
+
+export function explodir(s, x, z, r, dano, w) {
+  s.fx.explosao(x, z, r);
+  for (let i = 0, n = s.n; i < n; i++) {
+    if (s.ehp[i] <= 0) continue;
+    const dx = s.ex[i] - x, dz = s.ez[i] - z, R = r + s.er[i];
+    if (dx * dx + dz * dz < R * R) { s.ekz[i] -= 3; ferir(s, i, dano, w); }
+  }
+  const b = s.chefe;
+  if (b) { const dx = b.x - x, dz = b.z - z, R = r + b.r; if (dx * dx + dz * dz < R * R) ferir(s, CHEFE, dano, w); }
+  for (const p of s.objetos) if (p.hp > 0 && Math.abs(p.z - z) < r && Math.abs(p.x - x) < r + p.w) baterObjeto(s, p, dano);
+}
+
+export function apanhar(s, d) {
+  if (s.modo === 'fim' || s.modo === 'vitoria') return;
+  if (s.reliquias.escudo && s.escudoCd <= 0) { s.escudoCd = 8; s.fx.bloqueio(); return; }
+  if (s.reliquias.colete) d *= 0.8;
+  d = Math.max(1, d - s.S.arm);
+  s.vida -= d; s.recebido += d;
+  s.fx.dor(d);
+  if (s.vida <= 0) {
+    if (s.reliquias.fenix && !s.fenixUsada) {
+      s.fenixUsada = true; s.vida = s.S.vida * 0.5; s.tn = 0;
+      explodir(s, s.x, -4, 12, 60 * multHeroi(s), 254); s.fx.fenix();
+    } else { s.vida = 0; s.modo = 'fim'; s.fx.fim(); }
+  }
+}
+
+export function moeda(s, x, z, n) {
+  const v = n * s.S.ouro * (s.multOuro > 0 ? 2 : 1) + s.fracao, q = Math.floor(v);
+  s.fracao = v - q;
+  s.moedas += q;
+  s.fx.moeda(x, z, q);
+}
+
+export function ganharXp(s, n) {
+  s.xp += n * s.S.xp;
+  while (s.xp >= s.xpPrec) {
+    s.xp -= s.xpPrec; s.nivel++; s.pendentes++;
+    s.xpPrec = RITMO.xp(s.nivel);
+    s.fx.nivel(s.nivel);
+  }
+}

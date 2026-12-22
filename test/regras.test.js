@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { novaPartida, passo } from '../src/regras/partida.js';
+import { sortearCartas, escolher, addArma, pegarReliquia, sortearReliquias } from '../src/regras/cartas.js';
+import { usarPoder } from '../src/regras/ataque.js';
+import { inimigo } from '../src/regras/hordas.js';
+import { ferir, apanhar } from '../src/regras/dano.js';
+import { passarPortal } from '../src/regras/objetos.js';
+import { ATAQUES } from '../src/conteudo/chefes/ataques.js';
+import { ARMAS } from '../src/conteudo/armas/index.js';
+import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
+import { CHEFES } from '../src/conteudo/chefes/index.js';
+import { RELIQUIAS } from '../src/conteudo/reliquias.js';
+import { BENCAOS } from '../src/conteudo/bencaos/index.js';
+import { PISTA } from '../src/conteudo/fases.js';
+import { novoSave } from '../src/progresso/progresso.js';
+import { semente } from '../src/regras/util.js';
+
+const nova = (extra = {}, sd = 1) => novaPartida({ save: { ...novoSave(), ...extra }, rng: semente(sd) });
+const rodar = (s, seg) => { for (let i = 0; i < seg * 60 && s.modo !== 'fim'; i++) passo(s, 1 / 60); };
+
+test('cada inimigo comum morto vale exatamente 1 moeda', () => {
+  const s = nova();
+  for (let k = 0; k < 25; k++) ferir(s, inimigo(s, 0, 0, -20), 1e6, 0);
+  assert.equal(s.abates, 25); assert.equal(s.moedas, 25);
+});
+
+test('inimigo que passa batido não dá moeda', () => {
+  const s = nova(); s.proxOnda = s.proxObjeto = 1e9; s.armas = [];
+  inimigo(s, 0, 4.5, 7.5); rodar(s, 1);
+  assert.equal(s.n, 0); assert.equal(s.moedas, 0);
+});
+
+test('começo fraco: a pistolinha precisa de mais de um tiro no esqueleto', () => {
+  const s = nova({ bencao: 'bina' });
+  assert.ok(ARMAS.pistola.base.dano * s.S.dano < INIMIGOS[0].hp);
+  assert.ok(ARMAS.pistola.base.cad < 1.5);
+});
+
+test('morrer encerra a partida e a Fênix salva uma única vez', () => {
+  const s = nova(); pegarReliquia(s, 'fenix');
+  apanhar(s, 9999); assert.equal(s.modo, 'corrida'); assert.ok(s.vida > 0);
+  apanhar(s, 9999); assert.equal(s.modo, 'fim'); assert.equal(s.vida, 0);
+});
+
+test('todas as armas causam dano', () => {
+  for (const id in ARMAS) {
+    const s = nova(); s.proxOnda = s.proxObjeto = 1e9; s.armas = []; addArma(s, id);
+    for (let i = 0; i < 40; i++) { const k = inimigo(s, 0, (i % 9) - 4, -3 - (i % 8) * 2); s.ed[k] = 0; s.ehp[k] = 1e6; }
+    rodar(s, 5); assert.ok(s.armas[0].total > 0, id);
+  }
+});
+
+test('os dois poderes funcionam e só quando carregados', () => {
+  for (const id in BENCAOS) {
+    const s = nova({ bencao: id }); assert.equal(usarPoder(s), false);
+    s.ult = 1; assert.equal(usarPoder(s), true); assert.ok(s.ultAtivo > 0); rodar(s, 1);
+  }
+});
+
+test('todo chefão entra, ataca, morre e a próxima fase começa', () => {
+  CHEFES.forEach((c, i) => {
+    const s = nova({}, i + 3); s.fase = i + 1; s.modo = 'limpando'; s.pausaFase = 0; rodar(s, 0.1);
+    assert.equal(s.chefe.d.id, c.id);
+    for (let q = 0; q < 60 * 14; q++) { s.vida = s.S.vida; s.chefe.hp = s.chefe.max * (q > 420 ? 0.3 : 0.9); passo(s, 1 / 60); }
+    assert.ok(s.chefe.ataque >= 3, `${c.id} atacou`); assert.ok(s.chefe.furia);
+    ferir(s, -1, 1e12, 0); assert.equal(s.modo, 'vitoria'); assert.equal(s.reliquiasPend >= 1, true); assert.equal(s.save.chefeNaVida, i + 1);
+    rodar(s, 3.2); assert.equal(s.fase, i + 2); assert.equal(s.modo, 'corrida');
+  });
+});
+
+test('golpes no chão sempre deixam um lugar seguro alcançável', () => {
+  for (const id of ['pancada', 'ferrao', 'chuva']) for (let sd = 1; sd <= 60; sd++) {
+    const s = nova({}, sd); const b = { x: 0, z: -21, r: 2.5, furia: true, seq: null }; s.x = (s.rng() * 2 - 1) * 4;
+    ATAQUES[id](s, b, 10, -18); if (b.seq) b.seq.fn(0);
+    let livre = false; const alcance = s.perigos[0].T * 15;
+    for (let x = -PISTA + 0.7; x <= PISTA - 0.7; x += 0.1) if (Math.abs(x - s.x) < alcance && s.perigos.every((p) => Math.abs(x - p.x) >= p.w + 0.35)) livre = true;
+    assert.ok(livre, `${id} semente ${sd}`);
+  }
+});
+
+test('cartas: sem repetição, respeitam os espaços e não oferecem arma trancada', () => {
+  for (let sd = 1; sd <= 40; sd++) {
+    const s = nova({}, sd);
+    for (let k = 0; k < 40; k++) {
+      s.pendentes = 1; const c = sortearCartas(s); assert.ok(c.length >= 3);
+      assert.equal(new Set(c.map((x) => x.tipo.slice(0, 5) + x.id)).size, c.length);
+      assert.ok(!c.some((x) => ARMAS[x.id]?.estrela && x.tipo === 'arma')); escolher(s, c[k % c.length]);
+    }
+    assert.ok(s.armas.length <= 4 && Object.keys(s.livros).length <= 4);
+    for (const w of s.armas) for (const k of ['dano', 'cad', 'tam', 'proj', 'perf']) assert.ok(Number.isFinite(w[k]));
+  }
+});
+
+test('todas as relíquias podem ser pegas e acabam', () => {
+  const s = nova(); for (let i = 0; i < 50; i++) pegarReliquia(s, sortearReliquias(s, 3)[0]);
+  assert.equal(Object.keys(s.reliquias).length, Object.keys(RELIQUIAS).length); assert.deepEqual(sortearReliquias(s, 3), []); rodar(s, 5);
+});
+
+test('portal soma e tira fadinhas, sem ficar negativo', () => {
+  const s = nova(); passarPortal(s, { g: 'sold', v: 5, par: 1 }); assert.equal(s.soldados, 5);
+  passarPortal(s, { g: 'sold', v: -9, par: 2 }); assert.equal(s.soldados, 0);
+});
+
+test('partida longa com tudo ligado não estoura nem gera número inválido', () => {
+  const s = nova({ caos: 3 }, 9); for (const id in ARMAS) if (id !== 'pistola') addArma(s, id); for (const id in RELIQUIAS) pegarReliquia(s, id);
+  for (let q = 0; q < 60 * 200; q++) {
+    s.vida = s.S.vida; while (s.pendentes > 0) escolher(s, sortearCartas(s)[0]); s.alvo = Math.sin(q / 50) * 4; usarPoder(s); passo(s, 1 / 60);
+    if (q % 300 === 0) { assert.ok(Number.isFinite(s.moedas + s.danoTotal + s.xp + s.dps + s.x)); for (let i = 0; i < s.n; i++) assert.ok(Number.isFinite(s.ex[i] + s.ez[i] + s.ehp[i])); }
+  }
+});

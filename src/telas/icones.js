@@ -1,0 +1,60 @@
+// Ícones em SVG (24x24). ic('dano') devolve um elemento pronto.
+import { h } from './dom.js';
+
+const D = {
+  // armas
+  pistola: '<path d="M2 7h19v5h-8l-1 3H9l-1 5H3l2-8H2z"/><path d="M10 13h2l-.6 1.5h-2z" fill="#0006"/>',
+  escopeta: '<path d="M1 9h21v2H11v3H8l-4 5H1l3-7H1zM12 12h8v2h-8z"/>',
+  bazuca: '<path d="M1 8h14v7H1zM15 6l4 2v7l-4 2zM20 10h3v3h-3zM5 15h3v5H5zM10 15h2v3h-2zM7 5h5v2H7z"/>',
+  serras: '<path d="m12 1 2 4 4-2v4l4 1-2 4 3 3-4 2v4l-4-1-3 3-3-3-4 1v-4l-4-2 3-3-2-4 4-1V3l4 2z"/><circle cx="12" cy="12" r="3.4" fill="#0008"/>',
+  drone: '<path d="M12 9c3 0 5 3 5 6s-2 7-5 7-5-4-5-7 2-6 5-6z"/><path d="M10 9C6 3 2 3 1 6s3 6 8 5zM14 9c4-6 8-6 9-3s-3 6-8 5z" opacity=".6"/><circle cx="12" cy="6" r="2.6"/>',
+  gelo: '<path d="M11 1h2v5l3-2 1 2-4 3v2l2-1 .5-5 2 .3-.4 3.5L22 6l1 2-4.500 2.500 3.500 1.500-.8 2-4.700-2-2 1 2 1 4.700-2 .8 2-3.500 1.500L23 17l-1 2-4.900-2.800.4 3.500-2 .3-.5-5-2-1v2l4 3-1 2-3-2v5h-2v-5l-3 2-1-2 4-3v-2l-2 1-.5 5-2-.3.4-3.500L2 19l-1-2 4.500-2.500L2 13l.8-2 4.700 2 2-1-2-1-4.700 2L2 11l3.500-1.500L1 8l1-2 4.900 2.800L6.500 5.300l2-.3.5 5 2 1V9L7 6l1-2 3 2z"/>',
+  raio: '<path d="M14 1 4 14h6l-2 9 11-14h-7z"/>',
+  laser: '<path d="M2 9h6v6H2z"/><path d="M9 11h14v2H9z"/><path d="M11 7h9v1.500h-9zM11 15.500h9V17h-9z" opacity=".5"/>',
+  bumerangue: '<path d="M3 3c9-1 17 5 18 17 0 2-3 2-4 0C15 13 11 10 4 8 1 7 1 3 3 3z"/>',
+  // atributos
+  dano: '<path d="M22 2v5L11 18l-2 0-3 4-4-4 4-3 0-2L17 2z"/><path d="m5 11 8 8-2 2-8-8z"/>',
+  cad: '<path d="m2 4 9 8-9 8zM12 4l9 8-9 8z"/>',
+  crit: '<path d="M11 1h2v4a7 7 0 0 1 6 6h4v2h-4a7 7 0 0 1-6 6v4h-2v-4a7 7 0 0 1-6-6H1v-2h4a7 7 0 0 1 6-6zm1 6.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z" fill-rule="evenodd"/><circle cx="12" cy="12" r="2"/>',
+  critD: '<path d="M12 2c6 0 9 4 9 8 0 3-1 5-3 6v4c0 1-1 2-2 2H8c-1 0-2-1-2-2v-4c-2-1-3-3-3-6 0-4 3-8 9-8z"/><path d="M8 9a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5zm8 0a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5zm-4 5-1.500 3h3z" fill="#0009"/>',
+  tam: '<path d="M2 2h8L7 5l4 4-2 2-4-4-3 3zM22 22h-8l3-3-4-4 2-2 4 4 3-3zM22 2v8l-3-3-4 4-2-2 4-4-3-3zM2 22v-8l3 3 4-4 2 2-4 4 3 3z"/>',
+  vida: '<path d="M12 21C5 16 1 12 1 7.500 1 4 4 2 6.500 2 9 2 11 3.500 12 5.500 13 3.500 15 2 17.500 2 20 2 23 4 23 7.500 23 12 19 16 12 21z"/>',
+  regen: '<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
+  arm: '<path d="M12 1 21 4v7c0 6-4 10-9 12-5-2-9-6-9-12V4z"/><path d="M12 4v16c-4-2-6-5-6-9V6z" fill="#0004"/>',
+  sorte: '<path d="M12 11C8 3 1 5 3 9c1 2 5 3 9 2zM12 11c4-8 11-6 9-2-1 2-5 3-9 2zM12 11c-8 0-9 7-5 7 3 0 5-4 5-7zM12 11c8 0 9 7 5 7-3 0-5-4-5-7z"/><path d="M11.200 12h1.600c0 4 1 7 3 10h-2c-2-3-2.600-6-2.600-10z"/>',
+  ouro: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.500" fill="#0003"/><path d="M9 6.500h4.200a3.600 3.600 0 0 1 0 7.200h-1.700v3.800H9zm2.500 2.200v2.800h1.500a1.400 1.400 0 0 0 0-2.800z" fill-rule="evenodd"/>',
+  xp: '<path d="M2 4c4-1 7-1 9 1v16c-2-2-5-2-9-1zM22 4c-4-1-7-1-9 1v16c2-2 5-2 9-1z"/>',
+  sold: '<path d="M11 10C7 2 1 3 1 6s4 6 9 6zM13 10c4-8 10-7 10-4s-4 6-9 6zM10 13c-5 0-7 3-6 5s5 0 7-4zM14 13c5 0 7 3 6 5s-5 0-7-4z" opacity=".7"/><circle cx="12" cy="7" r="3"/><path d="M10 11h4l1 11H9z"/>',
+  troca: '<path d="M12 3a9 9 0 0 1 8 5l3-1-2 8-7-4 3-1a6 6 0 0 0-11 1L3 10a9 9 0 0 1 9-7zM12 21a9 9 0 0 1-8-5l-3 1 2-8 7 4-3 1a6 6 0 0 0 11-1l3 1a9 9 0 0 1-9 7z"/>',
+  ult: '<path d="m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>',
+  // relíquias
+  polvora: '<circle cx="10" cy="14" r="8.500"/><path d="m15 6 3-3 2 2-3 3zM20 1l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+  vampiro: '<path d="M1 5c7 3 15 3 22 0-1 6-3 8-5 9l-2 7-3-7h-2l-3 7-2-7C4 13 2 11 1 5z"/>',
+  fenix: '<path d="M12 1c1 5 7 7 7 14 0 5-3 8-7 8s-7-3-7-8c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-6 1-10z"/><path d="M12 13c1 2 3 3 3 5.500S13.700 22 12 22s-3-1-3-3.500S11 15 12 13z" fill="#0005"/>',
+  porquinho: '<path d="M4 9 3 5l5 2c5-2 11-1 13 4h2v4h-2c-1 2-2 3-3 3v3h-4v-2H9v2H5v-4c-2-1-3-2-3-4H1v-3h1z"/><circle cx="8" cy="11" r="1.300" fill="#000a"/>',
+  dado: '<path d="M3 3h18v18H3z"/><g fill="#000b"><circle cx="7.500" cy="7.500" r="1.800"/><circle cx="16.500" cy="7.500" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/></g>',
+  cafe: '<path d="M3 9h14v2h3a3 3 0 0 1 0 7h-3.500c-1 2-2 3-4 3h-5c-3 0-4.500-3-4.500-6zm14 4v3h2.500a1.500 1.500 0 0 0 0-3zM6 2h2v5H6zM11 1h2v6h-2z"/>',
+  halter: '<path d="M1 9h2V6h4v5h10V6h4v3h2v6h-2v3h-4v-5H7v5H3v-3H1z"/>',
+  espelho: '<path d="M12 1c5 0 7 4 7 8s-2 8-6 8v6h-2v-6c-4 0-6-4-6-8s2-8 7-8z"/><path d="m10 3-3 8 4-2-2 6 6-8-4 1z" fill="#0006"/>',
+  escudo: '<circle cx="12" cy="12" r="10.500"/><circle cx="12" cy="12" r="7.500" fill="#0004"/><circle cx="12" cy="12" r="3"/>',
+  geladeira: '<path d="M5 1h14v8H5zM5 10h14v12H5z"/><path d="M7 3h1.500v4H7zM7 12h1.500v6H7z" fill="#0008"/>',
+  megafone: '<path d="M2 9h5l12-6v18L7 15v6H4v-6H2zM20 9c3 0 3 6 0 6z"/>',
+  colete: '<path d="M7 2 3 5v17h8V9zM17 2l4 3v17h-8V9zM9 2h6l-3 5z"/>',
+  pimenta: '<path d="M14 5c0-2 1-4 4-4l1 2c-2 0-2 1-2 2 4 1 5 4 4 8-2 6-9 9-18 9 7-3 6-8 7-13 0-2 2-4 4-4z"/>',
+  furadeira: '<path d="M2 5h12v7H9l2 9H5L4 12H2zM15 7h3v3h-3zM19 8l4 .5-4 .5z"/>',
+  algoz: '<path d="m4 1 4 4 4-4 4 4 4-4v7H4z"/><path d="M12 9c5 0 8 2 8 6 0 2-1 3-3 4v4H7v-4c-2-1-3-2-3-4 0-4 3-6 8-6z"/><path d="M8 14h3v3H8zM13 14h3v3h-3z" fill="#000a"/>',
+  // rebirth
+  estrela: '<path d="m12 1 3.200 7.300 7.800.8-5.900 5.200 1.700 7.700L12 18l-6.800 4 1.700-7.700L1 9.100l7.800-.8z"/>',
+  comeco: '<path d="m2 6 9-3 5 15-9 3z" opacity=".6"/><path d="M12 4h10v17H12z"/><path d="m17 8 1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5z" fill="#0007"/>',
+  slotArma: '<path d="M8 5a4 4 0 0 1 8 0c3 1 4 3 4 6v11H4V11c0-3 1-5 4-6zm2 0h4a2 2 0 0 0-4 0z"/><path d="M7 13h10v5H7z" fill="#0006"/>',
+  slotLivro: '<path d="M2 3h4v18H2zM7 5h4v16H7zM12 3h4v18h-4zM17.500 5l4-1 2 16-4 1z"/>',
+  heranca: '<path d="m2 6 5 5 5-8 5 8 5-5-2 12H4zM4 19h16v3H4z"/>',
+  reliquia: '<path d="M6 3h12l5 6-11 13L1 9z"/><path d="m6 3 3 6-8 0zM12 22 9 9h6z" fill="#0004"/>',
+  // botões
+  pausa: '<path d="M5 3h5v18H5zM14 3h5v18h-5z"/>',
+  voltar: '<path d="M15 3 5 12l10 9 2-2-7-7 7-7z"/>',
+  abate: '<path d="M12 2c6 0 9 4 9 8 0 3-1 5-3 6v4c0 1-1 2-2 2H8c-1 0-2-1-2-2v-4c-2-1-3-3-3-6 0-4 3-8 9-8z"/><path d="M8 9a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5zm8 0a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5z" fill="#0009"/>',
+};
+const IGUAL = { trevo: 'sorte', forca: 'dano', tesouro: 'ouro', soldDano: 'sold', vidaMax: 'vida' };
+
+export const ic = (id, cls = '') => h('i', { class: `ic ${cls}`, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="currentColor">${D[id] || D[IGUAL[id]] || D.ult}</svg>` });

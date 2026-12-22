@@ -1,0 +1,40 @@
+// Tela inicial.
+import { h, mostrar } from './dom.js';
+import { ic } from './icones.js';
+import { num } from './formato.js';
+import { BENCAOS } from '../conteudo/bencaos/index.js';
+import { CAOS } from '../conteudo/rebirth.js';
+import { podeRebirth } from '../progresso/progresso.js';
+
+export const carteira = (s) => h('div', { class: 'carteira' }, h('span', { class: 'ouro' }, ic('ouro'), num(s.moedas)), s.rebirths || s.estrelas ? h('span', { class: 'estrelas' }, ic('estrela'), num(s.estrelas)) : null);
+
+export function telaMenu({ save, salvar, compraveis, ir }) {
+  const refaz = () => telaMenu({ save, salvar, compraveis, ir });
+  const n = compraveis();
+  mostrar(h('section', { class: 'tela menu' },
+    carteira(save),
+    h('header', {}, h('h1', {}, h('span', {}, 'Prilili'), h('small', {}, 'na Masmorra')), h('p', {}, 'Um jogo de Alysson e Bina')),
+    h('div', { class: 'painel' },
+      h('div', { class: 'bencaos', role: 'radiogroup', 'aria-label': 'Bênção da partida' }, Object.values(BENCAOS).map((b) =>
+        h('button', { role: 'radio', 'aria-checked': String(save.bencao === b.id), class: `bencao ${b.id}`, onclick: () => { save.bencao = b.id; salvar(); refaz(); } },
+          h('strong', {}, `Bênção de ${b.nome}`), h('span', {}, b.passiva), h('span', { class: 'pd' }, ic('ult'), b.poder), h('small', {}, b.poderDesc)))),
+      save.rebirths ? h('div', { class: 'caos' }, h('button', { class: 'redondo', 'aria-label': 'Menos caos', disabled: save.caos <= 0, onclick: () => { save.caos--; salvar(); refaz(); } }, '−'),
+        h('span', {}, h('strong', {}, `Caos ${save.caos}`), h('small', {}, save.caos ? `Monstros +${Math.round(save.caos * CAOS.vida * 100)}% de vida, moedas +${Math.round(save.caos * CAOS.ouro * 100)}%` : 'Aumente para ganhar mais moedas')),
+        h('button', { class: 'redondo', 'aria-label': 'Mais caos', disabled: save.caos >= save.rebirths, onclick: () => { save.caos++; salvar(); refaz(); } }, '+')) : null,
+      h('button', { class: 'botao jogar', onclick: () => ir('jogar') }, 'Jogar'),
+      h('nav', {},
+        h('button', { class: 'botao', onclick: () => ir('loja') }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null),
+        h('button', { class: 'botao', onclick: () => ir('rebirth') }, 'Rebirth', podeRebirth(save) ? h('b', { class: 'bolinha' }, '!') : null),
+        h('button', { class: 'botao', onclick: () => ir('ajustes') }, 'Ajustes')),
+      save.partidas ? h('p', { class: 'recorde' }, `Recorde: fase ${save.melhorFase}. ${num(save.abates)} monstros em ${num(save.partidas)} ${save.partidas === 1 ? 'partida' : 'partidas'}.`) : null)));
+}
+
+export function telaAjustes({ save, mudar, aoApagar, voltar }) {
+  let certeza = false;
+  const chave = (k, nome) => h('button', { class: 'chave', role: 'switch', 'aria-checked': String(save[k]), onclick: (e) => { mudar(k); e.currentTarget.setAttribute('aria-checked', String(save[k])); } }, nome, h('i'));
+  mostrar(h('section', { class: 'tela lista curta' }, h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, 'Ajustes')),
+    h('div', { class: 'rolar' }, chave('som', 'Efeitos sonoros'), chave('musica', 'Música'), chave('vibrar', 'Vibração'),
+      h('p', { class: 'nota' }, 'No PC: mexa o mouse ou use A e D. Espaço solta o poder, P pausa. No celular: arraste o dedo.'),
+      h('p', { class: 'nota' }, 'O progresso fica salvo neste navegador.'),
+      h('button', { class: 'botao perigo', onclick: (e) => { if (certeza) aoApagar(); else { certeza = true; e.currentTarget.textContent = 'Toque de novo para apagar tudo'; } } }, 'Apagar progresso'))));
+}
