@@ -10,6 +10,7 @@ export const ARVORE = {
   slotArma: { nome: 'Mochila', txt: '+1 espaço de arma', custo: 6, cresce: 2.5, max: 2 },
   slotLivro: { nome: 'Estante', txt: '+1 espaço de livro', custo: 5, cresce: 2.5, max: 2 },
   heranca: { nome: 'Herança', txt: 'Mantém 8% dos níveis da loja no rebirth', custo: 3, cresce: 1.8, max: 5 },
+  constelacao: { nome: 'Constelação', txt: '+10% de dano e moedas em cima de tudo. Não tem fim.', preco: (n) => 4 + n * 2, max: Infinity },
   reliquia: { nome: 'Relíquia de família', txt: 'Começa com uma relíquia', custo: 8, max: 1 },
 };
 export const CAOS = { vida: 0.45, dano: 0.25, ouro: 0.6 }; // por nível de caos

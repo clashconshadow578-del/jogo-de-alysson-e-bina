@@ -9,7 +9,8 @@ export const novoSave = () => ({
   ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
   melhorFase: 0, partidas: 0, abates: 0, moedasTotal: 0,
   reliquias: [], // ficaram da última partida e valem na próxima
-  itens: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
+  conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
+  itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
   bencao: 'alysson', caos: 0, som: true, musica: true, vibrar: true,
 });
 
@@ -23,11 +24,14 @@ export function carregarSave(txt) {
       if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
     base.reliquias = Array.isArray(base.reliquias) ? [...new Set(base.reliquias)].filter((id) => Object.hasOwn(RELIQUIAS, id)) : [];
   } catch { /* save estragado: começa do zero */ }
+  const novo = novoSave().conta;
+  for (const k in novo) if (Number.isFinite(base.conta[k]) && base.conta[k] > 0) novo[k] = base.conta[k];
+  base.conta = novo;
   limparItens(base);
   return base;
 }
 
-export const custo = (def, nivel) => Math.round(def.custo * Math.pow(def.cresce || 1, nivel));
+export const custo = (def, nivel) => def.preco ? def.preco(nivel) : Math.round(def.custo * Math.pow(def.cresce || 1, nivel));
 
 export function comprar(save, loja, id) {
   const defs = loja === 'loja' ? LOJA : ARVORE;

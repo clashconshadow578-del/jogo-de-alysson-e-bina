@@ -15,6 +15,8 @@ import { B } from '../regras/balas.js';
 import { MAX_INI } from '../regras/memoria.js';
 import { num } from '../telas/formato.js';
 import { peca, COR_RARIDADE } from './modelos/itens.js';
+import { MODELOS_MIMOS } from './modelos/mimos.js';
+import { MIMOS } from '../conteudo/mimos.js';
 import { MODELOS_MUTACOES, TINTA, CABECA } from './modelos/mutacoes.js';
 import { ITENS, ESPACOS } from '../conteudo/itens/index.js';
 import { MUTACOES } from '../conteudo/mutacoes.js';
@@ -31,6 +33,7 @@ const BALA = {
 const PONTO = { cabeca: [[0, 2.15, 0]], corpo: [[0, 0.95, -0.45]], asas: [[-0.95, 1.5, -0.35], [0.95, 1.5, -0.35]], mao: [[0.3, 1.15, 0.8]] };
 const RGB = COR_RARIDADE.map((c) => new THREE.Color(c).toArray());
 
+const RGB_MIMO = Object.fromEntries(Object.entries(MIMOS).map(([k, m]) => [k, new THREE.Color(m.cor).toArray()]));
 const RGB_NIVEL = COR_NIVEL.map((c) => new THREE.Color(c).toArray());
 
 export class Cena {
@@ -46,6 +49,7 @@ export class Cena {
     L.enfeites = ENFEITES.map((_, i) => new Lote(c, enfeite(i), mq, MAX_FADAS));
     L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
     L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
+    L.mimos = Object.fromEntries(Object.keys(MIMOS).map((k) => [k, new Lote(c, MODELOS_MIMOS[k](), mq, 4)]));
     L.chefes = {}; for (const k in MODELOS_CHEFES) L.chefes[k] = new Lote(c, MODELOS_CHEFES[k](), m, 1);
     L.arco = new Lote(c, O.arco(), m, 12); L.painel = new Lote(c, O.painel(), material({ alfa: 0.4 }), 12, 5);
     for (const k of ['bau', 'barricada', 'barril', 'idolo']) L[k] = new Lote(c, O[k](), m, 16);
@@ -53,7 +57,7 @@ export class Cena {
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.enfeites, ...L.inimigos, ...L.mut, ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, L.fadinha, L.asinhas, ...L.enfeites, ...L.inimigos, ...L.mut, ...Object.values(L.mimos), ...Object.values(L.chefes), L.arco, L.painel, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.foguete, L.bumerangue, L.serra, L.caco, L.letras];
     this.mPeca = material({ quica: true, dois: true }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
     this.t = 0; this.rol = 0; this.menu = 1; this.fadaX = new Float32Array(MAX_FADAS);
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
@@ -153,7 +157,7 @@ export class Cena {
       L.sombra.poe(F.risco, fx, 0.03, z, 1.05, 0, 1, 0.6, 0, 0, 0);
     }
     if (s) for (const w of s.armas) {
-      if (w.id === 'serras' && w.qtd) for (let p = 0; p < w.qtd; p++) { const a = s.girar + p / w.qtd * 6.283; L.serra.poe(X + Math.cos(a) * w.raio, 0.75, Math.sin(a) * w.raio, w.r * 1.9, 0, t * 18); L.sombra.poe(F.risco, X + Math.cos(a) * w.raio, 0.03, Math.sin(a) * w.raio, w.r * 2.4, 0, 1, 0.4, 0, 0, 0); }
+      if (w.id === 'serras' && w.qtd) for (let p = 0; p < w.qtd * (w.evo ? 2 : 1); p++) { const fora = p >= w.qtd, a = (fora ? -s.girar : s.girar) + p / w.qtd * 6.283, R = w.raio * (fora ? 1.9 : 1); L.serra.poe(X + Math.cos(a) * R, 0.75, Math.sin(a) * R, w.r * 1.9, 0, t * 18); L.sombra.poe(F.risco, X + Math.cos(a) * R, 0.03, Math.sin(a) * R, w.r * 2.4, 0, 1, 0.4, 0, 0, 0); }
       if (w.id === 'laser' && w.ativo > 0) { const k = Math.min(1, w.ativo * 6) * (0.9 + Math.sin(t * 60) * 0.1); L.brilhos.poe(F.risco, X, 1.1, -30, 66, 0, w.larg * 5 / 66 * k, 1.5, 1, 0.25, 0.7); L.brilhos.poe(F.risco, X, 1.15, -30, 64, 0, w.larg * 1.9 / 64 * k, 2, 1, 0.8, 0.95); L.brilhos.poe(F.bola, X, 1.2, -1.2, 1.5 * k, 0, 1, 0.7, 1, 0.4, 0.8); }
       if (w.id === 'drone') for (let p = 0; p < 2; p++) L.brilhos.poe(F.bola, X + Math.cos(t * 2.5 + p * 3.14) * 1.5, 2 + Math.sin(t * 4 + p) * 0.25, Math.sin(t * 2.5 + p * 3.14) * 0.9, 0.85, 0, 1, 1, 0.6, 1, 0.3);
     }
@@ -187,11 +191,12 @@ export class Cena {
   balas(L, s, t) {
     for (let i = 0; i < s.bn; i++) {
       const k = s.bk[i], x = s.bx[i], z = s.bz[i];
-      if (k === B.foguete) { L.foguete.poe(x, 0.9, z, 1.1, Math.atan2(s.bvx[i], s.bvz[i])); L.brilhos.poe(F.bola, x, 0.9, z + 0.6, 1.25, 0, 1, 0.9, 1, 0.5, 0.15); continue; }
+      const evo = s.armas[s.bw[i]]?.evo; // bala de arma evoluída sai maior e mais clara
+      if (k === B.foguete) { L.foguete.poe(x, 0.9, z, evo ? 1.8 : 1.1, Math.atan2(s.bvx[i], s.bvz[i])); L.brilhos.poe(F.bola, x, 0.9, z + 0.6, 1.25, 0, 1, 0.9, 1, 0.5, 0.15); continue; }
       if (k === B.bumerangue) { L.bumerangue.poe(x, 0.8, z, Math.min(2.4, s.br[i] * 1.5), 0, t * 16); L.brilhos.poe(F.bola, x, 0.8, z, s.br[i] * 2.4, 0, 1, 0.35, 1, 0.65, 0.2); continue; }
       const c = BALA[k], f = 1 + Math.min(1, s.bp[i] * 0.12);
       if (k === B.soldado && s.fadaNivel) { const n = RGB_NIVEL[s.fadaNivel % RGB_NIVEL.length], g = 1 + Math.min(0.9, s.fadaNivel * 0.06); L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f * g, 0, c[1] / c[0] * 1.5, 1.35, n[0] * 0.9, n[1] * 0.9, n[2] * 0.9); continue; }
-      L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f, Math.atan2(s.bvx[i], s.bvz[i]), c[1] / c[0] * 1.5, 1.35, c[2], c[3], c[4]);
+      L.brilhos.poe(F.risco, x, 0.95, z, c[0] * f * (evo ? 1.5 : 1), Math.atan2(s.bvx[i], s.bvz[i]), c[1] / c[0] * 1.5, 1.35, evo ? c[2] * 0.6 + 0.4 : c[2], evo ? c[3] * 0.5 + 0.12 : c[3], evo ? c[4] * 0.5 + 0.5 : c[4]);
     }
     for (let i = 0; i < s.tn; i++) { // magia inimiga: sempre rosa-choque, para nunca confundir com a sua
       const x = s.tx[i], z = s.tz[i], p = 1 + Math.sin(t * 18 + i) * 0.12;
@@ -210,6 +215,12 @@ export class Cena {
         const pct = p.g === 'dano' || p.g === 'cad' ? '%' : '';
         const txt = (bom ? '+' : '-') + num(Math.abs(p.v)) + pct; // número grande encolhe para caber no portal
         L.letras.poe(txt, p.x, 1.95, z, (1.55 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1); L.letras.poe(NOME_PORTAL[p.g], p.x, 0.75, z, 0.72 * longe, 1, 1, 1);
+        continue;
+      }
+      if (p.t === 'mimo') {
+        const [r, g, b] = RGB_MIMO[p.g], pulo = Math.abs(Math.sin(t * 3.5)) * 0.35;
+        L.mimos[p.g].poe(p.x, 0.25 + pulo, z, 1.25, p.g === 'frango' ? t * 1.5 : Math.sin(t * 2) * 0.6, t * 3); L.sombra.poe(F.risco, p.x, 0.03, z, 1.7, 0, 1, 0.6, 0, 0, 0);
+        L.chao.poe(F.anel, p.x, 0.06, z, 2.5 + Math.sin(t * 5) * 0.2, 0, 1, 0.9, r, g, b); L.brilhos.poe(F.bola, p.x, 1, z, 3, 0, 1, 0.16, r, g, b);
         continue;
       }
       const [y, alt] = { bau: [2.4, 1.3], barricada: [2.2, 1.05], barril: [2, 0], idolo: [2.9, 0.95] }[p.t];

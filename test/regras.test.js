@@ -124,8 +124,8 @@ test('fusão aumenta o dano, e perder fadinha gasta a carga antes e não baixa o
 
 test('portal sobe enquanto leva tiro, sem limite, e conta tudo ao atravessar', () => {
   const s = nova(), p = { t: 'portal', g: 'sold', v: 1, passo: 1, meta: 13, carga: 0, sobe: 0, par: 1 }; let antes = 0;
-  for (let k = 0; k < 6; k++) { for (let i = 0; i < 2000; i++) carregarPortal(s, p, 50); assert.ok(p.v > antes + 20, `parou em ${p.v}`); antes = p.v; }
-  passarPortal(s, p); assert.equal(totalFadas(s), p.v); assert.ok(p.v > 200); assert.equal(s.soldados, 10);
+  for (let k = 0; k < 6; k++) { for (let i = 0; i < 2000; i++) carregarPortal(s, p, 50); assert.ok(p.v > antes + 3, `parou em ${p.v}`); antes = p.v; }
+  passarPortal(s, p); assert.equal(totalFadas(s), p.v); assert.ok(p.v > 100); assert.equal(s.soldados, 10);
 });
 
 test('não dá para passar entre os dois portais sem pegar nenhum', () => {

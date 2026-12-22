@@ -14,7 +14,7 @@
 .placar .pulo { animation: pulo .18s; } @keyframes pulo { 40% { transform: scale(1.16); } }
 .itens { position: absolute; left: 12px; top: calc(86px + var(--cima)); display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, auto); gap: 5px; }
 .itens span { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: rgb(59 37 64 / .82); font-size: 19px; color: var(--osso); }
-.itens .livro { color: #ff9cc8; } .itens em { position: absolute; right: -3px; bottom: -4px; font-size: 14px; font-weight: 800; line-height: 1; }
+.itens .evo { color: #fff; background: linear-gradient(135deg, #ff5ac8, #ff9a3c); box-shadow: 0 0 0 2px #ffe27a; } .itens .livro { color: #ff9cc8; } .itens em { position: absolute; right: -3px; bottom: -4px; font-size: 14px; font-weight: 800; line-height: 1; }
 .baixo { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--baixo)); display: flex; justify-content: center; align-items: end; gap: 14px; }
 .vidabox { flex: 0 1 380px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .vida { position: relative; flex: 1; height: 30px; border-radius: 9px; background: rgb(20 8 24 / .82); overflow: hidden; }
@@ -22,7 +22,7 @@
 .vida span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 19px; }
 .perigo .vida { animation: aperto .5s infinite alternate; } @keyframes aperto { to { box-shadow: 0 0 0 3px var(--sangue); } }
 .fadas { display: flex; align-items: center; gap: 4px; font-size: 24px; font-weight: 800; color: #b8f0ff; }
-.fadas .ic { flex: none; } .fadas em { min-width: 1.05em; text-align: right; } .fadas small { display: grid; gap: 3px; width: 44px; font-size: 15px; line-height: 1; white-space: nowrap; } .fadas i { height: 6px; border-radius: 3px; background: rgb(20 8 24 / .85); overflow: hidden; } .fadas b { display: block; height: 100%; background: #7cf0ff; transform-origin: 0 50%; }
+.fadas .ic { flex: none; } .fadas em { min-width: 1.05em; text-align: right; } .fadas small { display: grid; gap: 3px; width: 44px; font-size: 15px; line-height: 1; white-space: nowrap; } .fadas small i { height: 6px; border-radius: 3px; background: rgb(20 8 24 / .85); overflow: hidden; } .fadas small b { display: block; height: 100%; background: #7cf0ff; transform-origin: 0 50%; }
 .poder { --p: 0%; position: relative; flex: none; width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 1px; font-size: 27px; color: var(--cinza);
   background: radial-gradient(circle, #3b2540 58%, transparent 59%), conic-gradient(var(--rosa) var(--p), rgb(20 8 24 / .85) 0); touch-action: none; }
 .poder span { font-size: 13px; font-weight: 800; line-height: 1; max-width: 62px; text-align: center; }
@@ -31,7 +31,7 @@
 .faixa { position: absolute; top: 25%; left: 0; right: 0; padding: 14px 16px 18px; text-align: center; opacity: 0; background: linear-gradient(90deg, transparent, rgb(28 13 31 / .88) 25% 75%, transparent); }
 .faixa strong { display: block; font: 800 clamp(38px, 9vw, 64px)/.95 var(--titulo); } .faixa span { font-size: 21px; }
 .faixa.on { animation: faixa 2.6s both; } @keyframes faixa { 0% { opacity: 0; transform: scaleX(1.5); } 9%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-.coberto .faixa, .coberto .dica { visibility: hidden; }
+.coberto .hud { visibility: hidden; }
 .faixa.mal strong { color: #ff8290; } .faixa.bom strong { color: var(--ouro); }
 .dica { position: absolute; left: 16px; right: 16px; bottom: calc(124px + var(--baixo)); text-align: center; font-size: 24px; font-weight: 800; opacity: 0; transition: opacity .3s; } .dica.on { opacity: 1; }
 @media (max-width: 620px) {

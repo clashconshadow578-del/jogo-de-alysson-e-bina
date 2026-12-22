@@ -58,7 +58,8 @@ export function moverInimigos(s, dt, vel) {
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
     if (s.emut[i]) cadaMutacao(s, i, 'sempre', dt);
     let lento = 1;
-    if (s.elento[i] > 0) { s.elento[i] -= dt; lento = 0.45; }
+    if (s.congela > 0) { s.elento[i] = Math.max(s.elento[i], 0.1); lento = 0.1; }
+    else if (s.elento[i] > 0) { s.elento[i] -= dt; lento = 0.45; }
     s.efase[i] += dt * (4 + ev[i] * 1.6) * lento;
     const tipo = etipo[i], d = INIMIGOS[tipo];
     let v = vel + ev[i];

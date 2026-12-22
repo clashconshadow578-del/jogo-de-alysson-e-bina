@@ -5,6 +5,7 @@ import { matarChefe } from './chefe.js';
 import { curar, multHeroi } from './atributos.js';
 import { baterObjeto } from './objetos.js';
 import { cadaMutacao } from './mutar.js';
+import { talvezMimo } from './mimos.js';
 import { PREMIO_MUTANTE } from '../conteudo/mutacoes.js';
 
 export const CHEFE = -1; // índice especial usado no lugar do número do inimigo
@@ -48,7 +49,8 @@ export function matar(s, i) {
   s.fx.morte(tipo, x, z, elite, s.eesc[i]);
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
   for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
-  if (elite) s.reliquiasPend++;
+  if (mut) s.conta.mutantes++;
+  if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);
   if (d.morrer) d.morrer(s, x, z, s.emax[i]);
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: s.emax[i] * 0.8, t: 0.06, w: 254 });
 }
@@ -81,7 +83,7 @@ export function apanhar(s, d) {
 }
 
 export function moeda(s, x, z, n) {
-  const v = n * s.S.ouro * (s.multOuro > 0 ? 2 : 1) + s.fracao, q = Math.floor(v);
+  const v = n * RITMO.moeda(s.fase) * s.S.ouro * (s.multOuro > 0 ? 2 : 1) + s.fracao, q = Math.floor(v);
   s.fracao = v - q;
   s.moedas += q;
   s.fx.moeda(x, z, q);

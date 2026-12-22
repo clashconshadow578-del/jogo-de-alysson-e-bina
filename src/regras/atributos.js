@@ -26,15 +26,15 @@ export function recalcular(s) {
   const item = { dano: 1, cad: 1, ouro: 1 }, mods = new Map(); // itens vestidos multiplicam por fora, igual à loja
   for (const espaco in s.save.equip) {
     const id = s.save.equip[espaco], rar = s.save.itens[id], f = forcaMod(rar), mod = ITENS[id].conjunto.mod;
-    for (const [k, v] of statsDoItem(id, rar)) if (k in item) item[k] += v; else S[k] += v;
+    for (const [k, v] of statsDoItem(id, rar, s.save.itemNivel[id])) if (k in item) item[k] += v; else S[k] += v;
     if (f) mods.set(mod, (mods.get(mod) || 0) + f);
   }
   const lista = [...mods].map(([mod, f]) => ({ mod, f }));
   s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre);
-  const a = s.save.arvore, rb = s.save.rebirths;
-  S.dano = (1 + S.dano + s.gate.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano;
+  const a = s.save.arvore, rb = s.save.rebirths, eterno = s.bonusMetas * 1.1 ** (a.constelacao || 0);
+  S.dano = (1 + S.dano + s.gate.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano * eterno;
   S.cad = (1 + S.cad + s.gate.cad) * lojaCad * item.cad;
-  S.ouro = (1 + S.ouro + s.gate.ouro) * lojaOuro * (1 + REBIRTH.bonusOuro * rb) * (1 + 0.4 * (a.tesouro || 0)) * (1 + CAOS.ouro * s.caos) * item.ouro;
+  S.ouro = (1 + S.ouro + s.gate.ouro) * lojaOuro * (1 + REBIRTH.bonusOuro * rb) * (1 + 0.4 * (a.tesouro || 0)) * (1 + CAOS.ouro * s.caos) * item.ouro * eterno;
   S.tam = 1 + S.tam; S.xp = 1 + S.xp; S.soldDano = 1 + S.soldDano;
   const antes = s.S.vida || S.vida;
   s.S = S;

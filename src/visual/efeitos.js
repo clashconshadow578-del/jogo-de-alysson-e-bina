@@ -1,5 +1,6 @@
 // Faíscas, cacos, números de dano, moedas voando, raios e tremores.
 // Cada função aqui responde a um aviso que as regras mandam (s.fx.nome).
+import { MIMOS } from '../conteudo/mimos.js';
 import { COR_NIVEL } from './modelos/fadas.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
@@ -68,6 +69,8 @@ export class Efeitos {
   disparo(tipo, x) { if (tipo === 6) return; this.recuo = 1; this.fa.novo({ x: x + 0.1, y: 1.3, z: -1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: 1, g: 0.75, b: 0.4, s: tipo === 2 ? 1.9 : 1.1 }); }
   contato(x, z) { this.cacos(x, 0.9, z, '#ffd0d8', 4, 4); this.faiscas(x, 1, z, '#ff4f6c', 5, 4, 0.5, 0.3); }
   soldado(q) { this.texto((q > 0 ? '+' : '') + q, this.hx, 3.1, 0, 1.15, q > 0 ? '#7cf0ff' : '#ff6a7c', 0.9); if (q > 0) this.faiscas(this.hx, 1, 0.5, '#a8f4ff', 14, 4, 0.5, 0.6); }
+  mimo(p) { const { cor: c, aviso } = MIMOS[p.g]; this.anel(p.x, 0, p.g === 'rosario' ? 18 : 5, c, 0.7); this.faiscas(p.x, 1, 0, c, 44, 7, 0.6, 0.9); clarao(p.x, 2, p.g === 'rosario' ? -6 : 0, c, p.g === 'rosario' ? 26 : 9, 0.7); this.texto(aviso, this.hx * 0.5, 3.6, 0, 0.95, c, 1.3); if (p.g === 'rosario') this.tremer(0.9); }
+  evoluiu() { this.anel(this.hx, 0.2, 6, '#ff7ae0', 0.7); this.anel(this.hx, 0.2, 3.5, '#ffe27a', 0.6); this.faiscas(this.hx, 1.2, 0, '#ffb0f0', 70, 8, 0.7, 1.1); clarao(this.hx, 2, 0, '#ff9ae8', 14, 0.9); this.tremer(0.5); }
   fusao(nivel) { // as fadinhas viram uma versão mais forte
     const c = COR_NIVEL[nivel % COR_NIVEL.length]; this.fundiu = 1; this.anel(this.hx, 0.3, 5.5, c, 0.6); this.anel(this.hx, 0.3, 3, '#ffffff', 0.35); this.faiscas(this.hx, 1, 0.5, c, 46, 7, 0.6, 0.8);
     clarao(this.hx, 2, 0.5, c, 11, 0.5); this.texto(`FUSÃO! NÍVEL ${nivel}`, this.hx * 0.4, 4.1, 0, 0.8, c === '#ffffff' ? '#ffd23c' : c, 1.5);

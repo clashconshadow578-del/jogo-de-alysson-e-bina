@@ -43,11 +43,12 @@ test('vestir no meio da partida vale na hora, e tirar desfaz', () => {
   assert.ok(s.S.dano > antes * 1.5); assert.ok(vestido(v, 'fogo_mao')); tirar(v, 'mao'); recalcular(s); assert.equal(s.S.dano, antes);
 });
 
-test('repetido vira moeda, mais raro substitui, e tudo sobrevive ao rebirth e ao save', () => {
-  const v = novoSave(); assert.equal(receberItem(v, { id: 'osso_asas', rar: 1, fase: 1 }).tipo, 'novo'); equipar(v, 'osso_asas');
-  const r = receberItem(v, { id: 'osso_asas', rar: 0, fase: 2 }); assert.equal(r.tipo, 'repetido'); assert.ok(r.moedas > 0);
-  assert.equal(receberItem(v, { id: 'osso_asas', rar: 3, fase: 2 }).tipo, 'melhor'); v.chefeNaVida = 3; rebirth(v);
-  const lido = carregarSave(JSON.stringify(v)); assert.deepEqual(lido.itens, { osso_asas: 3 }); assert.deepEqual(lido.equip, { asas: 'osso_asas' });
+test('repetido sobe de nível, mais raro substitui, e tudo sobrevive ao rebirth e ao save', () => {
+  const v = novoSave(); assert.equal(receberItem(v, { id: 'osso_asas', rar: 1 }).tipo, 'novo'); equipar(v, 'osso_asas');
+  assert.deepEqual(receberItem(v, { id: 'osso_asas', rar: 0 }), { tipo: 'repetido', nivel: 1 }); assert.equal(receberItem(v, { id: 'osso_asas', rar: 1 }).nivel, 2);
+  assert.ok(statsDoItem('osso_asas', 1, 2)[0][1] > statsDoItem('osso_asas', 1)[0][1] * 1.19);
+  assert.equal(receberItem(v, { id: 'osso_asas', rar: 3 }).tipo, 'melhor'); v.chefeNaVida = 3; rebirth(v);
+  const lido = carregarSave(JSON.stringify(v)); assert.deepEqual(lido.itens, { osso_asas: 3 }); assert.deepEqual(lido.itemNivel, { osso_asas: 2 }); assert.deepEqual(lido.equip, { asas: 'osso_asas' });
 });
 
 test('save com item inválido é limpo', () => {

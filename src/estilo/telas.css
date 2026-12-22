@@ -58,6 +58,19 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
 .peca { width: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, #35203a), #35203a 70%); } .peca .medalha { background: color-mix(in srgb, var(--c) 55%, #1c0d1f); } .peca small { color: var(--c); font-weight: 800; } .peca .mod { font-size: 16px; margin-top: 2px; }
 .peca.usa { box-shadow: inset 0 0 0 3px var(--c); } .peca.falta { --c: #6d5a70; background: rgb(45 26 49 / .9); } .peca.falta strong, .peca.falta .txt span { color: #a792aa; } .estado { font-weight: 800; font-size: 18px; padding: 6px 10px; border-radius: 8px; background: rgb(0 0 0 / .3); } .usa .estado { background: none; color: var(--cinza); }
 
+/* ---------- evolução, baú e metas ---------- */
+.trofeu { position: absolute; top: calc(8px + var(--cima)); left: 12px; }
+.combo { display: inline-block; margin-top: 5px; justify-self: center; padding: 1px 10px 2px; border-radius: 12px; background: rgb(0 0 0 / .32); color: #ffd0ec; font-size: 16px; line-height: 1.25; }
+.carta.evo, .premio.evo { --c: #ff7ae0; } .carta.evo { background: linear-gradient(135deg, #a3246f, #7a2a86 55%, #a35a1e); box-shadow: inset 0 0 0 3px #ffe27a, 0 0 34px rgb(255 122 224 / .55); } .carta.evo .selo { background: #ffe27a; } .carta.evo .medalha, .premio.evo .medalha { background: linear-gradient(135deg, #ff5ac8, #ff9a3c); }
+.premios { list-style: none; padding: 0; display: grid; gap: 9px; width: min(100%, 420px); }
+.premio.gira { --c: #6d5a70; } .premio { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 9px 14px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 42%, #2a1730), #2a1730 75%); box-shadow: inset 0 0 0 2px var(--c); }
+.premio .medalha { width: 54px; height: 54px; font-size: 30px; background: color-mix(in srgb, var(--c) 55%, #1c0d1f); } .premio .txt { display: grid; line-height: 1.15; } .premio strong { font: 800 23px/1 var(--titulo); } .premio small { color: var(--c); font-weight: 800; font-size: 15px; } .premio .txt span { font-size: 17px; }
+.premio.gira .txt { visibility: hidden; } .premio.gira .medalha { opacity: .75; } .premio.parou { animation: parou .3s cubic-bezier(.2, 1.6, .5, 1); } @keyframes parou { 0% { transform: scale(1.12); filter: brightness(1.9); } }
+.premio.evo { background: linear-gradient(90deg, #a3246f, #7a2a86); box-shadow: inset 0 0 0 2px #ffe27a; } .premio.evo small { color: #ffe27a; }
+.bau.q3 h2 { color: #7cdcff; } .bau.q5 h2 { color: var(--ouro); animation: jackpot .4s infinite alternate; } @keyframes jackpot { to { transform: scale(1.09) rotate(-1.5deg); } }
+.bonus { display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 800; color: var(--ouro); visibility: hidden; } .bonus.on { visibility: visible; } .bau footer .botao { min-width: 240px; }
+.meta .tira { display: block; margin-top: 6px; height: 9px; } .meta.da .medalha { --c: var(--ouro); } .item.meta.da:hover { filter: none; } .item.meta.da:active { transform: none; } .metas .conta { white-space: nowrap; }
+
 /* ---------- pausa e fim ---------- */
 .caixa { align-items: center; justify-content: center; gap: 14px; background: rgb(18 7 21 / .8); } .caixa > * { width: min(100%, 460px); } .caixa .rolar { flex: 0 1 auto; display: grid; gap: 14px; }
 .caixa h2 { font-size: clamp(50px, 13vw, 76px); text-align: center; } .caixa .sub { text-align: center; color: var(--cinza); font-size: 20px; margin-top: -8px; }
@@ -70,7 +83,7 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
 
 @media (max-width: 720px) and (orientation: portrait) {
   .cartas { grid-template-columns: minmax(0, 440px); gap: 12px; }
-  .carta { grid-template: auto 1fr / auto 1fr; justify-items: start; text-align: left; min-height: 0; padding: 15px 16px 20px 14px; column-gap: 14px; row-gap: 5px; } .carta .medalha { grid-row: 1 / 3; align-self: center; width: 66px; height: 66px; font-size: 34px; } .carta small + .linha { margin-top: 2px; }
+  .carta { grid-template: auto 1fr / auto 1fr; justify-items: start; text-align: left; min-height: 0; padding: 15px 16px 20px 14px; column-gap: 14px; row-gap: 5px; } .carta .medalha { grid-row: 1 / 3; align-self: center; width: 66px; height: 66px; font-size: 34px; } .carta small + .linha { margin-top: 2px; } .combo { justify-self: start; }
 }
 /* tela deitada: painel à esquerda e a Prilili à direita */
 @media (min-width: 860px) and (orientation: landscape), (max-height: 560px) and (orientation: landscape) {
@@ -81,6 +94,13 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
   .menu header { margin-top: 26px; } h1 span { font-size: 84px; } h1 small { font-size: 36px; } .menu header p, .bencao small, .recorde { display: none; } .painel { gap: 9px; }
   .bencao { padding: 8px 11px 9px; } .bencao strong { font-size: 20px; } .botao.jogar { min-height: 56px; }
   .escolha { gap: 10px; } .escolha h2 { font-size: 36px; } .escolha header p { font-size: 17px; } .cartas { gap: 9px; } .carta { padding: 10px 12px 14px 10px; } .carta .medalha { width: 54px; height: 54px; font-size: 28px; } .carta strong { font-size: 24px; } .carta .linha { font-size: 18px; } .selo { font-size: 15px; }
+  .carta:has(.combo) small, .escolha header p { display: none; } .combo { font-size: 15px; margin-top: 2px; } .carta small + .linha { margin-top: 0; }
+  .escolha { gap: 9px; }
+}
+/* celular em pé: se as cartas não couberem, a lista rola; com 4 cartas (Trevo de 5 Folhas) elas encolhem */
+@media (max-width: 720px) and (orientation: portrait) {
+  .escolha .cartas { flex: 0 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; grid-auto-rows: max-content; padding-block: 3px; scrollbar-width: none; } .carta:hover { transform: none; }
+  .cartas.n4 { gap: 6px; } .cartas.n4 .carta { padding: 6px 10px 9px 9px; row-gap: 1px; } .cartas.n4 .combo { font-size: 14px; margin-top: 1px; line-height: 1.15; } .cartas.n4 .selo { font-size: 13px; padding: 0 10px 1px; } .cartas.n4 .carta .medalha { width: 44px; height: 44px; font-size: 23px; } .cartas.n4 .carta strong { font-size: 21px; } .cartas.n4 .carta .linha { font-size: 16px; line-height: 1.1; } .cartas.n4 .carta small { display: none; }
 }
 /* celular deitado */
 @media (max-height: 560px) and (orientation: landscape) {
@@ -90,6 +110,8 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
   .botao { min-height: 42px; font-size: 18px; } .botao.jogar { min-height: 46px; font-size: 24px; } .caos { padding: 3px 6px; } .redondo { width: 40px; height: 40px; }
   .escolha { gap: 8px; } .escolha h2 { font-size: 32px; } .escolha header { display: flex; gap: 12px; align-items: baseline; } .escolha header p { font-size: 17px; }
   .carta { min-height: 0; gap: 5px; padding: 9px 12px 13px; } .carta .medalha { width: 42px; height: 42px; font-size: 23px; } .carta strong { font-size: 22px; } .carta .linha { font-size: 17px; } .selo { font-size: 14px; }
+  .premios { width: min(100%, 700px); } .premios.q3, .premios.q5 { grid-template-columns: repeat(3, 1fr); } .premio { min-height: 58px; padding: 6px 10px; gap: 9px; } .premio .medalha { width: 40px; height: 40px; font-size: 22px; } .premio strong { font-size: 19px; } .premio .txt span { font-size: 15px; } .bonus { font-size: 22px; } .combo { font-size: 14px; margin-top: 0; }
+  .trofeu { left: auto; right: 64px; } .menu > .carteira { right: 120px; }
   .armario h2 { font-size: 32px; } .armario .rolar { max-height: 48vh; } .abas button { min-height: 46px; padding: 4px 2px; } .abas .ic { font-size: 18px; } .engrenagem { width: 44px; height: 44px; } .agora { font-size: 15px; } .caiu .carta { grid-template: auto 1fr / auto 1fr; justify-items: start; text-align: left; column-gap: 12px; } .caiu .carta .medalha { grid-row: 1 / 3; align-self: center; } .caiu .cartas { grid-template-columns: minmax(0, 460px); }
   .caixa footer { grid-auto-flow: column; } .caixa > * { width: min(100%, 620px); } .caixa h2 { font-size: 40px; } .caixa { gap: 8px; } .danos { display: none; } .ganho { font-size: 34px; }
   .lista h2 { font-size: 32px; } .resumo { font-size: 16px; }

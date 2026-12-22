@@ -2,6 +2,9 @@
 import { h, mostrar } from './dom.js';
 import { ic } from './icones.js';
 import { RARIDADES } from '../conteudo/raridades.js';
+import { ARMAS } from '../conteudo/armas/index.js';
+import { LIVROS } from '../conteudo/livros.js';
+import { dicaEvolucao } from '../regras/evolucao.js';
 import { RELIQUIAS, CHANCE_GUARDAR } from '../conteudo/reliquias.js';
 
 function tela({ titulo, sub, cartas, aoEscolher, extra }) {
@@ -11,20 +14,20 @@ function tela({ titulo, sub, cartas, aoEscolher, extra }) {
   addEventListener('keydown', tecla);
   const t = h('section', { class: 'tela escolha', 'aria-label': titulo },
     h('header', {}, h('h2', {}, titulo), h('p', {}, sub)),
-    h('div', { class: 'cartas', style: `--n:${cartas.length}` }, cartas.map((c, i) => h('button', { class: `carta ${c.classe}`, style: `--i:${i}`, onclick: () => pegar(i) },
+    h('div', { class: `cartas n${cartas.length}`, style: `--n:${cartas.length}` }, cartas.map((c, i) => h('button', { class: `carta ${c.classe}`, style: `--i:${i}`, onclick: () => pegar(i) },
       h('span', { class: 'selo' }, c.selo), h('span', { class: 'medalha' }, ic(c.icone)),
-      h('span', { class: 'txt' }, h('strong', {}, c.nome), h('small', {}, c.rotulo), ...c.linhas.map((l) => h('span', { class: 'linha' }, l)))))),
+      h('span', { class: 'txt' }, h('strong', {}, c.nome), h('small', {}, c.rotulo), ...c.linhas.map((l) => h('span', { class: 'linha' }, l)), c.dica ? h('span', { class: 'combo' }, c.dica) : '')))),
     extra ? h('footer', {}, extra(() => { feito = true; removeEventListener('keydown', tecla); })) : null);
   mostrar(t);
 }
 
-export function telaCartas({ cartas, nivel, trocas, aoEscolher, aoTrocar }) {
+export function telaCartas({ s, cartas, nivel, trocas, aoEscolher, aoTrocar }) {
   tela({
     titulo: 'Escolha uma carta', sub: `Nível ${nivel}`, aoEscolher,
     cartas: cartas.map((c) => ({
-      nome: c.nome, icone: c.id, linhas: c.linhas, classe: RARIDADES[c.rar].id,
-      selo: c.tipo === 'arma' ? 'Arma nova' : RARIDADES[c.rar].nome,
-      rotulo: c.tipo === 'arma' ? 'Entra no seu arsenal' : c.tipo === 'livro' ? (c.novo ? 'Livro novo' : 'Livro') : `Arma nível ${c.nivel}`,
+      nome: c.nome, icone: c.id, linhas: c.linhas, classe: c.tipo === 'evo' ? 'evo' : RARIDADES[c.rar].id, dica: dicaEvolucao(s, c),
+      selo: c.tipo === 'evo' ? 'Evolução' : c.tipo === 'arma' ? 'Arma nova' : RARIDADES[c.rar].nome,
+      rotulo: c.tipo === 'evo' ? `${ARMAS[c.id].nome} + ${LIVROS[ARMAS[c.id].evolui.com].nome}` : c.tipo === 'arma' ? 'Entra no seu arsenal' : c.tipo === 'livro' ? (c.novo ? 'Livro novo' : 'Livro') : `Arma nível ${c.nivel}`,
     })),
     extra: (fechar) => h('button', { class: 'botao fraco', disabled: trocas <= 0, onclick: () => { fechar(); aoTrocar(); } }, ic('troca'), `Trocar cartas (${trocas})`),
   });

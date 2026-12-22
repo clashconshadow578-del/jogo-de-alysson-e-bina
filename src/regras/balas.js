@@ -56,7 +56,7 @@ export function moverBalas(s, dt) {
       if (p.t === 'portal') { s.bprop[b] = p.id; carregarPortal(s, p, s.bd[b]); }
       else if (p.hp > 0) {
         s.bprop[b] = p.id;
-        if (k === B.foguete) { bl[b] = 0; explodir(s, x, z, s.br[b], s.bd[b], s.bw[b]); } // a explosão já machuca o objeto
+        if (k === B.foguete) { bl[b] = 0; estourar(s, b); } // a explosão já machuca o objeto
         else { baterObjeto(s, p, s.bd[b]); if (k !== B.bumerangue && --bp[b] < 0) bl[b] = 0; }
         if (bl[b] <= 0) break;
       }
@@ -64,8 +64,14 @@ export function moverBalas(s, dt) {
   }
 }
 
+function estourar(s, b) {
+  const x = s.bx[b], z = s.bz[b], r = s.br[b], w = s.bw[b];
+  if (s.armas[w]?.evo) for (let q = 0; q < 4 && s.bombas.length < 60; q++) s.bombas.push({ x: x + (q % 2 ? 1 : -1) * r * 0.9, z: z + (q > 1 ? 1 : -1) * r * 0.9, r: r * 0.75, d: s.bd[b] * 0.5, t: 0.1 + q * 0.07, w });
+  explodir(s, x, z, r, s.bd[b], w);
+}
+
 export function bateu(s, b, i) {
-  if (s.bk[b] === B.foguete) { s.bl[b] = 0; explodir(s, s.bx[b], s.bz[b], s.br[b], s.bd[b], s.bw[b]); return true; }
+  if (s.bk[b] === B.foguete) { s.bl[b] = 0; estourar(s, b); return true; }
   if (i !== CHEFE) s.ekz[i] -= INIMIGOS[s.etipo[i]].pesado || s.eelite[i] ? 0.15 : 0.9;
   ferir(s, i, s.bd[b], s.bw[b]);
   if (--s.bp[b] < 0) { s.bl[b] = 0; return true; }

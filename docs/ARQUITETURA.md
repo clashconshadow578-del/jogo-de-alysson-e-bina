@@ -31,11 +31,21 @@ test/          Testes automáticos
 | Chance e força das raridades | `src/conteudo/raridades.js` |
 | Relíquias e a chance de guardar uma | `src/conteudo/reliquias.js` |
 | Quanto tiro o portal pede para subir | `src/conteudo/ritmo.js` (`portal`) |
+| Evolução de uma arma (receita e efeito) | `src/conteudo/armas/<arma>.js` (`evolui`) |
+| Itens de chefão e as modificações | `src/conteudo/itens/<conjunto>.js` |
+| Chance de item raro | `src/conteudo/itens/index.js` |
+| Mutações e a chance de aparecerem | `src/conteudo/mutacoes.js` |
+| Fadinhas: quantas cabem, preço e força da fusão | `src/conteudo/fadas.js` |
+| Presentes do chão (frango, relógio, rosário) | `src/conteudo/mimos.js` |
+| Chance de 3 ou 5 prêmios no baú | `src/regras/bau.js` |
+| Metas e o bônus de cada uma | `src/conteudo/metas.js` |
 | Bênçãos de Alysson e Bina | `src/conteudo/bencaos/` |
 | Aparência da Prilili | `src/visual/modelos/prilili.js` |
 | Cor e luz de uma fase | `src/visual/temas.js` |
 | Cores e tamanhos das telas | `src/estilo/` |
+| Roupas da Prilili em 3D | `src/visual/modelos/itens.js` |
 | Um som | `src/som/som.js` |
+| Música e o quanto ela acelera com a multidão | `src/som/musica.js` |
 
 Depois de mexer em dificuldade, rode `npm run bot`: ele joga três campanhas e mostra em que partida cada chefão cai e quando sai o primeiro rebirth.
 
@@ -43,13 +53,21 @@ Depois de mexer em dificuldade, rode `npm run bot`: ele joga três campanhas e m
 
 **Arma.** Copie um arquivo de `src/conteudo/armas/`, mude os números e coloque na lista do `index.js` da mesma pasta. Ela já aparece nas cartas. O ícone fica em `src/telas/icones.js`, com o mesmo `id`.
 
+Toda arma precisa do campo `evolui`: o livro que combina (`com`), o nome novo e o que muda. Efeito especial da versão evoluída fica no próprio `atirar`, olhando `w.evo`.
+
+**Conjunto de itens.** Copie um arquivo de `src/conteudo/itens/`, coloque na lista do `index.js` e desenhe as 4 peças em `src/visual/modelos/itens.js`. A modificação pode reagir a três momentos: `acertar`, `matar` e `sempre`.
+
+**Mutação.** Uma linha no **fim** da lista em `src/conteudo/mutacoes.js`, mais a peça e a tinta em `src/visual/modelos/mutacoes.js`.
+
+**Meta.** Uma linha em `src/conteudo/metas.js`. Se ela precisar contar algo novo, some em `s.conta` nas regras e em `conta` no `src/progresso/progresso.js`.
+
 **Monstro.** Copie um arquivo de `src/conteudo/inimigos/`, coloque no **fim** da lista do `index.js` e crie o modelo com o mesmo `id` em `src/visual/modelos/inimigos.js`.
 
 **Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, coloque na lista e crie o modelo em `src/visual/modelos/chefes.js`. Cada chefão corresponde a uma fase, na mesma ordem.
 
 **Fase.** Uma linha em `src/conteudo/fases.js` e uma em `src/visual/temas.js`, com o mesmo `id`.
 
-`npm test` avisa se faltar o modelo de um monstro ou chefão, ou o tema de uma fase.
+`npm test` avisa se faltar modelo, tema de fase ou ícone.
 
 ## Como as partes conversam
 
@@ -68,8 +86,7 @@ Fica no navegador, na chave `prilili-masmorra-v1`. **Não troque essa chave nem 
 
 ## Ideias para as próximas versões
 
-- Evolução de armas: arma no nível alto mais o livro certo vira uma arma nova.
 - Mais chefões e ataques, e fases com caminho para escolher.
-- Conquistas e missões diárias.
-- Roupinhas da Prilili compradas com moedas.
+- Começar direto em uma fase avançada, para quem já é forte.
+- Personagens novos para desbloquear.
 - APK para Android com Capacitor, usando o mesmo `dist/index.html`.

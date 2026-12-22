@@ -34,6 +34,8 @@ export function dadosChefe(s) {
   return CHEFES[(s.fase - 1) % CHEFES.length];
 }
 
+// Depois da última fase a masmorra recomeça mais funda: Catacumba Mofada 2, 3, 4...
 export function dadosFase(s) {
-  return FASES[(s.fase - 1) % FASES.length];
+  const f = FASES[(s.fase - 1) % FASES.length], volta = Math.ceil(s.fase / FASES.length);
+  return volta > 1 ? { ...f, nome: `${f.nome} ${volta}` } : f;
 }

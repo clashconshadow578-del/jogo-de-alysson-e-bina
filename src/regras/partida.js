@@ -21,8 +21,9 @@ import { clamp } from './util.js';
 // fx = avisos para quem desenha e toca som. Sem ninguém ouvindo, cada aviso não faz nada.
 const SEM_FX = new Proxy({}, { get: () => () => {} });
 
-export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
-  const s = { rng, fx, save };
+// bonus = multiplicador das metas batidas (quem cria a partida calcula)
+export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 }) {
+  const s = { rng, fx, save, bonusMetas: bonus };
   s.bencao = BENCAOS[save.bencao] ? save.bencao : 'alysson';
   s.caos = save.caos || 0;
   criarMemoria(s);
@@ -35,6 +36,9 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
 
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);
   s.pendentes = save.arvore.comeco || 0; // cartas esperando escolha
+  s.bausPend = 0;                        // baús esperando abrir
+  s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0 }; // para as metas
+  s.mimoCd = 8; s.congela = 0;           // presentes no chão: ver mimos.js
   s.reliquiasPend = 0;                   // relíquias esperando escolha
   s.reliquiasChefe = 0;                  // quantas dessas são de chefão
   s.itensPend = [];                      // itens que o chefão dropou e ninguém pegou ainda
@@ -71,6 +75,8 @@ export function passo(s, dt) {
   if (s.escudoCd > 0) s.escudoCd -= dt;
   if (s.ultAtivo > 0) s.ultAtivo -= dt;
   if (s.multOuro > 0) s.multOuro -= dt;
+  if (s.mimoCd > 0) s.mimoCd -= dt;
+  if (s.congela > 0) s.congela -= dt;
   s.dpsT += dt;
   if (s.dpsT >= 0.5) { s.dps += (s.dpsAc / s.dpsT - s.dps) * 0.35; s.dpsAc = 0; s.dpsT = 0; }
 

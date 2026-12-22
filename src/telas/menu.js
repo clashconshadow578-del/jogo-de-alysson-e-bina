@@ -14,6 +14,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
   const n = compraveis();
   mostrar(h('section', { class: 'tela menu' },
     carteira(save), h('button', { class: 'redondo engrenagem', 'aria-label': 'Ajustes', onclick: () => ir('ajustes') }, ic('ajustes')),
+    h('button', { class: 'redondo trofeu', 'aria-label': 'Metas', onclick: () => ir('metas') }, ic('trofeu')),
     h('header', {}, h('h1', {}, h('span', {}, 'Prilili'), h('small', {}, 'na Masmorra')), h('p', {}, 'Um jogo de Alysson e Bina')),
     h('div', { class: 'painel' },
       h('div', { class: 'bencaos', role: 'radiogroup', 'aria-label': 'Bênção da partida' }, Object.values(BENCAOS).map((b) =>

@@ -34,7 +34,7 @@ export function criarHud({ aoPausar, aoPoder }) {
     dica(txt) { t.dica.textContent = txt; t.dica.classList.toggle('on', !!txt); },
     faixa(titulo, sub, tipo = '') { t.faixa.replaceChildren(h('strong', {}, titulo), h('span', {}, sub || '')); t.faixa.className = 'faixa'; void t.faixa.offsetWidth; t.faixa.className = `faixa on ${tipo}`; },
     itens(s) {
-      t.itens.replaceChildren(...s.armas.map((w) => h('span', {}, ic(w.id), h('em', {}, w.nivel))), ...Object.keys(s.livros).map((id) => h('span', { class: 'livro' }, ic(id), h('em', {}, s.livros[id].nivel))));
+      t.itens.replaceChildren(...s.armas.map((w) => h('span', { class: w.evo ? 'evo' : '' }, ic(w.id), h('em', {}, w.nivel))), ...Object.keys(s.livros).map((id) => h('span', { class: 'livro' }, ic(id), h('em', {}, s.livros[id].nivel))));
     },
     atualizar(s, dt) {
       ouroVisto += (s.moedas - ouroVisto) * Math.min(1, dt * 9); if (s.moedas - ouroVisto < 1) ouroVisto = s.moedas;
@@ -43,7 +43,7 @@ export function criarHud({ aoPausar, aoPoder }) {
       const b = s.chefe;
       if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); } else { por('fase', `${s.fase}. ${dadosFase(s).nome}`); larg('prog', s.modo === 'corrida' ? s.ft / RITMO.duracao(s.fase) : 1); }
       if (v.chefe !== !!b) { v.chefe = !!b; t.barra.classList.toggle('chefe', !!b); }
-      larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.round(s.S.vida)}`);
+      larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.ceil(s.S.vida)}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }
       por('fadas', String(s.soldados)); por('fadaNv', s.fadaNivel ? `Nv ${s.fadaNivel}` : s.soldados < MAX_FADAS ? `de ${MAX_FADAS}` : 'Fusão'); larg('fusao', s.fadaCarga / PRECO_FUSAO(s.fadaNivel));
       const p = Math.round(s.ult * 100); if (v.p !== p) { v.p = p; t.poder.style.setProperty('--p', p + '%'); t.poder.classList.toggle('pronto', p >= 100); }

@@ -57,11 +57,15 @@ const D = {
   mao: '<path d="M15 1c4 0 8 3 8 8l-4-1-3 3-3-3 3-3zM12 9l3 3L5 22c-2 1-4-1-3-3z"/>',
   cadeado: '<path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/>',
   ajustes: '<path d="M10 1h4l.6 3 2 .9L19.200 3 22 5.800l-1.800 2.600.9 2L24 11v4l-3 .5-.9 2 1.800 2.600-2.800 2.800-2.600-1.800-2 .9L14 24h-4l-.5-3-2-.9-2.600 1.800L2.100 19.100l1.800-2.600-.9-2L0 14v-4l3-.6.9-2L2.100 4.900 4.900 2.100l2.600 1.800 2-.9zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/>',
+  // baú e metas
+  bau: '<path d="M4 4h16l3 6v11H1V10z" opacity=".55"/><path d="M1 10h22v3h-8v4H9v-4H1zM11 11h2v4h-2z"/>',
+  trofeu: '<path d="M6 2h12v2h5c0 6-2 8-6 9-1 2-2 3-4 3v3h4v3H7v-3h4v-3c-2 0-3-1-4-3-4-1-6-3-6-9h5zm0 4H3.200c.3 2.600 1.200 3.800 3 4.500zm12 4.500c1.800-.7 2.700-1.900 3-4.500H18z"/>',
   // botões
   pausa: '<path d="M5 3h5v18H5zM14 3h5v18h-5z"/>',
   voltar: '<path d="M15 3 5 12l10 9 2-2-7-7 7-7z"/>',
   abate: '<path d="M12 2c6 0 9 4 9 8 0 3-1 5-3 6v4c0 1-1 2-2 2H8c-1 0-2-1-2-2v-4c-2-1-3-3-3-6 0-4 3-8 9-8z"/><path d="M8 9a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5zm8 0a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5z" fill="#0009"/>',
 };
-const IGUAL = { trevo: 'sorte', forca: 'dano', tesouro: 'ouro', soldDano: 'sold', vidaMax: 'vida' };
+const IGUAL = { constelacao: 'estrela', trevo: 'sorte', forca: 'dano', tesouro: 'ouro', soldDano: 'sold', vidaMax: 'vida' };
 
+export const temIcone = (id) => !!(D[id] || D[IGUAL[id]]);
 export const ic = (id, cls = '') => h('i', { class: `ic ${cls}`, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="currentColor">${D[id] || D[IGUAL[id]] || D.ult}</svg>` });

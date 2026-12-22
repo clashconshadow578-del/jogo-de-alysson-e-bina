@@ -7,8 +7,11 @@ import { usarPoder } from '../src/regras/ataque.js';
 import { semente } from '../src/regras/util.js';
 import { novoSave, comprar, custo, ganharMoedas, podeRebirth, estrelasDoRebirth, rebirth, guardarReliquias } from '../src/progresso/progresso.js';
 import { receberItem, equipar } from '../src/progresso/itens.js';
+import { abrirBau } from '../src/regras/bau.js';
+import { fecharPartida, bonusMetas, totalMetas } from '../src/progresso/metas.js';
 import { recalcular } from '../src/regras/atributos.js';
 import { ITENS } from '../src/conteudo/itens/index.js';
+import { ARMAS } from '../src/conteudo/armas/index.js';
 import { LOJA } from '../src/conteudo/loja.js';
 import { ARVORE } from '../src/conteudo/rebirth.js';
 
@@ -26,6 +29,7 @@ export function pensar(s) {
       if (p.z < -30) continue;
       const dentro = Math.abs(p.x - x) < p.w + (p.t === 'portal' ? -0.1 : 0.4);
       if (p.t === 'portal') { if (dentro) v += (p.g === 'sold' ? p.v * 2 : p.v * 0.5) * (p.z > -12 ? 2 : 0.6); }
+      else if (p.t === 'mimo') { if (dentro) v += 12; }
       else if (dentro) v += p.z > -5 && p.t !== 'idolo' ? -25 : p.t === 'bau' ? 9 : 3;
     }
     let perto = 0;
@@ -39,14 +43,15 @@ export function pensar(s) {
 }
 
 export function partida(save, rng, limite = 1500) {
-  const s = novaPartida({ save, rng });
+  const s = novaPartida({ save, rng, bonus: bonusMetas(save) });
   let reacao = 0;
   while (s.modo !== 'fim' && s.t < limite) {
     while (s.pendentes > 0) { const c = sortearCartas(s); c.sort((a, b) => valor(b, s) - valor(a, s)); escolher(s, c[0]); }
+    while (s.bausPend > 0) abrirBau(s);
     while (s.reliquiasPend > 0) { const r = proximaReliquia(s); pegarReliquia(s, r.ids[0], r.doChefe); }
     while (s.itensPend.length) { // veste sempre o mais raro
       const it = s.itensPend.pop(), r = receberItem(save, it), agora = save.equip[ITENS[it.id].espaco];
-      if (r.tipo === 'repetido') s.moedas += r.moedas; else if (!agora || it.rar >= save.itens[agora]) equipar(save, it.id);
+      if (r.tipo !== 'repetido' && (!agora || it.rar >= save.itens[agora])) equipar(save, it.id);
       recalcular(s);
     }
     if ((reacao -= 1 / 40) <= 0) { reacao = 0.18; s.alvo = pensar(s); } // reflexo de gente
@@ -54,10 +59,10 @@ export function partida(save, rng, limite = 1500) {
     passo(s, 1 / 40);
   }
   ganharMoedas(save, s.moedas); guardarReliquias(save, s.doChefe, rng);
-  save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase);
+  fecharPartida(save, s);
   return s;
 }
-const valor = (c, s) => c.rar * 1.5 + (c.tipo === 'arma' ? (s.armas.length < 3 ? 4 : 1) : c.tipo === 'arma+' ? 2.5 : ['dano', 'cad', 'crit', 'xp'].includes(c.id) ? 2.2 : 1);
+const valor = (c, s) => (c.tipo === 'evo' ? 100 : 0) + c.rar * 1.5 + (c.tipo === 'livro' && s.armas.some((w) => !w.evo && ARMAS[w.id].evolui.com === c.id && !s.livros[c.id]) ? 3 : 0) + (c.tipo === 'arma' ? (s.armas.length < 3 ? 4 : 1) : c.tipo === 'arma+' ? 2.5 : ['dano', 'cad', 'crit', 'xp'].includes(c.id) ? 2.2 : 1);
 
 export function gastar(save) {
   const peso = { dano: 1, cad: 1.1, vida: 1.3, sold: 1.6, ouro: 1.3, crit: 1.5, arm: 1.6, regen: 1.8, xp: 1.4, sorte: 1.9, troca: 5, ult: 2 };
@@ -65,7 +70,7 @@ export function gastar(save) {
     const l = Object.keys(LOJA).filter((k) => (save.loja[k] || 0) < LOJA[k].max).map((k) => [custo(LOJA[k], save.loja[k] || 0) * peso[k], k]).sort((a, b) => a[0] - b[0]);
     if (!l.length || !comprar(save, 'loja', l[0][1])) break;
   }
-  for (const k of ['forca', 'raio', 'tesouro', 'comeco', 'bumerangue', 'laser', 'slotArma', 'heranca']) while (save.estrelas >= custo(ARVORE[k], save.arvore[k] || 0) && comprar(save, 'arvore', k) && k !== 'forca');
+  for (const k of ['forca', 'raio', 'tesouro', 'comeco', 'bumerangue', 'laser', 'slotArma', 'heranca', 'constelacao']) while (save.estrelas >= custo(ARVORE[k], save.arvore[k] || 0) && comprar(save, 'arvore', k) && k !== 'forca');
 }
 
 function relatorio(sd, runs) {

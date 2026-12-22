@@ -8,17 +8,18 @@ import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
 import { custo, comprar, podeRebirth, estrelasDoRebirth, rebirth } from '../progresso/progresso.js';
+import { bonusMetas } from '../progresso/metas.js';
 import { novaPartida } from '../regras/partida.js';
 import { danoArma, multCad } from '../regras/atributos.js';
 
-const dpsInicial = (save) => { const s = novaPartida({ save }); return danoArma(s, s.armas[0]) * ARMAS.pistola.base.cad * multCad(s) * (1 + s.S.crit * s.S.critD); };
+const dpsInicial = (save) => { const s = novaPartida({ save, bonus: bonusMetas(save) }); return danoArma(s, s.armas[0]) * ARMAS.pistola.base.cad * multCad(s) * (1 + s.S.crit * s.S.critD); };
 
 function itens(save, defs, qual, moeda, aoComprar) {
   const bolso = qual === 'loja' ? 'moedas' : 'estrelas';
   return h('div', { class: 'grade' }, Object.entries(defs).map(([id, d]) => {
     const n = save[qual][id] || 0, cheio = n >= d.max, c = custo(d, n), da = !cheio && save[bolso] >= c;
     return h('button', { class: `item ${da ? 'da' : ''} ${cheio ? 'cheio' : ''}`, 'data-id': id, disabled: !da, onclick: () => aoComprar(id) },
-      h('span', { class: 'medalha' }, ic(id)), h('span', { class: 'txt' }, h('strong', {}, d.nome), h('span', {}, d.txt), h('small', {}, `Nível ${n} de ${d.max}`)),
+      h('span', { class: 'medalha' }, ic(id)), h('span', { class: 'txt' }, h('strong', {}, d.nome), h('span', {}, d.txt), h('small', {}, d.max === Infinity ? `Nível ${n}, sem limite` : `Nível ${n} de ${d.max}`)),
       h('span', { class: `preco ${moeda}` }, cheio ? 'Máximo' : [ic(moeda === 'ouro' ? 'ouro' : 'estrela'), num(c)]));
   }));
 }

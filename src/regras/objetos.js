@@ -6,6 +6,7 @@ import { LONGE } from './memoria.js';
 import { curar, multHeroi, recalcular } from './atributos.js';
 import { apanhar, moeda } from './dano.js';
 import { ganharFadas, perderFadas } from './fadas.js';
+import { pegarMimo } from './mimos.js';
 
 export function sortearObjeto(s) {
   const r = s.rng, k = s.nObjeto++, esc = RITMO.hp(s.fase, s.ft / RITMO.duracao(s.fase)) * (1 + CAOS.vida * s.caos);
@@ -49,7 +50,7 @@ export function baterObjeto(s, p, d) {
   if (p.t === 'barricada') moeda(s, p.x, p.z, p.moedas);
   else if (p.t === 'barril') s.bombas.push({ x: p.x, z: p.z, r: 3.6, d: 32 * RITMO.hp(s.fase, 0.5) * Math.sqrt(multHeroi(s)), t: 0.03, w: 254 });
   else if (p.t === 'idolo') s.multOuro = 12;
-  else if (p.t === 'bau') s.pendentes++; // caixa quebrada vale uma carta
+  else if (p.t === 'bau') s.bausPend++;
 }
 
 export function moverObjetos(s, dt, vel) {
@@ -60,6 +61,7 @@ export function moverObjetos(s, dt, vel) {
     p.z += (vel + 2) * dt;
     if (!p.fora && antes < -0.3 && p.z >= -0.3 && Math.abs(s.x - p.x) < p.w + (p.t === 'portal' ? 0.15 : 0.4)) {
       if (p.t === 'portal') passarPortal(s, p);
+      else if (p.t === 'mimo') pegarMimo(s, p);
       else if (p.t !== 'idolo') {
         p.fora = true; s.fx.quebrou(p);
         apanhar(s, (p.t === 'barril' ? 22 : 18) * RITMO.dano(s.fase));

@@ -1,10 +1,11 @@
 // Cartas de subida de nível e relíquias.
 import { ganharFadas } from './fadas.js';
 import { RARIDADES } from '../conteudo/raridades.js';
-import { ARMAS, GANHO_ARMA, NOME_STAT } from '../conteudo/armas/index.js';
+import { ARMAS, GANHO_ARMA, NOME_STAT, nomeArma } from '../conteudo/armas/index.js';
 import { LIVROS } from '../conteudo/livros.js';
 import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { recalcular } from './atributos.js';
+import { evoluir, prontaParaEvoluir } from './evolucao.js';
 
 export function addArma(s, id) {
   const b = ARMAS[id].base;
@@ -34,7 +35,8 @@ export function sortearCartas(s) {
     if (s.livros[id]) pool.push({ tipo: 'livro', id, p: 1.7 });
     else if (nl < s.slotsLivro) pool.push({ tipo: 'livro', id, p: 0.8 });
   }
-  const qtd = 3 + (s.reliquias.trevo ? 1 : 0), out = [];
+  const qtd = 3 + (s.reliquias.trevo ? 1 : 0), out = [], pronta = prontaParaEvoluir(s);
+  if (pronta) out.push(cartaEvolucao(pronta)); // evolução pronta sempre aparece
   while (out.length < qtd && pool.length) {
     let k = s.rng() * pool.reduce((a, c) => a + c.p, 0), i = 0;
     while (i < pool.length - 1 && (k -= pool[i].p) >= 0) i++;
@@ -42,6 +44,8 @@ export function sortearCartas(s) {
   }
   return out;
 }
+
+export const cartaEvolucao = (w) => { const e = ARMAS[w.id].evolui; return { tipo: 'evo', id: w.id, nome: e.nome, rar: 4, linhas: [e.desc] }; };
 
 export function montarCarta(s, c) {
   if (c.tipo === 'arma')
@@ -61,11 +65,14 @@ export function montarCarta(s, c) {
     const inteiro = st === 'proj' || st === 'perf';
     ganhos.push([st, inteiro ? (m >= 3 ? 2 : 1) : GANHO_ARMA[st] * m, inteiro]);
   }
-  return { ...c, nome: ARMAS[c.id].nome, rar, nivel: w.nivel + 1, ganhos, linhas: ganhos.map(([st, v, int]) => `${NOME_STAT[st]} +${int ? v : Math.round(v * 100) + '%'}`) };
+  return { ...c, nome: nomeArma(w), rar, nivel: w.nivel + 1, ganhos, linhas: ganhos.map(([st, v, int]) => `${NOME_STAT[st]} +${int ? v : Math.round(v * 100) + '%'}`) };
 }
 
-export function escolher(s, c) {
-  if (c.tipo === 'arma') addArma(s, c.id);
+export function escolher(s, c) { aplicar(s, c); s.pendentes--; }
+
+export function aplicar(s, c) {
+  if (c.tipo === 'evo') evoluir(s, c.id);
+  else if (c.tipo === 'arma') addArma(s, c.id);
   else if (c.tipo === 'livro') {
     const l = (s.livros[c.id] ||= { nivel: 0, v: 0 });
     l.nivel++; l.v += c.v;
@@ -73,9 +80,8 @@ export function escolher(s, c) {
     const w = s.armas.find((a) => a.id === c.id);
     w.nivel++;
     for (const [st, v] of c.ganhos) w[st] += v;
-    w.tam = Math.min(w.tam, 3);
+    w.tam = Math.min(w.tam, w.evo ? 4.5 : 3);
   }
-  s.pendentes--;
   recalcular(s);
 }
 

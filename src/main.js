@@ -20,6 +20,11 @@ import { ligarAudio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima, agito } from './som/musica.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
+import { abrirBau } from './regras/bau.js';
+import { telaBau } from './telas/bau.js';
+import { telaMetas } from './telas/metas.js';
+import { fecharPartida, bonusMetas, niveisMetas } from './progresso/metas.js';
+import { nomeArma } from './conteudo/armas/index.js';
 import { receberItem, equipar } from './progresso/itens.js';
 import { MUTACOES } from './conteudo/mutacoes.js';
 import { LOJA } from './conteudo/loja.js';
@@ -28,6 +33,8 @@ import { RELIQUIAS } from './conteudo/reliquias.js';
 const canvas = document.getElementById('jogo');
 const save = ler(), salvar = () => gravar(save);
 let modo = 'menu'; // menu | jogo | escolha | pausa | morrendo | fim
+let metasAntes = {}; // nível das metas quando a partida começou
+let evoluida = null; // arma que acabou de evoluir: o aviso sai quando o jogo volta
 let s = null, guardado = 0, relogioSalvar = 0, tMorte = 0, folga = 0;
 
 const compraveis = () => Object.keys(LOJA).filter((k) => (save.loja[k] || 0) < LOJA[k].max && save.moedas >= custo(LOJA[k], save.loja[k] || 0)).length;
@@ -49,7 +56,7 @@ const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, meiaLar
 const telasFx = {
   dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.faixa('Chefão no chão!', fase === 5 ? 'Você zerou a masmorra. Agora ela não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo'); },
   alerta: (d) => hud.faixa(d.nome, d.titulo, 'mal'), chefe: () => clima('chefe'), furia: (d) => hud.faixa('Ficou com raiva!', `${d.nome} está mais rápido`, 'mal'),
-  novaFase: () => entrarFase(), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
+  evoluiu: (w) => { evoluida = nomeArma(w); }, novaFase: () => entrarFase(), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
 };
 const ouvintes = [cena.fx, somFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
@@ -57,7 +64,7 @@ const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for 
 function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Fase ${s.fase}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
 
 function jogar() {
-  ligarAudio(); s = novaPartida({ save, fx }); guardado = 0; folga = 0; modo = 'jogo';
+  ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; modo = 'jogo';
   entrada.zerar(); entrada.ativo = true; mostrar(null); hud.ver(true); hud.comecar(s); clima('jogo'); entrarFase();
   if (save.partidas === 0) hud.dica('Arraste para o lado. A Prilili atira sozinha!');
 }
@@ -65,10 +72,10 @@ function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.
 
 function encerrar() { // morreu ou desistiu
   const recorde = s.fase > save.melhorFase && save.partidas > 0;
-  save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase);
-  const guardadas = guardarReliquias(save, s.doChefe); guardarMoedas(); if (guardadas.length) tocar('reliquia');
+  const guardadas = guardarReliquias(save, s.doChefe); guardarMoedas();
+  const metas = fecharPartida(save, s, metasAntes); salvar(); if (metas.length) tocar('item'); else if (guardadas.length) tocar('reliquia');
   entrada.ativo = false; hud.ver(false); modo = 'fim'; clima('menu');
-  telaFim({ s, recorde, guardadas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
+  telaFim({ s, recorde, guardadas, metas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
 }
 function pausar() {
   if (modo === 'pausa') { modo = 'jogo'; entrada.ativo = true; mostrar(null); return; }
@@ -79,14 +86,16 @@ function poder() { if (modo === 'jogo' && usarPoder(s)) vibrar(60); }
 
 function abrirEscolha() {
   modo = 'escolha'; entrada.ativo = false;
-  const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; } };
+  const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; if (evoluida) { hud.faixa(evoluida, 'Sua arma evoluiu!', 'bom'); vibrar([40, 40, 90]); evoluida = null; } } };
   if (s.itensPend.length) {
     const item = s.itensPend.shift(), res = receberItem(save, item);
-    if (res.tipo === 'repetido') s.moedas += res.moedas; else tocar('item');
+    tocar('item');
     const seguir = () => { recalcular(s); cena.vestir(save); guardarMoedas(); tocar('carta'); voltar(); };
     guardarMoedas(); telaItemCaiu({ item, res, save, aoSeguir: seguir, aoVestir: () => { equipar(save, item.id); seguir(); } });
+  } else if (s.bausPend > 0) {
+    const r = abrirBau(s); guardarMoedas(); telaBau({ ...r, som: tocar, aoSeguir: () => { tocar('carta'); voltar(); } });
   } else if (s.pendentes > 0) {
-    const sorteio = () => { const cartas = sortearCartas(s); telaCartas({ cartas, nivel: s.nivel, trocas: s.trocas, aoEscolher: (i) => { tocar('carta'); escolher(s, cartas[i]); voltar(); }, aoTrocar: () => { s.trocas--; tocar('toque'); sorteio(); } }); };
+    const sorteio = () => { const cartas = sortearCartas(s); telaCartas({ s, cartas, nivel: s.nivel, trocas: s.trocas, aoEscolher: (i) => { tocar('carta'); escolher(s, cartas[i]); voltar(); }, aoTrocar: () => { s.trocas--; tocar('toque'); sorteio(); } }); };
     sorteio();
   } else {
     const { ids, doChefe } = proximaReliquia(s);
@@ -94,7 +103,7 @@ function abrirEscolha() {
     tocar('reliquia'); telaReliquias({ ids, doChefe, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i], doChefe); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.bausPend > 0 || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
@@ -103,6 +112,7 @@ function ir(onde) {
   const voltar = () => ir('menu'), base = { save, salvar, som: tocar, voltar };
   if (onde === 'loja') telaLoja({ ...base, jogar });
   else if (onde === 'rebirth') telaRebirth(base);
+  else if (onde === 'metas') telaMetas(base);
   else if (onde === 'itens') telaArmario({ ...base, mudou: () => cena.vestir(save) });
   else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); cena.vestir(save); aplicarSom(); salvar(); ir('menu'); } });
   else telaMenu({ save, salvar, compraveis, ir });

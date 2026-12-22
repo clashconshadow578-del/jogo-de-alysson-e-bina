@@ -30,6 +30,7 @@ export function matarChefe(s) {
   ganharXp(s, 6 + s.fase * 5);
   curar(s, s.S.vida * 0.35);
   s.reliquiasPend++; s.reliquiasChefe++;
+  s.conta.chefes++;
   s.itensPend.push(sortearItem(s, b.d.id));
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
   if (s.fase === 5) s.venceu = true;
