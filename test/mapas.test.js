@@ -26,7 +26,7 @@ test('dez mapas, dez chefões, e todo bicho listado existe', () => {
 });
 
 test('na primeira volta cada mapa só tem os bichos dele; na segunda aparecem visitas', () => {
-  const quais = (fase) => { const s = nova(); s.fase = fase; const v = new Set(); for (let i = 0; i < 3000; i++) v.add(INIMIGOS[sortearTipo(s)].id); return v; };
+  const quais = (fase) => { const s = nova(); s.fase = fase; s.ato = 5; const v = new Set(); for (let i = 0; i < 3000; i++) v.add(INIMIGOS[sortearTipo(s)].id); return v; };
   FASES.forEach((f, i) => { const v = quais(i + 1); if (f.bichos) assert.deepEqual([...v].sort(), Object.keys(f.bichos).sort(), f.id); else for (const id of v) assert.ok(INIMIGOS[T[id]].desde <= i + 1, id); });
   const v = quais(12); assert.equal(mapaDe(12).id, 'praia'); assert.ok(v.has('siri') && v.has('alien') && v.has('ogro')); assert.ok(!v.has('ladrao'));
 });
@@ -59,10 +59,10 @@ test('item secreto nunca é comum', () => {
 
 test('cada arma secreta aparece quando a condição acontece, uma vez, e fica para sempre', () => {
   const faz = {
-    chinelo: (s) => { for (let i = 0; i < 12; i++) ferir(s, inimigo(s, T.gaivota, 0, -20, 0, 0), 1e9, 0); },
-    grito: (s) => { s.fase = 3; anda(s, 8.5, () => { s.ft = 1; }); },
-    arcoiris: (s) => { s.fase = 4; s.modo = 'limpando'; s.pausaFase = 0; anda(s, 3, () => { s.tn = 0; s.perigos.length = 0; }); ferir(s, -1, 1e12, 0); assert.equal(s.modo, 'vitoria'); anda(s, 4); },
-    buraco: (s) => { for (let i = 0; i < 4; i++) { const o = { id: 1, t: 'idolo', x: 0, z: -9, w: 1, hp: 1, max: 1 }; baterObjeto(s, o, 5); } },
+    chinelo: (s) => { for (let i = 0; i < 40; i++) ferir(s, inimigo(s, T.gaivota, 0, -20, 0, 0), 1e9, 0); },
+    grito: (s) => { s.fase = 3; anda(s, 12.6, () => { s.ft = 1; }); },
+    arcoiris: (s) => { s.fase = 4; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; anda(s, 3, () => { s.tn = 0; s.perigos.length = 0; }); ferir(s, -1, 1e30, 0); assert.equal(s.modo, 'vitoria'); anda(s, 4); },
+    buraco: (s) => { for (let i = 0; i < 8; i++) { const o = { id: 1, t: 'idolo', x: 0, z: -9, w: 1, hp: 1, max: 1 }; baterObjeto(s, o, 5); } },
   };
   assert.deepEqual(Object.keys(faz).sort(), Object.keys(SEGREDOS).sort()); assert.deepEqual(Object.values(ARMAS).filter((a) => a.secreta).map((a) => a.id).sort(), Object.keys(SEGREDOS).sort());
   for (const id in faz) {
@@ -81,6 +81,6 @@ test('buraco negro puxa para o meio, machuca e some', () => {
 
 test('uma volta inteira pelos dez mapas, sem travar', () => {
   const s = nova(novoSave(), 8); s.proxOnda = 1; for (const id of ['chinelo', 'buraco', 'arcoiris', 'grito', 'bolhas', 'galinha', 'estrelas']) addArma(s, id);
-  const viu = new Set(); for (let q = 0; q < 60 * 900 && s.fase < 12; q++) { viu.add(mapaDe(s.fase).id); s.vida = s.S.vida = 1e12; s.S.dano = 1e9; s.pendentes = s.bausPend = s.reliquiasPend = 0; s.itensPend.length = 0; if (s.modo === 'corrida' && q % 3) s.ft += 0.1; s.alvo = Math.sin(q / 60) * 4; passo(s, 1 / 60); }
+  const viu = new Set(); for (let q = 0; q < 60 * 2400 && s.fase < 12; q++) { viu.add(mapaDe(s.fase).id); s.vida = s.S.vida = 1e12; s.S.dano = 1e25; s.pendentes = s.bausPend = s.reliquiasPend = 0; s.itensPend.length = 0; if (s.modo === 'corrida' && q % 3) s.ft += 0.1; s.alvo = Math.sin(q / 60) * 4; passo(s, 1 / 60); }
   assert.equal(viu.size, 10); assert.equal(s.fase, 12); assert.ok(s.venceu);
 });

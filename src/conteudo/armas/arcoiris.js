@@ -7,7 +7,7 @@ export default {
   id: 'arcoiris', nome: 'Canhão de Arco-Íris', desc: 'Sete cores varrendo o corredor de ponta a ponta.', secreta: true,
   base: { dano: 4.5, cad: 0.34, proj: 1, perf: 0, tam: 1 }, up: ['dano', 'cad', 'tam'],
   evolui: { com: 'sorte', nome: 'Arco-Íris Duplo', desc: 'Dois arco-íris se cruzando, quase sem parar.', muda: { dano: 1.6, cad: 1.9, tam: 1.3 } },
-  atirar(s, w) { w.ativo = 1.6; w.tick = 0; s.fx.disparo(5, s.x); },
+  atirar(s, w) { w.ativo = 1.6; w.tick = 0; s.fx.disparo(9, s.x); },
   sempre(s, dt, w, wi, { dano, tam, proj }) {
     if (!(w.ativo > 0)) return;
     w.ativo -= dt; w.larg = 0.55 * tam * (1 + 0.3 * (proj - 1)); w.gira = (w.gira || 0) + dt * 3.4; w.ang = Math.sin(w.gira) * 0.16;

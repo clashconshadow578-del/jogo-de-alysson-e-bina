@@ -14,6 +14,7 @@ export function ligarAudio() { // o navegador só deixa tocar depois do primeiro
 }
 export const audio = () => ctx && { ctx, saida, chiado };
 export const volume = (on) => { ligado = on; };
+export const soando = () => ligado && !!ctx && ctx.state === 'running';
 export const dormir = (sim) => { if (ctx) (sim ? ctx.suspend() : ctx.resume()).catch(() => {}); };
 
 function nota(tipo, f0, f1, dur, vol, atraso = 0) {
@@ -28,7 +29,7 @@ function ruido(dur, vol, f0, f1, tipo = 'lowpass', atraso = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   s.connect(f).connect(g).connect(saida); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
-function risada(n, vol = 0.07) { // gritinhos agudos da fadinha
+function risada(n, vol = 0.07) { // gritinhos agudos das fadinhas (a voz da Prilili mora em voz.js)
   for (let i = 0; i < n; i++) { const f = 1150 + Math.random() * 750, a = i * 0.075; nota('triangle', f, f * (1.25 + Math.random() * 0.3), 0.05, vol, a); nota('sine', f * 2.02, f * 2.5, 0.045, vol * 0.45, a); }
 }
 const rnd = (v) => v * (0.92 + Math.random() * 0.16);
@@ -62,6 +63,8 @@ const SONS = {
   bau: [0.1, () => { ruido(0.16, 0.16, 2100, 280); [659, 880, 1109, 1319].forEach((f, i) => nota('square', f, f, 0.14, 0.05, 0.05 + i * 0.07)); }],
   alerta: [0.5, () => { for (let i = 0; i < 3; i++) { nota('sawtooth', 220, 208, 0.34, 0.09, i * 0.46); nota('sawtooth', 233, 220, 0.34, 0.09, i * 0.46); } }],
   chefe: [0.5, () => { nota('sawtooth', 92, 32, 1.3, 0.26); ruido(1.2, 0.24, 560, 60); }],
+  capanga: [0.5, () => { [147, 139, 147, 110].forEach((f, i) => nota('sawtooth', f, f * 0.98, i === 3 ? 0.5 : 0.14, 0.1, i * 0.15)); ruido(0.4, 0.2, 300, 60); }],
+  ato: [0.5, () => { [392, 523, 659, 784].forEach((f, i) => nota('square', f, f, i === 3 ? 0.4 : 0.12, 0.06, i * 0.1)); nota('sine', 196, 98, 0.5, 0.2); }],
   chefeMorto: [0.5, () => { ruido(1.5, 0.36, 2400, 40); nota('sine', 160, 24, 1.3, 0.3); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => nota('square', f, f, 0.32, 0.06, 0.35 + i * 0.1)); risada(9, 0.09); }],
   golpe: [0.1, () => { nota('sine', 110, 30, 0.26, 0.24); ruido(0.16, 0.16, 800, 90); }],
   poder: [0.2, () => { nota('sawtooth', 200, 1500, 0.4, 0.1); risada(8, 0.1); }],
@@ -69,18 +72,52 @@ const SONS = {
   compra: [0.05, () => { nota('square', 988, 988, 0.06, 0.05); nota('square', 1319, 1319, 0.18, 0.05, 0.06); }],
   rebirth: [0.5, () => { for (let i = 0; i < 14; i++) nota('triangle', 262 * 2 ** (i * 2.5 / 12), 262 * 2 ** (i * 2.5 / 12), 0.5, 0.06, i * 0.06); risada(12, 0.09); }],
   toque: [0.03, () => nota('triangle', 420, 560, 0.05, 0.06)],
+  // armas novas
+  bolhas: [0.1, () => { for (let i = 0; i < 3; i++) nota('sine', rnd(420) + i * 90, 1100, 0.07, 0.07, i * 0.05); }],
+  galinha: [0.2, () => { [0, 0.09, 0.18].forEach((a) => nota('sawtooth', 620, 430, 0.05, 0.05, a)); nota('sawtooth', 560, 1150, 0.13, 0.07, 0.28); nota('sawtooth', 1150, 640, 0.12, 0.06, 0.41); }],
+  arco: [0.3, () => [262, 330, 392, 494, 587, 698, 880].forEach((f, i) => nota('triangle', f, f * 2, 0.9 - i * 0.06, 0.05, i * 0.04))],
+  estrela: [0.09, () => { nota('sine', rnd(2600), 700, 0.24, 0.045); ruido(0.09, 0.08, 3000, 300, 'lowpass', 0.24); }],
+  grito: [0.2, () => { nota('sawtooth', 700, 1250, 0.16, 0.1); nota('sawtooth', 1250, 520, 0.3, 0.1, 0.15); ruido(0.45, 0.12, 1200, 3200, 'bandpass'); }],
+  buraco: [0.3, () => { nota('sine', 240, 32, 1.1, 0.24); ruido(1, 0.14, 3800, 90, 'bandpass'); }],
+  segredo: [0.3, () => { [784, 831, 988, 1175, 1319, 1568, 1976, 2349].forEach((f, i) => { nota('triangle', f, f, 0.5, 0.08, i * 0.09); nota('sine', f * 2, f * 2, 0.3, 0.02, i * 0.09 + 0.03); }); }],
+  // monstros
+  ladrao: [0.5, () => { [330, 311, 330, 262].forEach((f, i) => nota('square', f, f, 0.1, 0.06, i * 0.13)); }],
+  fugiu: [0.5, () => nota('square', 900, 150, 0.6, 0.07)],
+  ossos: [0.25, () => { for (let i = 0; i < 5; i++) nota('square', rnd(900) + i * 90, 600, 0.03, 0.04, i * 0.05); }],
+  espirro: [0.2, () => { ruido(0.1, 0.05, 1500, 3500, 'bandpass'); ruido(0.18, 0.15, 4200, 700, 'bandpass', 0.12); }],
+  arremesso: [0.12, () => ruido(0.2, 0.22, 700, 2600, 'bandpass')],
+  pavio: [0.25, () => { ruido(0.5, 0.1, 5200, 8800, 'highpass'); nota('square', 500, 1500, 0.5, 0.025); }],
+  pancada: [0.15, () => { nota('sine', 120, 26, 0.36, 0.3); ruido(0.28, 0.2, 700, 70); }],
+  pedra: [0.2, () => { ruido(0.3, 0.2, 420, 120); ruido(0.1, 0.1, 1500, 500, 'bandpass', 0.1); }],
+  totem: [0.4, () => { nota('sine', 196, 196, 0.6, 0.12); nota('sine', 294, 294, 0.6, 0.07); }],
+  enrola: [0.2, () => { ruido(0.3, 0.12, 900, 3600, 'bandpass'); nota('triangle', 300, 120, 0.25, 0.08, 0.1); }],
+  // efeitos das peças, um timbre para cada conjunto
+  m_osso: [0.12, () => { nota('square', rnd(1100), 800, 0.03, 0.045); nota('square', rnd(1400), 900, 0.03, 0.04, 0.05); }],
+  m_concha: [0.14, () => ruido(0.35, 0.22, 700, 3200, 'bandpass')],
+  m_teia: [0.14, () => { nota('sawtooth', rnd(1500), 2600, 0.06, 0.02); ruido(0.12, 0.05, 6000, 3000, 'highpass'); }],
+  m_nuvem: [0.14, () => { ruido(0.16, 0.1, 5500, 900, 'highpass'); nota('sawtooth', 1500, 140, 0.12, 0.04); }],
+  m_fogo: [0.14, () => ruido(0.3, 0.24, 500, 2200, 'bandpass')],
+  m_coral: [0.14, () => { nota('sine', rnd(300), 900, 0.09, 0.08); nota('sine', rnd(420), 1200, 0.08, 0.06, 0.07); }],
+  m_pedra: [0.16, () => { ruido(0.16, 0.18, 600, 110); nota('sine', 150, 60, 0.14, 0.12); }],
+  m_doce: [0.14, () => { nota('triangle', rnd(1050), 1050, 0.08, 0.05); nota('triangle', 1320, 1320, 0.1, 0.05, 0.06); }],
+  m_gelo: [0.16, () => { nota('sine', rnd(2100), 2100, 0.22, 0.035); nota('sine', 3140, 3140, 0.18, 0.02, 0.04); }],
+  m_estrela: [0.16, () => { nota('sine', rnd(1600), 3200, 0.2, 0.03); nota('triangle', 2400, 1200, 0.16, 0.025, 0.08); }],
+  m_segredo: [0.2, () => { [1319, 1661, 1976].forEach((f, i) => nota('sine', f, f, 0.25, 0.04, i * 0.06)); }],
 };
 export function tocar(id) {
-  if (!ligado || !ctx || ctx.state !== 'running') return;
+  if (!soando()) return;
   const s = SONS[id]; if (!s || ctx.currentTime - (ultimo[id] ?? -9) < s[0]) return;
   ultimo[id] = ctx.currentTime; s[1]();
 }
 
 // Que som cada aviso das regras faz
-const DISPARO = ['tiro', 'escopeta', 'bazuca', 'vagalume', 'bumerangue', 'laser'];
+const DISPARO = ['tiro', 'escopeta', 'bazuca', 'vagalume', 'bumerangue', 'laser', , 'bolhas', 'galinha', 'arco']; // na ordem do número que a arma manda em fx.disparo
 export const somFx = {
   acerto: () => tocar('acerto'), casca: () => tocar('casca'), morte: () => tocar('morte'), explosao: () => tocar('explosao'), nevasca: () => tocar('gelo'), raio: () => tocar('raio'),
-  disparo: (k) => k < 6 && tocar(DISPARO[k]), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
+  disparo: (k) => tocar(DISPARO[k]), estrela: () => tocar('estrela'), grito: () => tocar('grito'), buraco: () => tocar('buraco'), magia: (id) => tocar(`m_${id.split('_')[0]}`),
+  ladrao: () => tocar('ladrao'), ladraoFugiu: () => tocar('fugiu'), ladraoCaiu: () => tocar('segredo'), segredo: () => tocar('segredo'), levantou: () => tocar('ossos'), espirro: () => tocar('espirro'), arremesso: () => tocar('arremesso'), acendeu: () => tocar('pavio'),
+  porrada: () => tocar('pancada'), acordou: () => tocar('pedra'), escudou: () => tocar('casca'), totem: () => tocar('totem'), prendeu: () => tocar('enrola'), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('golpe'), furia: () => tocar('chefe'), chefeMorto: () => tocar('chefeMorto'),
+  capanga: () => tocar('capanga'), atoVencido: () => tocar('ato'),
   perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'), fusao: () => tocar('fusao'), mimo: () => tocar('mimo'), evoluiu: () => tocar('evoluiu'),
 };

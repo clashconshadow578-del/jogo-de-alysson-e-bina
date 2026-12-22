@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { U, corDoFundo, VERT_COMUM, FRAG_COMUM, PASSO_TOCHA, VOLTA } from './luz.js';
 import { Lote, material } from './lote.js';
 import { MODELOS_CENARIO } from './modelos/objetos.js';
-import { TEMAS } from './temas.js';
+import { TEMAS, LUZ_DO_ATO } from './temas.js';
 import { MUNDOS, hash } from './mundos/index.js';
 import { ENFEITES } from './mundos/enfeites.js';
 
@@ -48,12 +48,22 @@ const matChao = (glsl) => new THREE.ShaderMaterial({
     }`,
 });
 const matCeu = (glsl) => new THREE.ShaderMaterial({
-  uniforms: { ...U, uTopo: { value: new THREE.Color() } }, depthWrite: false, depthTest: false,
+  uniforms: { ...U, uTopo: { value: new THREE.Color() }, uNoite: { value: 0 }, uEclipse: { value: 0 } }, depthWrite: false, depthTest: false,
   vertexShader: `varying vec3 vDir; void main() { vec4 v = inverse(projectionMatrix) * vec4(position.xy * 2.0, 1.0, 1.0); vDir = transpose(mat3(viewMatrix)) * v.xyz; gl_Position = vec4(position.xy * 2.0, 0.9999, 1.0); }`,
   fragmentShader: /* glsl */`
-    varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo; ${RUIDO}
+    varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo, uNoite, uEclipse; ${RUIDO}
+    // noite e eclipse, por cima do céu de qualquer mapa aberto
+    vec3 escurece(vec3 c, vec3 d, vec3 base) {
+      c = mix(c, base + (c - base) * 0.16, max(uNoite, uEclipse));
+      vec2 q = vec2(atan(d.x, -d.z) * 2.2, d.y * 3.2); float alto = smoothstep(-0.20, -0.08, d.y);
+      for (int i = 1; i < 3; i++) { vec2 u = q * (9.0 + float(i) * 8.0), k = floor(u); float r = h(k + float(i) * 17.0); vec2 f = fract(u) - 0.5 - (vec2(h(k + 2.0), h(k + 5.0)) - 0.5) * 0.6; c += vec3(0.9, 0.95, 1.0) * uNoite * alto * step(0.78, r) * smoothstep(0.13, 0.0, length(f)) * (0.6 + 0.4 * sin(uTempo * 2.0 + r * 60.0)) * 1.4; }
+      vec2 m = vec2(d.x / -d.z, d.y / -d.z) - vec2(0.11, -0.085); float l = length(m), lua = uNoite * (1.0 - uEclipse);
+      c += S(0.55, 0.68, 1.0) * lua * 0.5 * exp(-l * 14.0); c = mix(c, S(1.0, 0.97, 0.84) * (1.05 - 0.22 * ruido(m * 70.0)), lua * smoothstep(0.045, 0.042, l) * smoothstep(0.036, 0.040, length(m - vec2(0.021, 0.012))));
+      vec2 s = vec2(d.x / -d.z, d.y / -d.z) - vec2(0.0, -0.10); l = length(s); float a = atan(s.y, s.x), coroa = 0.75 + 0.25 * sin(a * 9.0 + uTempo * 0.7) * sin(a * 5.0 - uTempo * 0.5);
+      c += S(1.0, 0.30, 0.34) * uEclipse * coroa * (exp(-max(0.0, l - 0.055) * 17.0) * 1.5); return mix(c, S(0.10, 0.01, 0.06), uEclipse * smoothstep(0.057, 0.054, l));
+    }
     float nuvens(vec3 d, float q) { if (d.y < -0.02) return 0.0; vec2 p = d.xz / (d.y + 0.16) * q + uTempo * 0.03; float n = ruido(p * 1.3) * 0.6 + ruido(p * 3.1) * 0.28 + ruido(p * 6.7) * 0.12; return smoothstep(0.50, 0.72, n) * smoothstep(-0.02, 0.05, d.y); }
-    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)); ${glsl} c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
+    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)), base = c; ${glsl} if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
 });
@@ -104,6 +114,7 @@ const matPedra = () => new THREE.ShaderMaterial({
 });
 
 const SOL_MASMORRA = '#7c7386', PRETO = '#000000';
+const CORES = ['neblina', 'topo', 'amb', 'tocha', 'sol', 'chama'], VALORES = ['noite', 'eclipse', 'cobre', 'veio'];
 
 export class Cenario {
   constructor(cena) {
@@ -120,29 +131,47 @@ export class Cenario {
     const chao = corredor(true), quadro = new THREE.PlaneGeometry(1, 1); this.mundos = {};
     for (const id in MUNDOS) this.mundos[id] = { chao: malha(chao, matChao(MUNDOS[id].chao)), ceu: malha(quadro, matCeu(MUNDOS[id].ceu), -10) };
     this.cor = new THREE.Color(); this.abre = 1;
+    const luz = () => Object.fromEntries([...CORES.map((k) => [k, new THREE.Color()]), ...VALORES.map((k) => [k, 0])]);
+    this.luz = luz(); this.para = luz(); this.muda = 0; // a luz de agora, para onde ela vai (o ato) e quanto falta
     this.trocar('catacumba');
   }
 
-  trocar(id) {
+  trocar(id, ato = 1) {
     const t = (this.tema = TEMAS[id]), u = this.mat.uniforms; this.id = id; this.mundo = MUNDOS[id] || null;
-    U.uNeblina.value.set(t.neblina); U.uAmb.value.set(t.amb); U.uTocha.value.set(t.tocha || PRETO); U.uSol.value.set(t.sol || SOL_MASMORRA); U.uCobre.value = t.cobre || 0;
     this.fim = t.fim || 60; this.abre = 0; // a neblina fecha e vai abrindo no mapa novo
     this.corredor.visible = !this.mundo; for (const k in this.mundos) this.mundos[k].chao.visible = this.mundos[k].ceu.visible = k === id;
     if (this.mundo) {
-      this.mundos[id].ceu.material.uniforms.uTopo.value.set(t.topo);
       for (const [k] of this.mundo.lados) this.enf[k] ||= new Lote(this.cena, ENFEITES[k](), this.solido, 90);
     } else {
-      u.uPiso.value.set(t.piso); u.uParede.value.set(t.parede); u.uVeio.value.set(t.veio); u.uVeioF.value = t.veioForca;
-      u.uTapete.value.set(t.tapete || PRETO); u.uTapeteF.value = t.tapete ? 1 : 0; this.cor.set(t.chama);
+      u.uPiso.value.set(t.piso); u.uParede.value.set(t.parede); u.uVeio.value.set(t.veio);
+      u.uTapete.value.set(t.tapete || PRETO); u.uTapeteF.value = t.tapete ? 1 : 0;
     }
-    corDoFundo(this.fundo);
-    document.documentElement.style.setProperty('--nevoa', t.neblina);
+    this.ato(ato); this.muda = 0; this.clarear(1);
     return t;
+  }
+
+  // Mesmo mapa, outra hora do dia: a luz vai mudando aos poucos.
+  ato(n) {
+    const t = this.tema, d = (LUZ_DO_ATO[this.id] || LUZ_DO_ATO[this.mundo ? 'aberto' : 'fechado'])[n - 1] || {}, p = this.para, cor = new THREE.Color();
+    for (const k of CORES) { p[k].set(t[k] || (k === 'sol' ? SOL_MASMORRA : PRETO)); if (d[k] && t[k]) p[k].lerp(cor.set(d[k][0]), d[k][1]); }
+    p.noite = this.mundo && !t.semCeu ? d.noite || 0 : 0; p.eclipse = this.mundo ? d.eclipse || 0 : 0; p.cobre = Math.min(t.cobre || 0, d.cobre ?? 1); p.veio = (t.veioForca || 0) + (d.veio || 0);
+    this.muda = 3;
+  }
+
+  // q = quanto anda na direção da luz nova (1 = de uma vez)
+  clarear(q) {
+    const a = this.luz, p = this.para, u = this.mundo ? this.mundos[this.id].ceu.material.uniforms : null;
+    for (const k of CORES) a[k].lerp(p[k], q); for (const k of VALORES) a[k] += (p[k] - a[k]) * q;
+    U.uNeblina.value.copy(a.neblina); U.uAmb.value.copy(a.amb); U.uTocha.value.copy(a.tocha); U.uSol.value.copy(a.sol); U.uCobre.value = a.cobre;
+    this.mat.uniforms.uVeioF.value = a.veio; this.cor.copy(a.chama);
+    if (u) { u.uTopo.value.copy(a.topo); u.uNoite.value = a.noite; u.uEclipse.value = a.eclipse; }
+    corDoFundo(this.fundo); document.documentElement.style.setProperty('--nevoa', `#${a.neblina.getHexString()}`);
   }
 
   desenhar(dist, tempo, brilhos, dt = 0) {
     const rol = dist % VOLTA; U.uRol.value = rol;
     this.abre = Math.min(1, this.abre + dt * 0.8); U.uFim.value = this.fim * (0.16 + 0.84 * (1 - (1 - this.abre) ** 2));
+    if (this.muda > 0) { this.muda -= dt; this.clarear(this.muda <= 0 ? 1 : 1 - Math.exp(-dt * 1.8)); }
     if (this.mundo) this.aberto(rol, tempo, brilhos); else this.masmorra(rol, tempo, brilhos);
     this.pilar.envia(); this.chama.envia(); for (const k in this.enf) this.enf[k].envia();
   }

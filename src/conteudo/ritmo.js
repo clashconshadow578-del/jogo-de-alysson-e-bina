@@ -1,12 +1,19 @@
 // Curva de dificuldade. É aqui que se deixa o jogo mais fácil ou mais difícil.
 // Depois de mexer, rode `npm run bot` para ver o efeito em dezenas de partidas.
-// f = fase (1, 2, 3...)   t = quanto da fase já passou (0 a 1)
+// f = mapa (1, 2, 3...)   t = quanto do mapa já passou, contando os 5 atos (0 a 1)
+// Quantas vezes a vida dos monstros aumenta do primeiro ao último ato de cada mapa (o último número vale para todos daí em diante).
+// São números altos de propósito: numa partida só não dá para passar tudo, tem que ir ficando forte de verdade (loja, itens, rebirth).
+const DEGRAUS = [7, 18, 16, 14, 12, 12, 12, 12, 12, 12, 7];
+const degrau = (f) => DEGRAUS[Math.min(f, DEGRAUS.length) - 1];
+const BASE = [1]; // vida na entrada de cada mapa
+const base = (f) => { while (BASE.length < f) BASE.push(BASE.at(-1) * degrau(BASE.length)); return BASE[f - 1]; };
 export const RITMO = {
   corrida: 4, // velocidade do corredor
-  duracao: (f) => Math.min(70, 40 + f * 5),
-  hp: (f, t) => Math.pow(3.5, f - 1) * (1 + 0.6 * t),
-  dano: (f) => Math.pow(1.4, f - 1),
-  onda: (f, t) => (f === 1 ? 1.5 + t * 4.5 : 3 + (f - 2) * 4 + t * (4 + f * 2.5)),
+  duracao: (f) => Math.min(50, 40 + f), // segundos de cada ato (são 5 por mapa, ver atos.js)
+  objeto: 8.5, // segundos entre um portal/baú/barricada e o próximo
+  hp: (f, t) => base(f) * degrau(f) ** t, // sobe sem degrau: o fim de um mapa é o começo do outro
+  dano: (f) => Math.pow(1.6, f - 1),
+  onda: (f, t) => (f === 1 ? 1.5 + t * 3.8 : 3 + (f - 2) * 3 + t * (4 + f * 2)), // monstros por onda
   intervalo: (f, t) => Math.max(0.8, 2.4 - f * 0.12 - t * 0.6),
   // Portais. Cada tiro que acerta conta 1, não importa o dano: é o número que aparece no portal.
   //   n = quantas vezes já subiu. Nunca para de subir, mas cada subida pede mais tiros que a anterior.
@@ -16,7 +23,7 @@ export const RITMO = {
     cad: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
     cura: { passo: 1, tiros: (n) => Math.round(5 + n * 2 + (n / 12) ** 3) },
   },
-  hpChefe: (f) => [300, 1900, 8000, 32000, 130000][f - 1] ?? 130000 * Math.pow(3.9, f - 5), // vida do chefão de cada fase
+  hpChefe: (f) => RITMO.hp(f, 1) * (f === 1 ? 300 : 650), // quantos monstros de vida 1 o chefão vale
   moeda: (f) => Math.pow(1.25, Math.max(0, f - 5)), // da fase 6 em diante a moeda vale mais, para o progresso não travar
-  xp: (n) => Math.floor(3 + n * 2.4 + n * n * 0.55),
+  xp: (n) => Math.floor(2 + n * 2 + 0.7 * n ** 2.6), // experiência para sair do nível n
 };

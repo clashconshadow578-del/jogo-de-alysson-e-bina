@@ -35,7 +35,8 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.objetos = []; s.perigos = []; s.bombas = []; s.buracos = []; s.zonas = []; s.chefe = null;
 
   s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0;
-  s.fase = 1; s.ft = 0; s.modo = 'corrida'; // corrida | limpando | chefe | vitoria | fim
+  s.fase = 1; s.ato = 1; s.ft = 0; // fase = mapa (depois do 10 recomeça mais fundo); ato = 1 a 5 dentro dele
+  s.modo = 'corrida'; // corrida | limpando | chefe | vitoria | fim
   s.proxOnda = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = 0; s.pausaFase = 0; s.venceu = false;
 
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);

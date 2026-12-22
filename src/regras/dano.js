@@ -1,4 +1,6 @@
 // Quem machuca quem: acertos, mortes, explosões, moedas e experiência.
+import { atoDe } from './ato.js';
+import { CAPANGA } from '../conteudo/atos.js';
 import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { matarChefe } from './chefe.js';
@@ -54,7 +56,7 @@ export function matar(s, i) {
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
   for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
   if (mut) s.conta.mutantes++;
-  if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);
+  if (elite === 2) { if (atoDe(s).bau) s.bausPend++; else for (let k = 0; k < 6; k++) moeda(s, x + (s.rng() - 0.5) * 3, z + (s.rng() - 0.5) * 2, CAPANGA.moedas * s.fase / 6); } else if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);
   if (d.morrer) d.morrer(s, x, z, s.emax[i], s.ed[i], s.eesc[i], i);
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: s.emax[i] * 0.8, t: 0.06, w: 254 });
 }

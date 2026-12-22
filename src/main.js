@@ -8,6 +8,8 @@ import { usarPoder } from './regras/ataque.js';
 import { recalcular } from './regras/atributos.js';
 import { dadosFase, dadosChefe } from './regras/diretor.js';
 import { Cena } from './visual/cena.js';
+import { Retrato } from './visual/retrato.js';
+import { usarFotos } from './telas/icones.js';
 import { criarHud } from './telas/hud.js';
 import { mostrar, $raiz } from './telas/dom.js';
 import { telaMenu, telaAjustes } from './telas/menu.js';
@@ -18,16 +20,23 @@ import { telaItemCaiu, telaArmario } from './telas/itens.js';
 import { criarEntrada } from './controle/entrada.js';
 import { ligarAudio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima, agito } from './som/musica.js';
+import { ambiente, coracao } from './som/ambiente.js';
+import { vozFx, voz, dizer, aoFalar, distrair } from './som/voz.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
 import { abrirBau } from './regras/bau.js';
 import { telaBau } from './telas/bau.js';
 import { telaMetas } from './telas/metas.js';
+import { telaAlbum, telaSegredo } from './telas/album.js';
 import { fecharPartida, bonusMetas, niveisMetas } from './progresso/metas.js';
 import { nomeArma } from './conteudo/armas/index.js';
 import { receberItem, equipar } from './progresso/itens.js';
+import { ITENS } from './conteudo/itens/index.js';
 import { MUTACOES } from './conteudo/mutacoes.js';
 import { LOJA } from './conteudo/loja.js';
+import { FASES, mapaDe } from './conteudo/fases.js';
+import { ATOS } from './conteudo/atos.js';
+import { INIMIGOS } from './conteudo/inimigos/index.js';
 import { RELIQUIAS } from './conteudo/reliquias.js';
 
 const canvas = document.getElementById('jogo');
@@ -46,6 +55,7 @@ let cena;
 try { cena = new Cena(canvas, "'Barlow Condensed'"); } catch (e) {
   $raiz().innerHTML = '<p class="carregando">Este navegador não abriu o 3D (WebGL2).<br>Tente atualizar ou usar o Chrome.</p>'; throw e;
 }
+const retrato = new Retrato(cena); usarFotos((...a) => retrato.tira(...a));
 $raiz().replaceChildren();
 const hud = criarHud({ aoPausar: pausar, aoPoder: poder });
 $raiz().append(hud.raiz);
@@ -54,27 +64,33 @@ const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, meiaLar
 
 // O que as telas fazem quando algo acontece na partida
 const telasFx = {
-  dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.faixa('Chefão no chão!', fase === 5 ? 'Você zerou a masmorra. Agora ela não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo'); },
-  alerta: (d) => hud.faixa(d.nome, d.titulo, 'mal'), chefe: () => clima('chefe'), furia: (d) => hud.faixa('Ficou com raiva!', `${d.nome} está mais rápido`, 'mal'),
-  evoluiu: (w) => { evoluida = nomeArma(w); }, novaFase: () => entrarFase(), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
+  dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo', mapaDe(fase).id); },
+  alerta: (d) => hud.faixa(d.nome, d.titulo, 'mal'), chefe: () => clima('chefe', mapaDe(s.fase).id), furia: (d) => hud.faixa('Ficou com raiva!', `${d.nome} está mais rápido`, 'mal'),
+  evoluiu: (w) => { evoluida = nomeArma(w); }, novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
+  capanga: (t) => hud.faixa(`${INIMIGOS[t].nome} Capanga!`, 'Derrube para passar de ato', 'mal'), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
+  ladrao: () => hud.faixa('Ladrão de Tesouro!', 'Derrube antes que ele fuja com o saco', 'segredo'), ladraoCaiu: () => vibrar([40, 30, 40]), ladraoFugiu: () => hud.faixa('Ele fugiu!', 'O tesouro foi junto', 'mal'),
+  segredo: () => { hud.faixa('Psst... Prilili!', 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
 };
-const ouvintes = [cena.fx, somFx, telasFx];
+const ouvintes = [cena.fx, somFx, vozFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
 
-function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Fase ${s.fase}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
+aoFalar((txt) => { if (modo === 'jogo' && s) cena.fx.fala(txt); });
+
+function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `${dadosFase(s).nome}, ato ${s.ato} de ${ATOS.length}`); }
+function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); clima('jogo', f.id); ambiente(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Mapa ${s.fase}, ato 1: ${f.ato}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
 
 function jogar() {
   ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; modo = 'jogo';
-  entrada.zerar(); entrada.ativo = true; mostrar(null); hud.ver(true); hud.comecar(s); clima('jogo'); entrarFase();
+  entrada.zerar(); entrada.ativo = true; mostrar(null); hud.ver(true); hud.comecar(s); entrarFase(); dizer('comeco');
   if (save.partidas === 0) hud.dica('Arraste para o lado. A Prilili atira sozinha!');
 }
 function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.moedas - guardado); guardado = s.moedas; } salvar(); }
 
 function encerrar() { // morreu ou desistiu
-  const recorde = s.fase > save.melhorFase && save.partidas > 0;
+  const recorde = s.fase * 10 + s.ato > save.melhorFase * 10 + save.melhorAto && save.partidas > 0;
   const guardadas = guardarReliquias(save, s.doChefe); guardarMoedas();
   const metas = fecharPartida(save, s, metasAntes); salvar(); if (metas.length) tocar('item'); else if (guardadas.length) tocar('reliquia');
-  entrada.ativo = false; hud.ver(false); modo = 'fim'; clima('menu');
+  entrada.ativo = false; hud.ver(false); modo = 'fim'; clima('menu'); ambiente('menu');
   telaFim({ s, recorde, guardadas, metas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
 }
 function pausar() {
@@ -89,9 +105,12 @@ function abrirEscolha() {
   const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; if (evoluida) { hud.faixa(evoluida, 'Sua arma evoluiu!', 'bom'); vibrar([40, 40, 90]); evoluida = null; } } };
   if (s.itensPend.length) {
     const item = s.itensPend.shift(), res = receberItem(save, item);
-    tocar('item');
+    tocar('item'); dizer(ITENS[item.id].conjunto.secreto || save.itens[item.id] > 2 ? 'uau' : 'item');
     const seguir = () => { recalcular(s); cena.vestir(save); guardarMoedas(); tocar('carta'); voltar(); };
-    guardarMoedas(); telaItemCaiu({ item, res, save, aoSeguir: seguir, aoVestir: () => { equipar(save, item.id); seguir(); } });
+    guardarMoedas(); telaItemCaiu({ item, res, save, aoSeguir: seguir, aoVestir: () => { equipar(save, item.id); dizer('vestiu'); seguir(); } });
+  } else if (s.segredosPend.length) {
+    const id = s.segredosPend.shift(); save.segredos[id] = 1; tocar('segredo'); dizer('segredo'); vibrar([40, 40, 40, 40, 120]);
+    guardarMoedas(); telaSegredo({ id, aoSeguir: () => { tocar('carta'); voltar(); } });
   } else if (s.bausPend > 0) {
     const r = abrirBau(s); guardarMoedas(); telaBau({ ...r, som: tocar, aoSeguir: () => { tocar('carta'); voltar(); } });
   } else if (s.pendentes > 0) {
@@ -103,21 +122,22 @@ function abrirEscolha() {
     tocar('reliquia'); telaReliquias({ ids, doChefe, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i], doChefe); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.bausPend > 0 || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
   if (onde === 'jogar') return jogar();
-  modo = 'menu'; s = null; hud.ver(false); clima('menu'); cena.cenario.trocar('catacumba');
+  modo = 'menu'; s = null; hud.ver(false); clima('menu'); ambiente('menu'); cena.cenario.trocar('catacumba');
   const voltar = () => ir('menu'), base = { save, salvar, som: tocar, voltar };
   if (onde === 'loja') telaLoja({ ...base, jogar });
   else if (onde === 'rebirth') telaRebirth(base);
   else if (onde === 'metas') telaMetas(base);
-  else if (onde === 'itens') telaArmario({ ...base, mudou: () => cena.vestir(save) });
+  else if (onde === 'album') telaAlbum(base);
+  else if (onde === 'itens') telaArmario({ ...base, mudou: () => { cena.vestir(save); dizer('vestiu'); } });
   else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); cena.vestir(save); aplicarSom(); salvar(); ir('menu'); } });
   else telaMenu({ save, salvar, compraveis, ir });
 }
-function aplicarSom() { volume(save.som); musica(save.musica); }
+function aplicarSom() { volume(save.som); musica(save.musica); voz(save.som && save.voz); }
 
 addEventListener('pointerdown', ligarAudio, { capture: true }); addEventListener('keydown', ligarAudio, { capture: true });
 document.addEventListener('visibilitychange', () => { dormir(document.hidden); if (document.hidden) { if (modo === 'jogo') pausar(); else salvar(); } });
@@ -138,10 +158,11 @@ function quadro(agora) {
     for (let r = anda; r > 0.0001 && s.modo !== 'fim'; r -= 1 / 60) passo(s, Math.min(r, 1 / 60));
     if (entrada.mexeu) hud.dica('');
     if ((relogioSalvar += dt) > 4) { relogioSalvar = 0; guardarMoedas(); }
-    hud.atualizar(s, dt); agito(s.n, dt);
+    hud.atualizar(s, dt); agito(s.n, dt); coracao(s.vida / s.S.vida, dt); distrair(s.vida / s.S.vida, dt);
     if (s.modo === 'fim') { modo = 'morrendo'; tMorte = 1.3; entrada.ativo = false; vibrar([90, 60, 160]); }
     else proximaEscolha();
-  } else if (modo === 'morrendo') { anda = dt * 0.4; if ((tMorte -= real) <= 0) encerrar(); }
+  } else if (modo === 'menu') { distrair(1, dt); }
+  else if (modo === 'morrendo') { anda = dt * 0.4; if ((tMorte -= real) <= 0) encerrar(); }
   const parado = modo === 'pausa' || modo === 'escolha';
   cena.desenhar(parado ? dt * 0.06 : modo === 'jogo' ? anda : dt, s, modo === 'menu');
   if (!document.hidden) cena.regular(real);

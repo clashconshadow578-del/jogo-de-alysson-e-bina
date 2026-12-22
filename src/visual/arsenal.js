@@ -43,7 +43,7 @@ export class Arsenal {
       const tranco = max(0, (w.cd - 0.75) * 4), [a, b, , fig] = COR_ARMA[w.id], c = rgb(a), d = rgb(b);
       this.miniatura(w.id, w.evo).poe(x, y, z + tranco * 0.22, (w.evo ? 1.3 : 1.05) * (n > 4 ? 0.86 : 1), PI + sin(t * 0.9 + j) * 0.25, t * 3 + j, tranco * 0.25);
       L.sombra.poe(F.risco, x, 0.03, z, 0.8, 0, 1, 0.45, 0, 0, 0);
-      L.brilhos.poe(F.bola, x, y, z, w.evo ? 2.3 : 1.7, 0, 1, w.evo ? 0.12 : 0.05, c[0], c[1], c[2]);
+      L.brilhos.poe(F.halo, x, y, z, w.evo ? 2.3 : 1.7, 0, 1, w.evo ? 0.4 : 0.22, c[0], c[1], c[2]);
       if (!w.evo) return;
       L.chao.poe(F.circulo, x, 0.05, z, 1.7, t * 0.8 + j, 1, 0.5, d[0], d[1], d[2]);
       for (let k = 0; k < 3; k++) { const q = t * 2 + k * 2.094 + j; L.brilhos.poe(F[fig], x + cos(q) * 0.85, y + sin(q * 1.3) * 0.3, z + sin(q) * 0.6, 0.32, k, 1, 0.95, d[0], d[1], d[2]); }

@@ -6,7 +6,7 @@ import { U, VERT_COMUM } from './luz.js';
 export const F = {
   bola: 0, risco: 1, anel: 2, faixa: 3, espiral: 4, teia: 5, circulo: 6, rachadura: 7, onda: 8, poca: 9,
   brilho: 10, coracao: 11, floco: 12, bolha: 13, estrela: 14, chama: 15, pena: 16, nota: 17, caveira: 18, olho: 19,
-  redemoinho: 20, letraZ: 21, raio: 22, flor: 23, osso: 24, planeta: 25, lua: 26, gota: 27, cristal: 28, runa: 29,
+  redemoinho: 20, letraZ: 21, raio: 22, flor: 23, osso: 24, planeta: 25, lua: 26, gota: 27, cristal: 28, runa: 29, halo: 30, // halo = bola de luz suave, que nunca estoura em branco por mais que se junte
 };
 
 const vert = /* glsl */`
@@ -60,6 +60,7 @@ const frag = /* glsl */`
     if (k < 26.5) return vec2(cheio(max(r - 0.85, 0.72 - length(p - vec2(0.38, 0.18)))), 0.35);
     if (k < 27.5) { float y = p.y * 0.5 + 0.5, w = 0.58 * sqrt(max(0.0, y)) * pow(max(0.0, 1.0 - y), 0.8) * 1.9; return vec2(cheio(abs(p.x) - w), 0.8 * smoothstep(0.16, 0.0, length(p - vec2(-0.16, -0.42)))); }
     if (k < 28.5) { float d = abs(p.x) * 1.9 + abs(p.y) - 0.95; return vec2(cheio(d), p.x < 0.0 ? 0.5 : 0.08); }
+    if (k > 29.5) return vec2(pow(max(0.0, 1.0 - r), 1.5), 0.0);
     { float d = min(min(seg(p, vec2(0.0, -0.8), vec2(0.0, 0.8)), seg(p, vec2(0.0, 0.7), vec2(0.42, 0.25))), min(seg(p, vec2(0.0, 0.1), vec2(0.42, -0.35)), seg(p, vec2(0.0, 0.25), vec2(-0.4, -0.1)))); return vec2(cheio(d - 0.07), 0.6); }
   }
   void main() {

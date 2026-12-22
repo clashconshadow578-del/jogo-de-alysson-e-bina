@@ -2,22 +2,28 @@
 
 Um jogo de Alysson e Bina. Runner de tiro roguelike em 3D para navegador, no celular ou no PC.
 
-A Prilili corre pela masmorra e atira sozinha. Você só desvia, escolhe o portal e tenta não morrer.
+A Prilili corre pelos mapas e atira sozinha. Você só desvia, escolhe o portal e tenta não morrer.
 
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
 - **Cartas** a cada nível: armas, livros e raridades, do comum ao lendário.
-- **Evolução de armas**: arma no nível 7 mais o livro certo vira uma versão absurda. São 9 receitas; a carta avisa qual livro combina.
+- **Evolução de armas**: arma no nível 7 mais o livro certo vira uma versão absurda. São 16 receitas; a carta avisa qual livro combina, e cada evolução tem o seu visual.
 - **Baús** com roleta de 1, 3 ou 5 prêmios, e presentes que caem no chão: frango cura, relógio congela, rosário limpa a tela.
-- **5 fases**, cada uma com um chefão. Depois da quinta a masmorra não acaba mais, só piora.
-- **Mutações**: da fase 2 em diante os monstros vêm gigantes, turbinados, cascudos, cuspidores, regenerantes ou com duas cabeças.
+- **10 mapas de 5 atos**: catacumba, praia, caverna de cogumelos, reino das nuvens, fornalha, fundo do mar, ruínas, terra dos doces, cripta gelada e espaço. A luz muda a cada ato, quatro capangas fecham os atos e o chefão espera no quinto. Depois do décimo a jornada não acaba mais, só piora.
+- **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
+- **Armas e itens secretos**: quatro armas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.
+- **Mutações**: do mapa 2 em diante os monstros vêm gigantes, turbinados, cascudos, cuspidores, regenerantes ou com duas cabeças.
 - **Fadinhas que se fundem**: no máximo 10 em campo. As extras carregam uma fusão que deixa todas mais fortes, e o preço sobe a cada 2 fusões.
-- **Portais sem limite**: enquanto leva tiro, o número não para de subir.
-- **Itens de chefão** para vestir na Prilili: 20 peças (cabeça, corpo, asas e mão), cinco raridades, atributos e modificações. Ficam para sempre, e repetido sobe o nível da peça.
+- **Portais sem limite**: enquanto leva tiro, o número não para de subir, e o portal mostra quantos tiros faltam para a próxima subida.
+- **Itens de chefão** para vestir na Prilili: 44 peças (cabeça, corpo, asas e mão), cinco raridades, e cada peça com o seu efeito, a sua magia e a sua aura. Ficam para sempre, e repetido sobe o nível da peça.
 - **Relíquias** com efeitos únicos ao derrotar chefões. Cada relíquia de chefão tem 30% de chance de ir com você para a próxima partida.
 - **Rebirth** a partir do terceiro chefão: zera moedas e upgrades em troca de estrelas, armas novas e bônus para sempre.
 - **Progresso sem fim**: metas que sempre têm uma próxima, upgrades sem nível máximo e a Constelação, que multiplica dano e moedas.
 - **Caos**: dificuldade extra que paga mais moedas, liberada depois do rebirth.
+
+## Som
+
+Voz, música e efeitos são gerados por código. A voz da Prilili é uma imitação sintetizada do balbucio dela, não a gravação original. Quem tiver gravações próprias, ou com permissão de quem gravou, pode colocar os arquivos em [`src/som/gravacoes/`](src/som/gravacoes/LEIA.md), que o jogo usa no lugar.
 
 ## Controles
 

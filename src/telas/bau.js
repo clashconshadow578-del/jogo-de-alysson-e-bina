@@ -1,9 +1,9 @@
 // Roleta do baú: os ícones giram e param um por um.
 import { h, mostrar } from './dom.js';
-import { ic } from './icones.js';
+import { ic, foto } from './icones.js';
 import { num } from './formato.js';
 import { RARIDADES } from '../conteudo/raridades.js';
-import { ARMAS } from '../conteudo/armas/index.js';
+import { ARMAS, evoluida } from '../conteudo/armas/index.js';
 import { LIVROS } from '../conteudo/livros.js';
 
 const TITULO = { 1: 'Baú!', 3: 'Três prêmios!', 5: 'JACKPOT!' };
@@ -19,7 +19,7 @@ export function telaBau({ premios, moedas, som, aoSeguir }) {
   const ouro = h('p', { class: 'bonus' }, ic('ouro'), `+${num(moedas)}`), botao = h('button', { class: 'botao jogar', autofocus: true, onclick: () => { if (acabou) aoSeguir(); else while (!acabou) parar(); } }, 'Parar tudo');
   const parar = () => {
     const { c, li, medalha } = casas[parados++];
-    medalha.replaceChildren(ic(c.id)); li.className = `premio parou ${c.tipo === 'evo' ? 'evo' : RARIDADES[c.rar].id}`; som(c.tipo === 'evo' ? 'item' : 'compra');
+    if (c.tipo === 'livro') medalha.replaceChildren(ic(c.id)); else medalha.replaceWith(foto('arma', c.id, evoluida(c) ? 1 : 0, c.tipo === 'evo' ? 4 : c.rar)); li.className = `premio parou ${c.tipo === 'evo' ? 'evo' : RARIDADES[c.rar].id}`; som(c.tipo === 'evo' ? 'item' : 'compra');
     if (parados === casas.length) { acabou = true; clearInterval(giro); clearTimeout(espera); ouro.classList.add('on'); botao.textContent = 'Pegar tudo'; }
   };
   const giro = setInterval(() => { for (const k of casas.slice(parados)) k.medalha.replaceChildren(ic(giram[Math.floor(Math.random() * giram.length)])); }, 75);

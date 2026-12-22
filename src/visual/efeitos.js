@@ -56,6 +56,7 @@ export class Efeitos {
   }
   anel(x, z, R, h, T = 0.35, y = 0.12) { const c = cor(h); this.an.novo({ x, z, R, t: T, T, r: c[0], g: c[1], b: c[2], y }); }
   texto(txt, x, y, z, s, h, T = 0.7) { const c = cor(h), i = this.nu.novo({ x, y, z, s, t: T, T, r: c[0], g: c[1], b: c[2] }); this.nuTxt[i] = txt; }
+  fala(txt) { this.texto(txt.toUpperCase(), this.hx, 4.6, -1, txt === txt.toUpperCase() ? 0.62 : 0.46, txt === txt.toUpperCase() ? '#ffb0dc' : '#e8c8e0', 1.7); } // o que a Prilili está falando
   tremer(f) { this.treme = Math.min(1.1, Math.max(this.treme, f)); }
 
   // ---------- avisos das regras ----------
@@ -118,6 +119,8 @@ export class Efeitos {
   escudou(x, z) { this.grande(F.bolha, x, 0.9, z, 0.8, 2, '#3cf0d0', 0.5); }
   totem(x, z) { this.grande(F.circulo, x, 0.1, z, 2, 10.5, '#3cf0d0', 0.8, { gira: 1.5, rapido: 1 }); this.grande(F.runa, x, 3.6, z, 0.6, 1.6, '#8afff0', 0.7, { vy: 0.8 }); }
   prendeu(k) { const neve = k !== 1; this.texto(neve ? 'CONGELOU!' : 'ENROLOU!', this.hx, 3.3, 0, 0.8, neve ? '#a8e4ff' : '#e6dcc0', 0.8); this.solta(neve ? F.floco : F.gota, this.hx, 1.2, 0.2, neve ? '#c8f4ff' : '#e6dcc0', 12, { v: 3, s: 0.5, gira: 4 }); }
+  capanga() { clarao(0, 3, -30, '#ff5a3c', 16, 1); this.tremer(0.35); }
+  atoVencido() { this.anel(0, -3, 11, '#ffc93c', 0.8); this.cacos(0, 2.2, -4, '#ffe28a', 40, 9, 0.6); clarao(0, 3, -4, '#ffe0a0', 14, 0.9); }
   ladrao() { this.texto('LADRÃO DE TESOURO!', 0, 5, -6, 1.1, '#ffc93c', 2); clarao(0, 3, -30, '#ffc93c', 14, 1); }
   ladraoCaiu(x, z) { this.parada = 0.25; this.solta(F.estrela, x, 1.4, z, '#ffd24a', 50, { v: 9, s: 0.8, gira: 5, T: 1.3 }); this.grande(F.circulo, x, 0.1, z, 1, 9, '#ff7ae0', 1.3, { gira: 3, rapido: 1 }); this.texto('ITEM SECRETO!', x * 0.5, 4, z + 2, 1.2, '#ff7ae0', 1.6); clarao(x, 2, z, '#ffd24a', 18, 1); this.tremer(0.6); }
   ladraoFugiu() { this.texto('FUGIU COM O TESOURO...', 0, 4.6, -5, 0.8, '#c8b0e0', 1.6); }

@@ -8,6 +8,9 @@
 .topo .fase { display: block; font: 800 23px/1.1 var(--titulo); margin-bottom: 4px; }
 .barra { height: 13px; border-radius: 7px; padding: 3px; background: rgb(20 8 24 / .78); }
 .barra b { display: block; height: 100%; border-radius: 4px; background: var(--osso); transform-origin: 0 50%; }
+.barra.capanga b { background: linear-gradient(#ffc56b, #f0862e); transition: transform .1s; }
+.atos { display: flex; justify-content: center; gap: 5px; margin-top: 5px; } .atos i { width: 16px; height: 6px; border-radius: 3px; background: rgb(20 8 24 / .7); } .atos i:last-child { width: 24px; } .atos .foi { background: var(--osso); } .atos .agora { background: #ffc93c; animation: ato-pisca 1.4s infinite; }
+@keyframes ato-pisca { 50% { background: #ff8a3c; } }
 .barra.chefe { height: 21px; border-radius: 10px; } .barra.chefe b { background: linear-gradient(#ff6b7c, var(--sangue)); border-radius: 7px; transition: transform .1s; }
 .placar { justify-self: end; display: grid; justify-items: end; gap: 1px; font-size: 19px; font-weight: 800; line-height: 1.15; }
 .placar span { display: flex; align-items: center; gap: 5px; } .placar .ouro { font-size: 27px; } .placar small { font-size: 14px; color: var(--cinza); }
@@ -38,3 +41,4 @@
   .topo { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; } .topo .fase { font-size: 19px; } .placar { font-size: 17px; } .placar .ouro { font-size: 23px; } .topo .redondo { width: 42px; height: 42px; }
   .poder { width: 76px; height: 76px; } .baixo { gap: 10px; }
 }
+.faixa.segredo strong { color: #ff9ee6; text-shadow: 0 0 18px #b04aff; }

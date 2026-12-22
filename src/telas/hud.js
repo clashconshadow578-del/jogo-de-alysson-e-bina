@@ -2,7 +2,9 @@
 import { h } from './dom.js';
 import { ic } from './icones.js';
 import { num } from './formato.js';
-import { dadosFase } from '../regras/diretor.js';
+import { dadosFase, capangaDe } from '../regras/diretor.js';
+import { ATOS } from '../conteudo/atos.js';
+import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { PRECO_FUSAO, MAX_FADAS } from '../conteudo/fadas.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
@@ -13,7 +15,7 @@ export function criarHud({ aoPausar, aoPoder }) {
     h('div', { class: 'xp' }, el('xp', 'b'), el('nivel', 'span')),
     h('div', { class: 'topo' },
       h('button', { class: 'redondo', 'aria-label': 'Pausar', onclick: aoPausar }, ic('pausa')),
-      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b'))),
+      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b')), el('atos', 'div', { class: 'atos' }, ATOS.map(() => h('i')))),
       h('div', { class: 'placar' }, el('caixaOuro', 'span', { class: 'ouro' }, ic('ouro'), el('ouro', 'em')), h('span', {}, ic('abate'), el('abates', 'em')), h('span', { class: 'dps' }, h('small', {}, 'DPS'), el('dps', 'em')))),
     el('itens', 'div', { class: 'itens' }),
     h('div', { class: 'baixo' },
@@ -40,9 +42,12 @@ export function criarHud({ aoPausar, aoPoder }) {
       ouroVisto += (s.moedas - ouroVisto) * Math.min(1, dt * 9); if (s.moedas - ouroVisto < 1) ouroVisto = s.moedas;
       por('ouro', num(ouroVisto)); por('abates', num(s.abates)); por('dps', num(s.dps));
       por('nivel', `Nível ${s.nivel}`); larg('xp', s.xp / s.xpPrec);
-      const b = s.chefe;
-      if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); } else { por('fase', `${s.fase}. ${dadosFase(s).nome}`); larg('prog', s.modo === 'corrida' ? s.ft / RITMO.duracao(s.fase) : 1); }
-      if (v.chefe !== !!b) { v.chefe = !!b; t.barra.classList.toggle('chefe', !!b); }
+      const b = s.chefe, c = b ? -1 : capangaDe(s), tipo = b ? 'chefe' : c >= 0 ? 'capanga' : '';
+      if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); }
+      else if (c >= 0) { por('fase', `Capanga: ${INIMIGOS[s.etipo[c]].nome}`); larg('prog', s.ehp[c] / s.emax[c]); }
+      else { por('fase', dadosFase(s).ato); larg('prog', s.modo === 'corrida' ? s.ft / RITMO.duracao(s.fase) : 1); }
+      if (v.tipo !== tipo) { v.tipo = tipo; t.barra.className = `barra ${tipo}`; }
+      if (v.ato !== s.ato) { v.ato = s.ato; [...t.atos.children].forEach((p, i) => { p.className = i < s.ato - 1 ? 'foi' : i === s.ato - 1 ? 'agora' : ''; }); }
       larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.ceil(s.S.vida)}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }
       por('fadas', String(s.soldados)); por('fadaNv', s.fadaNivel ? `Nv ${s.fadaNivel}` : s.soldados < MAX_FADAS ? `de ${MAX_FADAS}` : 'Fusão'); larg('fusao', s.fadaCarga / PRECO_FUSAO(s.fadaNivel));

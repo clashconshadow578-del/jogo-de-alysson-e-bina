@@ -75,5 +75,15 @@ const D = {
 };
 const IGUAL = { constelacao: 'estrela', trevo: 'sorte', forca: 'dano', tesouro: 'ouro', soldDano: 'sold', vidaMax: 'vida' };
 
+// Foto 3D dentro da medalha. Quem tira a foto é o visual (main.js liga os dois); sem foto, fica o ícone.
+//   nivel: raridade da peça ou 1 para arma evoluída   brilho: 0 a 4, liga o anel, o halo e os raios da aura
+let fotografo = null;
+export const usarFotos = (fn) => { fotografo = fn; };
+export function foto(tipo, id, nivel = 0, brilho = tipo === 'peca' ? nivel : 0, icone = id) {
+  let f = null; try { f = fotografo?.(tipo, id, nivel); } catch (e) { console.warn('sem foto', tipo, id, e); }
+  if (!f) return h('span', { class: 'medalha' }, ic(icone));
+  return h('span', { class: `medalha foto b${brilho}`, style: f.cores ? `--a:${f.cores[0]};--b:${f.cores[1]}` : '' }, h('img', { src: f.url, alt: '', draggable: 'false' }));
+}
+
 export const temIcone = (id) => !!(D[id] || D[IGUAL[id]]);
 export const ic = (id, cls = '') => h('i', { class: `ic ${cls}`, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="currentColor">${D[id] || D[IGUAL[id]] || D.ult}</svg>` });

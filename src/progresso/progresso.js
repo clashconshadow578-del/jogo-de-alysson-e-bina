@@ -8,12 +8,12 @@ import { SEGREDOS } from '../conteudo/segredos.js';
 export const novoSave = () => ({
   v: 1, moedas: 0, loja: {}, arvore: {}, estrelas: 0, rebirths: 0,
   ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
-  melhorFase: 0, partidas: 0, abates: 0, moedasTotal: 0,
+  melhorFase: 0, melhorAto: 0, partidas: 0, abates: 0, moedasTotal: 0,
   reliquias: [], // ficaram da última partida e valem na próxima
   conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
   segredos: {}, // armas secretas já descobertas: { chinelo: 1 }
-  bencao: 'alysson', caos: 0, som: true, musica: true, vibrar: true,
+  bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true,
 });
 
 export function carregarSave(txt) {

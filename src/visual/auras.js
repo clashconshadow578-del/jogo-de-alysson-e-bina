@@ -55,12 +55,12 @@ export function desenharAura(L, id, rar, t, X, y, Z, sr, cr, e = 1.18) {
   const [fig, jeito, a, b, sinal] = AURAS[id], espaco = id.split('_')[1], [pontos, R, tam] = PONTO[espaco], n = quantas(rar, espaco), A = rgb(a), B = rgb(b), lend = rar > 3, T = t + tam * 9;
   pontos.forEach(([px, py, pz], lado) => {
     const x0 = X + (px * cr + pz * sr) * e, z0 = Z + (pz * cr - px * sr) * e, y0 = y + py * e;
-    L.brilhos.poe(F.bola, x0, y0, z0, (lend ? 2.1 : 1.5) * (0.92 + sin(T * 3) * 0.08), 0, 1, lend ? 0.055 : 0.035, A[0], A[1], A[2]);
+    L.brilhos.poe(F.halo, x0, y0, z0, (lend ? 2.3 : 1.7) * (0.92 + sin(T * 3) * 0.08), 0, 1, lend ? 0.34 : 0.22, A[0], A[1], A[2]);
     for (let k = 0; k < n; k++) {
       const [dx, dy, dz, v] = JEITOS[jeito](T + lado * 1.7, k, n, R * (lend ? 1.15 : 1)), c = k % 2 ? B : A;
-      L.brilhos.poe(F[fig], x0 + dx * e, y0 + dy * e, z0 + dz * e, tam * (lend ? 1.2 : 1) * (0.75 + 0.25 * v), (GIRA[fig] || 0) * T + k, 1, v * 0.95, c[0], c[1], c[2]);
+      L.brilhos.poe(F[fig], x0 + dx * e, y0 + dy * e, z0 + dz * e, tam * (lend ? 1.2 : 1) * (0.75 + 0.25 * v), GIRA[fig] ? GIRA[fig] * T + k : sin(T * 1.3 + k) * 0.28, 1, v * 0.95, c[0], c[1], c[2]);
     }
-    if (lend) { const p = fr(T * 0.7 + lado * 0.5); L.brilhos.poe(F.brilho, x0 + sin(Math.floor(T * 0.7) * 5.1) * R * 0.6, y0 + cos(Math.floor(T * 0.7) * 3.3) * R * 0.5, z0, 1.1 * sin(p * PI), p, 1, 1, 1, 1, 1); } // cintilada
+    if (lend) { const p = fr(T * 0.7 + lado * 0.5); L.brilhos.poe(F.brilho, x0 + sin(Math.floor(T * 0.7) * 5.1) * R * 0.6, y0 + cos(Math.floor(T * 0.7) * 3.3) * R * 0.5, z0, 0.75 * sin(p * PI), p, 1, 0.9, 1, 1, 1); } // cintilada
   });
   // sinal no chão: um por espaço, cada um com seu tamanho, para os quatro aparecerem juntos
   if (lend) { const D = { cabeca: 2.5, corpo: 3.3, asas: 4.1, mao: 1.7 }[espaco], c = espaco === 'corpo' || espaco === 'mao' ? A : B; L.chao.poe(F[sinal], X, 0.045 + D * 0.004, Z, D, t * (espaco === 'asas' ? -0.6 : 0.6), 1, 0.5, c[0], c[1], c[2]); }

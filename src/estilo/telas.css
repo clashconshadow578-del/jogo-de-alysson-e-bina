@@ -116,3 +116,26 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
   .caixa footer { grid-auto-flow: column; } .caixa > * { width: min(100%, 620px); } .caixa h2 { font-size: 40px; } .caixa { gap: 8px; } .danos { display: none; } .ganho { font-size: 34px; }
   .lista h2 { font-size: 32px; } .resumo { font-size: 16px; }
 }
+
+/* ---------- foto 3D com aura: cada item brilha nas duas cores dele, e a raridade liga mais camadas ---------- */
+.foto { position: relative; isolation: isolate; --a: var(--c, #ff9cc8); --b: #fff; }
+.foto img { width: 122%; height: 122%; max-width: none; object-fit: contain; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .55)); pointer-events: none; }
+.foto::before, .foto::after { content: none; position: absolute; border-radius: 50%; z-index: -1; pointer-events: none; }
+.foto.b2::before, .foto.b3::before, .foto.b4::before { content: ''; inset: -4px; background: conic-gradient(var(--a), transparent 22%, var(--b) 48%, transparent 72%, var(--a)); mask: radial-gradient(closest-side, transparent 84%, #000 88%); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 88%); animation: aura 3.2s linear infinite; }
+.foto.b3::after { content: ''; inset: -22%; background: radial-gradient(closest-side, var(--a), color-mix(in srgb, var(--b) 45%, transparent) 58%, transparent); opacity: .5; animation: halo 1.5s ease-in-out infinite alternate; }
+.foto.b4::after { content: ''; inset: -46%; background: repeating-conic-gradient(var(--a) 0 7deg, transparent 13deg 23deg, var(--b) 30deg 34deg, transparent 40deg 45deg); mask: radial-gradient(closest-side, #000 38%, transparent); -webkit-mask: radial-gradient(closest-side, #000 38%, transparent); opacity: .8; animation: aura 11s linear infinite reverse; }
+.foto.b4 img { animation: flutua 1.9s ease-in-out infinite alternate; }
+@keyframes aura { to { transform: rotate(1turn); } } @keyframes halo { to { opacity: .85; transform: scale(1.12); } } @keyframes flutua { from { transform: translateY(3%); } to { transform: translateY(-5%) rotate(2deg); } }
+.carta .foto { width: 96px; height: 96px; } .carta.grande .foto { width: 148px; height: 148px; margin: 14px 0 10px; } .item .foto { width: 62px; height: 62px; } .premio .foto { width: 62px; height: 62px; }
+.secreta { --c: #ff7ae0; } .carta.secreta { background: linear-gradient(150deg, #7a2f8f, #2a1730 60%, #1d4a5c); } .secreta .selo { background: #ff7ae0; }
+.conjunto { font-size: 16px; line-height: 1.2; color: var(--cinza); } .conjunto.on { padding: 5px 12px 6px; border-radius: 10px; background: #6b4a12; color: #ffe6ad; font-weight: 800; }
+
+/* ---------- álbum ---------- */
+.album.redondo { position: absolute; top: calc(8px + var(--cima)); left: 68px; }
+.album h3 { font: 800 27px/1 var(--titulo); margin: 14px 0 8px; } .album h3:first-child { margin-top: 0; } .album .rolar { padding-inline: 2px; } .album .conta { white-space: nowrap; }
+.ficha.falta { display: flex; color: inherit; background: rgb(45 26 49 / .9); } .ficha.falta strong { color: #a792aa; } .ficha.falta .txt span { color: var(--cinza); } .ficha.falta .medalha { --c: #6d5a70 !important; opacity: .8; }
+.ficha.secreta { background: linear-gradient(90deg, #5c2a6b, #35203a 75%); } .ficha.mapa .foto { width: 74px; height: 74px; --c: #8d6a92; }
+@media (max-width: 720px) and (orientation: portrait) { .carta .foto { width: 84px; height: 84px; } .carta.grande { display: grid; grid-template: auto auto 1fr / 1fr; justify-items: center; text-align: center; } .carta.grande .foto { grid-row: auto; width: 148px; height: 148px; } .cartas.n4 .carta .foto { width: 58px; height: 58px; } }
+@media (max-height: 760px) and (orientation: portrait) { .carta .foto { width: 72px; height: 72px; } .carta.grande .foto { width: 118px; height: 118px; } }
+@media (max-height: 560px) and (orientation: landscape) { .carta .foto { width: 58px; height: 58px; } .carta.grande .foto { width: 104px; height: 104px; margin: 6px 4px; } .album.redondo { left: auto; right: 116px; width: 44px; height: 44px; } .menu > .carteira { right: 174px; } .conjunto:not(.on) { display: none; } .premio .foto { width: 46px; height: 46px; } }
+.selo, .carta .txt, .item .txt, .premio .txt { position: relative; z-index: 1; } .item .foto.b4::after { inset: -28%; }

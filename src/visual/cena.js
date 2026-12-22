@@ -173,7 +173,7 @@ export class Cena {
     if (!f) { L.asinhas.poe(x, y, z, e, r, fase * 1.6 + i); return; }
     const k = this.forma(f), { figura, jeito } = VISUAL[FORMAS[f].id], est = estrelasDe(nv);
     k.asas.poe(x, y, z, e * 0.85, r, fase * 1.6 + i); k.enf.poe(x, y, z, e, r, fase + i * 1.7);
-    L.brilhos.poe(F.bola, x, y + 0.9 * e, z, 2 * e, 0, 1, 0.055, c[0], c[1], c[2]);
+    L.brilhos.poe(F.halo, x, y + 0.9 * e, z, 2 * e, 0, 1, 0.26, c[0], c[1], c[2]);
     for (let j = 0; j < 2; j++) { const [dx, dy, dz, a] = jeitos[jeito](t + i * 0.7, j, 2, 0.75), p = j ? c : d; L.brilhos.poe(F[figura], x + dx * e, y + (1.2 + dy) * e, z + dz * e, 0.42 * e, t + i, 1, a * 0.9, p[0], p[1], p[2]); }
     for (let j = 0; j < Math.min(3, est); j++) L.brilhos.poe(F.estrela, x + (j - (Math.min(3, est) - 1) / 2) * 0.24, y + 2.7 * e, z, 0.24, t, 1, 1, 1, 0.8, 0.2); // já deu a volta em todas as formas
   }

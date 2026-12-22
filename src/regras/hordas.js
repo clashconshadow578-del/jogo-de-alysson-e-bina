@@ -8,13 +8,14 @@ import { clamp } from './util.js';
 import { apanhar } from './dano.js';
 import { ESCUDO_FADA } from '../conteudo/fadas.js';
 import { perderFadas } from './fadas.js';
+import { andamento, atoDe } from './ato.js';
 import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 
 // mut = mutações dele; sem dizer nada, sorteia (elite já é especial e não muta)
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
-  const i = s.n++, d = INIMIGOS[tipo], t = clamp(s.ft / RITMO.duracao(s.fase), 0, 1);
-  const hp = d.hp * RITMO.hp(s.fase, t) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
+  const i = s.n++, d = INIMIGOS[tipo];
+  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   s.er[i] = d.r * (elite ? ELITE.escala : 1);
@@ -28,9 +29,9 @@ export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutac
 
 // Quem mora no mapa desta fase. Da segunda volta em diante, de vez em quando aparece visita de outro mapa.
 export function sortearTipo(s) {
-  const { bichos } = mapaDe(s.fase);
+  const { bichos } = mapaDe(s.fase), ja = Object.keys(bichos).slice(0, atoDe(s).bichos); // os tipos vão chegando ato por ato
   if (voltaDe(s.fase) > 1 && s.rng() < CHANCE_VISITA) { const i = Math.floor(s.rng() * INIMIGOS.length); return INIMIGOS[i].sozinho ? 0 : i; }
-  const peso = (d) => bichos[d.id] || 0;
+  const peso = (d) => (ja.includes(d.id) ? bichos[d.id] : 0);
   let tot = 0;
   for (const d of INIMIGOS) tot += peso(d);
   let k = s.rng() * tot;

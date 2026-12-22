@@ -15,6 +15,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
   mostrar(h('section', { class: 'tela menu' },
     carteira(save), h('button', { class: 'redondo engrenagem', 'aria-label': 'Ajustes', onclick: () => ir('ajustes') }, ic('ajustes')),
     h('button', { class: 'redondo trofeu', 'aria-label': 'Metas', onclick: () => ir('metas') }, ic('trofeu')),
+    h('button', { class: 'redondo album', 'aria-label': 'Álbum de segredos', onclick: () => ir('album') }, ic('segredo')),
     h('header', {}, h('h1', {}, h('span', {}, 'Prilili'), h('small', {}, 'na Masmorra')), h('p', {}, 'Um jogo de Alysson e Bina')),
     h('div', { class: 'painel' },
       h('div', { class: 'bencaos', role: 'radiogroup', 'aria-label': 'Bênção da partida' }, Object.values(BENCAOS).map((b) =>
@@ -29,14 +30,14 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
         h('button', { class: 'botao', onclick: () => ir('loja') }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null),
         h('button', { class: 'botao', onclick: () => ir('rebirth') }, 'Rebirth', podeRebirth(save) ? h('b', { class: 'bolinha' }, '!') : null),
         h('button', { class: 'botao', onclick: () => ir('itens') }, 'Itens')),
-      save.partidas ? h('p', { class: 'recorde' }, `Recorde: fase ${save.melhorFase}. ${num(save.abates)} monstros em ${num(save.partidas)} ${save.partidas === 1 ? 'partida' : 'partidas'}.`) : null)));
+      save.partidas ? h('p', { class: 'recorde' }, `Recorde: mapa ${save.melhorFase}${save.melhorAto ? `, ato ${save.melhorAto}` : ''}. ${num(save.abates)} monstros em ${num(save.partidas)} ${save.partidas === 1 ? 'partida' : 'partidas'}.`) : null)));
 }
 
 export function telaAjustes({ save, mudar, aoApagar, voltar }) {
   let certeza = false;
   const chave = (k, nome) => h('button', { class: 'chave', role: 'switch', 'aria-checked': String(save[k]), onclick: (e) => { mudar(k); e.currentTarget.setAttribute('aria-checked', String(save[k])); } }, nome, h('i'));
   mostrar(h('section', { class: 'tela lista curta' }, h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, 'Ajustes')),
-    h('div', { class: 'rolar' }, chave('som', 'Efeitos sonoros'), chave('musica', 'Música'), chave('vibrar', 'Vibração'),
+    h('div', { class: 'rolar' }, chave('som', 'Efeitos sonoros'), chave('musica', 'Música'), chave('voz', 'Voz da Prilili'), chave('vibrar', 'Vibração'),
       h('p', { class: 'nota' }, 'No PC: mexa o mouse ou use A e D. Espaço solta o poder, P pausa. No celular: arraste o dedo.'),
       h('p', { class: 'nota' }, 'O progresso fica salvo neste navegador.'),
       h('button', { class: 'botao perigo', onclick: (e) => { if (certeza) aoApagar(); else { certeza = true; e.currentTarget.textContent = 'Toque de novo para apagar tudo'; } } }, 'Apagar progresso'))));

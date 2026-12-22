@@ -4,16 +4,16 @@ A ideia é uma só: **cada coisa mora em um lugar**. Mudar o preço de um upgrad
 
 ```
 src/
-  conteudo/    O QUE existe no jogo: armas, monstros, chefões, cartas, preços, fases
+  conteudo/    O QUE existe no jogo: armas, monstros, chefões, cartas, preços, mapas
   regras/      COMO o jogo funciona: andar, atirar, dano, hordas, cartas (sem 3D e sem tela)
   progresso/   O que fica salvo: moedas, loja, rebirth
-  visual/      O 3D: modelos, luz, cenário, efeitos
+  visual/      O 3D: modelos, luz, cenário, efeitos (mundos/ = chão, céu e enfeites dos mapas abertos)
   telas/       Menu, loja, cartas, barra de vida, fim de jogo
   estilo/      Cores, letras e tamanhos das telas (CSS)
-  som/         Efeitos e música, gerados por código
+  som/         Efeitos, música, ambiente e voz, gerados por código (gravacoes/ = áudios seus)
   controle/    Toque, mouse e teclado
   main.js      Liga tudo
-tools/         Robô que joga e medidor de desempenho
+tools/         Robô que joga, medidor de desempenho e galeria dos modelos 3D
 test/          Testes automáticos
 ```
 
@@ -23,7 +23,10 @@ test/          Testes automáticos
 |---|---|
 | Preço ou efeito de um upgrade da loja | `src/conteudo/loja.js` |
 | Estrelas, árvore do rebirth, níveis de caos | `src/conteudo/rebirth.js` |
-| Dificuldade geral (vida e dano por fase) | `src/conteudo/ritmo.js` |
+| Dificuldade geral (vida, dano e tempo por mapa) | `src/conteudo/ritmo.js` |
+| O que acontece em cada um dos 5 atos, e o capanga | `src/conteudo/atos.js` |
+| Monstros de um mapa e o nome dos atos | `src/conteudo/fases.js` |
+| Como descobrir cada arma secreta | `src/conteudo/segredos.js` |
 | Força de uma arma | `src/conteudo/armas/<arma>.js` |
 | Vida, velocidade ou dano de um monstro | `src/conteudo/inimigos/<monstro>.js` |
 | Vida e ataques de um chefão | `src/conteudo/chefes/<chefao>.js` |
@@ -41,13 +44,22 @@ test/          Testes automáticos
 | Metas e o bônus de cada uma | `src/conteudo/metas.js` |
 | Bênçãos de Alysson e Bina | `src/conteudo/bencaos/` |
 | Aparência da Prilili | `src/visual/modelos/prilili.js` |
-| Cor e luz de uma fase | `src/visual/temas.js` |
+| Cor e luz de um mapa, e de cada ato | `src/visual/temas.js` |
+| Chão, céu e enfeites de um mapa aberto | `src/visual/mundos/` |
+| Aura de cada peça e de cada raridade | `src/visual/auras.js` |
+| Visual das armas e das balas | `src/visual/arsenal.js` |
+| Magia que cada peça solta | `src/visual/magias.js` |
+| Visual de cada evolução das fadinhas | `src/conteudo/formas.js` |
 | Cores e tamanhos das telas | `src/estilo/` |
 | Roupas da Prilili em 3D | `src/visual/modelos/itens.js` |
 | Um som | `src/som/som.js` |
-| Música e o quanto ela acelera com a multidão | `src/som/musica.js` |
+| Música de cada mapa | `src/som/trilhas.js` |
+| O quanto a música acelera com a multidão | `src/som/musica.js` |
+| Barulho de fundo de cada mapa | `src/som/ambiente.js` |
+| Voz da Prilili: o que ela fala e quando | `src/som/voz.js` |
+| Trocar a voz por gravações suas | `src/som/gravacoes/LEIA.md` |
 
-Depois de mexer em dificuldade, rode `npm run bot`: ele joga três campanhas e mostra em que partida cada chefão cai e quando sai o primeiro rebirth.
+Depois de mexer em dificuldade, rode `npm run bot`: ele joga três campanhas por 50 segundos e mostra até que mapa e ato cada partida chegou e quando sai cada rebirth. Para uma medição mais longa, passe o limite no fim: `npm run bot -- 60 1 300`.
 
 ## Criar coisas novas
 
@@ -63,11 +75,13 @@ Toda arma precisa do campo `evolui`: o livro que combina (`com`), o nome novo e 
 
 **Monstro.** Copie um arquivo de `src/conteudo/inimigos/`, coloque no **fim** da lista do `index.js` e crie o modelo com o mesmo `id` em `src/visual/modelos/inimigos.js`.
 
-**Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, coloque na lista e crie o modelo em `src/visual/modelos/chefes.js`. Cada chefão corresponde a uma fase, na mesma ordem.
+**Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, coloque na lista e crie o modelo em `src/visual/modelos/chefes.js`. Cada chefão corresponde a um mapa, na mesma ordem.
 
-**Fase.** Uma linha em `src/conteudo/fases.js` e uma em `src/visual/temas.js`, com o mesmo `id`.
+**Mapa.** Uma linha em `src/conteudo/fases.js` (monstros e 5 nomes de ato), uma em `src/visual/temas.js` e uma trilha em `src/som/trilhas.js`, com o mesmo `id`. Se for a céu aberto, também um bloco em `src/visual/mundos/index.js`.
 
-`npm test` avisa se faltar modelo, tema de fase ou ícone.
+**Arma secreta.** Uma arma comum com `secreta: true` e a condição em `src/conteudo/segredos.js`. Ela aparece sozinha no Álbum.
+
+`npm test` avisa se faltar modelo, tema de mapa ou ícone. Para ver tudo em 3D lado a lado, rode `npm run dev` e abra `/tools/galeria.html`.
 
 ## Como as partes conversam
 
@@ -86,7 +100,7 @@ Fica no navegador, na chave `prilili-masmorra-v1`. **Não troque essa chave nem 
 
 ## Ideias para as próximas versões
 
-- Mais chefões e ataques, e fases com caminho para escolher.
-- Começar direto em uma fase avançada, para quem já é forte.
+- Mais chefões e ataques, e mapas com caminho para escolher.
+- Começar direto em um mapa avançado, para quem já é forte.
 - Personagens novos para desbloquear.
 - APK para Android com Capacitor, usando o mesmo `dist/index.html`.

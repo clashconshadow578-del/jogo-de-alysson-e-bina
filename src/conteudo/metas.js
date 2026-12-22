@@ -8,7 +8,7 @@ export const METAS = {
   abates: { nome: 'Exterminador', txt: 'Derrote monstros', icone: 'abate', valor: (s) => s.abates, alvo: (n) => redondo(100 * 2.2 ** n) },
   mutantes: { nome: 'Dedetizador', txt: 'Derrote mutantes', icone: 'polvora', valor: (s) => s.conta.mutantes, alvo: (n) => redondo(30 * 2.2 ** n) },
   chefes: { nome: 'Caça-chefão', txt: 'Vença chefões', icone: 'algoz', valor: (s) => s.conta.chefes, alvo: degraus },
-  fase: { nome: 'Fundo do poço', txt: 'Chegue à fase', icone: 'comeco', valor: (s) => s.melhorFase, alvo: (n) => n + 2 },
+  fase: { nome: 'Fundo do poço', txt: 'Chegue ao mapa', icone: 'comeco', valor: (s) => s.melhorFase, alvo: (n) => n + 2 },
   tempo: { nome: 'Sobrevivente', txt: 'Aguente minutos em uma partida', icone: 'vida', valor: (s) => s.conta.minutos, alvo: (n) => 3 + n * 2 },
   evolucoes: { nome: 'Cientista maluco', txt: 'Evolua armas', icone: 'forca', valor: (s) => s.conta.evolucoes, alvo: degraus },
   fusao: { nome: 'Titia das fadas', txt: 'Nível de fusão em uma partida', icone: 'sold', valor: (s) => s.conta.fusao, alvo: (n) => 3 + n * 4 },

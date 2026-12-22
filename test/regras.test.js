@@ -65,11 +65,11 @@ test('os dois poderes funcionam e só quando carregados', () => {
 
 test('todo chefão entra, ataca, morre e a próxima fase começa', () => {
   CHEFES.forEach((c, i) => {
-    const s = nova({}, i + 3); s.fase = i + 1; s.modo = 'limpando'; s.pausaFase = 0; rodar(s, 0.1);
+    const s = nova({}, i + 3); s.fase = i + 1; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; rodar(s, 0.1);
     assert.equal(s.chefe.d.id, c.id);
     for (let q = 0; q < 60 * 14; q++) { s.vida = s.S.vida = 1e9; s.chefe.hp = s.chefe.max * (q > 420 ? 0.3 : 0.9); passo(s, 1 / 60); }
     assert.ok(s.chefe.ataque >= 3, `${c.id} atacou`); assert.ok(s.chefe.furia);
-    ferir(s, -1, 1e12, 0); assert.equal(s.modo, 'vitoria'); assert.equal(s.reliquiasPend >= 1, true); assert.equal(s.save.chefeNaVida, i + 1);
+    ferir(s, -1, 1e30, 0); assert.equal(s.modo, 'vitoria'); assert.equal(s.reliquiasPend >= 1, true); assert.equal(s.save.chefeNaVida, i + 1);
     rodar(s, 3.2); assert.equal(s.fase, i + 2); assert.equal(s.modo, 'corrida');
   });
 });

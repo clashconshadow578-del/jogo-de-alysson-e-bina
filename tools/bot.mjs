@@ -1,5 +1,5 @@
 // Robô que joga sozinho: serve para medir a progressão sem precisar jogar 3 horas.
-// Uso: npm run bot -- [partidas] [semente]   (sem semente: roda 3 em paralelo)
+// Uso: npm run bot -- [partidas] [semente] [segundos]   (sem semente ou 0: roda 3 em paralelo; para sozinho em 50 segundos)
 import { execFile } from 'node:child_process';
 import { novaPartida, passo } from '../src/regras/partida.js';
 import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from '../src/regras/cartas.js';
@@ -25,6 +25,7 @@ export function pensar(s) {
       const falta = -s.tz[i] / s.tvz[i];
       if (falta > -0.05 && falta < 0.9) { const px = s.tx[i] + s.tvx[i] * falta; if (Math.abs(px - x) < 0.6 + s.tr[i] + 0.25) v -= 18; }
     }
+    for (const q of s.zonas) if (q.d > 0 && Math.abs(q.z) < q.r + 1 && Math.abs(q.x - x) < q.r + 0.5) v -= 14;
     for (const p of s.objetos) {
       if (p.z < -30) continue;
       const dentro = Math.abs(p.x - x) < p.w + (p.t === 'portal' ? -0.1 : 0.4);
@@ -42,12 +43,15 @@ export function pensar(s) {
   return k;
 }
 
-export function partida(save, rng, limite = 1500) {
+// limite = segundos de jogo; prazo = relógio de verdade: passou dele, a partida para onde estiver (s.cortada)
+export function partida(save, rng, limite = 4500, prazo = Infinity) {
   const s = novaPartida({ save, rng, bonus: bonusMetas(save) });
-  let reacao = 0;
+  let reacao = 0, passos = 0;
   while (s.modo !== 'fim' && s.t < limite) {
+    if (++passos % 200 === 0 && performance.now() > prazo) { s.cortada = true; break; }
     while (s.pendentes > 0) { const c = sortearCartas(s); c.sort((a, b) => valor(b, s) - valor(a, s)); escolher(s, c[0]); }
     while (s.bausPend > 0) abrirBau(s);
+    while (s.segredosPend.length) { const id = s.segredosPend.pop(); save.segredos[id] = 1; (s.achou ||= []).push(`${id} na fase ${s.fase}`); }
     while (s.reliquiasPend > 0) { const r = proximaReliquia(s); pegarReliquia(s, r.ids[0], r.doChefe); }
     while (s.itensPend.length) { // veste sempre o mais raro
       const it = s.itensPend.pop(), r = receberItem(save, it), agora = save.equip[ITENS[it.id].espaco];
@@ -73,24 +77,24 @@ export function gastar(save) {
   for (const k of ['forca', 'raio', 'tesouro', 'comeco', 'bumerangue', 'laser', 'slotArma', 'heranca', 'constelacao']) while (save.estrelas >= custo(ARVORE[k], save.arvore[k] || 0) && comprar(save, 'arvore', k) && k !== 'forca');
 }
 
-function relatorio(sd, runs) {
-  const save = novoSave(), rng = semente(sd * 7919), out = [`\n=== semente ${sd} ===`, 'part fase  tempo abates  moedas nivel    dps | total  loja'];
+function relatorio(sd, runs, segundos) {
+  const save = novoSave(), rng = semente(sd * 7919), ini = performance.now(), out = { push: (l) => console.log(l) };
+  out.push([`\n=== semente ${sd} ===`, 'part mapa.ato tempo abates  moedas nivel    dps | total  loja'].join('\n'));
   let min = 0;
-  for (let r = 1; r <= runs; r++) {
-    const s = partida(save, rng);
+  for (let r = 1; r <= runs && performance.now() - ini < segundos * 1000; r++) {
+    const s = partida(save, rng, 4500, ini + segundos * 1000);
     min += s.t / 60 + 0.4;
-    out.push(`${String(r).padStart(3)}  ${String(s.fase).padStart(2)}${s.chefe ? 'C' : ' '} ${s.t.toFixed(0).padStart(5)}s ${String(s.abates).padStart(5)} ${String(s.moedas).padStart(7)} ${String(s.nivel).padStart(4)} ${s.dps.toFixed(0).padStart(7)} | ${min.toFixed(0).padStart(3)}min dano${save.loja.dano || 0} cad${save.loja.cad || 0} vida${save.loja.vida || 0}`);
+    out.push(`${String(r).padStart(3)}  ${String(s.fase).padStart(2)}.${s.ato}${s.chefe ? 'C' : ' '} ${s.t.toFixed(0).padStart(5)}s ${String(s.abates).padStart(5)} ${String(s.moedas).padStart(7)} ${String(s.nivel).padStart(4)} ${s.dps.toFixed(0).padStart(7)} | ${min.toFixed(0).padStart(3)}min dano${save.loja.dano || 0} cad${save.loja.cad || 0} vida${save.loja.vida || 0}` + (s.achou ? `, achou ${s.achou.join(' e ')}` : ''));
     if (podeRebirth(save) && save.chefeNaVida >= 3 + Math.floor(save.rebirths / 2)) {
       out.push(`     *** REBIRTH ${save.rebirths + 1}: +${estrelasDoRebirth(save)} estrelas aos ${min.toFixed(0)} min (venceu chefão ${save.chefeNaVida})`);
       rebirth(save);
     }
     gastar(save);
   }
-  return out.join('\n');
 }
 
 if (process.argv[1]?.endsWith('bot.mjs')) {
-  const runs = +process.argv[2] || 25;
-  if (process.argv[3]) console.log(relatorio(+process.argv[3], runs));
-  else for (const sd of [1, 2, 3]) execFile(process.execPath, [process.argv[1], runs, sd], { maxBuffer: 1e7 }, (e, o, err) => console.log(o || err));
+  const runs = +process.argv[2] || 25, segundos = +process.argv[4] || 50;
+  if (+process.argv[3]) relatorio(+process.argv[3], runs, segundos);
+  else for (const sd of [1, 2, 3]) execFile(process.execPath, [process.argv[1], runs, sd, segundos], { maxBuffer: 1e7 }, (e, o, err) => console.log(o || err));
 }

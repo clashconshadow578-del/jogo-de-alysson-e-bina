@@ -40,7 +40,7 @@ export function telaPausa({ s, continuar, sair }) {
 export function telaFim({ s, recorde, guardadas, metas, compraveis, denovo, loja, menu }) {
   const n = compraveis(), sorteio = [...s.doChefe].sort((a, b) => guardadas.includes(b) - guardadas.includes(a));
   mostrar(h('section', { class: 'tela caixa fim' },
-    h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou na` : 'Você chegou até a'} fase ${s.fase}, ${dadosFase(s).nome}`),
+    h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou no` : 'Você chegou até o'} ato ${s.ato} do mapa ${s.fase}, ${dadosFase(s).nome}`),
     h('div', { class: 'ganho' }, ic('ouro'), h('b', {}, `+${num(s.moedas)}`), h('small', {}, 'moedas guardadas para sempre')),
     h('div', { class: 'rolar' },
       metas.length ? h('ul', { class: 'reliquias sorteio' }, metas.map((m) => h('li', { class: 'ficou' }, ic('trofeu'), h('span', {}, h('strong', {}, `Meta batida: ${METAS[m.id].nome} ${m.para}`), `${pctMeta(m.para - m.de)} de dano e moedas para sempre`)))) : null,

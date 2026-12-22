@@ -7,9 +7,10 @@ import { curar, multHeroi, recalcular } from './atributos.js';
 import { apanhar, moeda } from './dano.js';
 import { ganharFadas, perderFadas } from './fadas.js';
 import { pegarMimo } from './mimos.js';
+import { andamento } from './ato.js';
 
 export function sortearObjeto(s) {
-  const r = s.rng, k = s.nObjeto++, esc = RITMO.hp(s.fase, s.ft / RITMO.duracao(s.fase)) * (1 + CAOS.vida * s.caos);
+  const r = s.rng, k = s.nObjeto++, esc = RITMO.hp(s.fase, andamento(s)) * (1 + CAOS.vida * s.caos);
   const novo = (o) => s.objetos.push({ id: s.prox++, z: LONGE, flash: 0, ...o });
   if (k % 2 === 0) {
     const bom = () => {
@@ -26,7 +27,7 @@ export function sortearObjeto(s) {
     return;
   }
   const q = r();
-  if (q < 0.4) novo({ t: 'bau', x: (r() < 0.5 ? -1 : 1) * 2.6, w: 0.95, hp: 60 * esc, max: 60 * esc });
+  if (q < 0.16) novo({ t: 'bau', x: (r() < 0.5 ? -1 : 1) * 2.6, w: 0.95, hp: 60 * esc, max: 60 * esc });
   else if (q < 0.7) {
     const livre = Math.floor(r() * 4);
     for (let i = 0; i < 4; i++) if (i !== livre) novo({ t: 'barricada', x: -3.75 + i * 2.5, w: 1.1, hp: (12 + r() * 14) * esc, max: 1, moedas: 4 });

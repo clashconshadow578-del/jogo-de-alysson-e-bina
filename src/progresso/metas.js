@@ -15,7 +15,7 @@ export const niveisMetas = (save) => Object.fromEntries(Object.keys(METAS).map((
 // antes = niveisMetas(save) tirado no começo da partida (moedas e itens são salvos no meio dela)
 export function fecharPartida(save, s, antes = niveisMetas(save)) {
   const c = save.conta;
-  save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase);
+  save.partidas++; save.abates += s.abates; if (s.fase > save.melhorFase) { save.melhorFase = s.fase; save.melhorAto = s.ato; } else if (s.fase === save.melhorFase) save.melhorAto = Math.max(save.melhorAto, s.ato);
   for (const k of ['chefes', 'mutantes', 'evolucoes', 'baus']) c[k] += s.conta[k];
   c.fusao = Math.max(c.fusao, s.fadaNivel); c.minutos = Math.max(c.minutos, Math.floor(s.t / 60));
   return Object.keys(METAS).map((id) => ({ id, de: antes[id], para: nivelMeta(save, id) })).filter((m) => m.para > m.de);
