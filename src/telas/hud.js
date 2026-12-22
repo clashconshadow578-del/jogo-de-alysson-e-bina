@@ -44,7 +44,7 @@ export function criarHud({ aoPausar, aoPoder }) {
       if (v.chefe !== !!b) { v.chefe = !!b; t.barra.classList.toggle('chefe', !!b); }
       larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.round(s.S.vida)}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }
-      por('fadas', String(s.soldados));
+      por('fadas', num(s.soldados));
       const p = Math.round(s.ult * 100); if (v.p !== p) { v.p = p; t.poder.style.setProperty('--p', p + '%'); t.poder.classList.toggle('pronto', p >= 100); }
     },
   };

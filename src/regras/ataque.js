@@ -27,7 +27,7 @@ export function atacar(s, dt) {
 function fadinhas(s, dt, cad) {
   if (s.soldados <= 0 || (s.soldCd -= dt * 0.8 * cad) > 0) return;
   s.soldCd = Math.max(0, s.soldCd + 1);
-  const q = Math.min(12, s.soldados), larg = 0.6 + Math.sqrt(s.soldados) * 0.3;
+  const q = Math.min(12, s.soldados), larg = 0.6 + Math.sqrt(Math.min(60, s.soldados)) * 0.3;
   const dano = 1.1 * multHeroi(s) * s.S.soldDano * (s.soldados / q);
   for (let i = 0; i < q; i++) {
     const x = s.x + (q === 1 ? 0.9 : (i / (q - 1) * 2 - 1) * larg);

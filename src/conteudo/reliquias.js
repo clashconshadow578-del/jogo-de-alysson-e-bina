@@ -1,5 +1,6 @@
 // Prêmio de chefão e de inimigo de elite. "bonus" soma direto nos atributos;
 // as que não têm bonus são tratadas pelo id dentro de src/regras.
+export const CHANCE_GUARDAR = 0.3; // chance de cada relíquia de chefão ir junto para a próxima partida
 export const RELIQUIAS = {
   polvora: { nome: 'Bolso de Pólvora', desc: '25% de chance do inimigo explodir ao morrer.' },
   vampiro: { nome: 'Dentadura de Vampiro', desc: '4% de chance de curar 1 de vida por abate.' },

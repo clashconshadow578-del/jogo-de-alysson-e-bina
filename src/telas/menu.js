@@ -4,6 +4,7 @@ import { ic } from './icones.js';
 import { num } from './formato.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { CAOS } from '../conteudo/rebirth.js';
+import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { podeRebirth } from '../progresso/progresso.js';
 
 export const carteira = (s) => h('div', { class: 'carteira' }, h('span', { class: 'ouro' }, ic('ouro'), num(s.moedas)), s.rebirths || s.estrelas ? h('span', { class: 'estrelas' }, ic('estrela'), num(s.estrelas)) : null);
@@ -21,6 +22,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
       save.rebirths ? h('div', { class: 'caos' }, h('button', { class: 'redondo', 'aria-label': 'Menos caos', disabled: save.caos <= 0, onclick: () => { save.caos--; salvar(); refaz(); } }, '−'),
         h('span', {}, h('strong', {}, `Caos ${save.caos}`), h('small', {}, save.caos ? `Monstros +${Math.round(save.caos * CAOS.vida * 100)}% de vida, moedas +${Math.round(save.caos * CAOS.ouro * 100)}%` : 'Aumente para ganhar mais moedas')),
         h('button', { class: 'redondo', 'aria-label': 'Mais caos', disabled: save.caos >= save.rebirths, onclick: () => { save.caos++; salvar(); refaz(); } }, '+')) : null,
+      save.reliquias.length ? h('p', { class: 'guardadas' }, save.reliquias.slice(0, 6).map((id) => ic(id)), h('span', {}, save.reliquias.length > 1 ? `${save.reliquias.length} relíquias guardadas para esta partida` : `${RELIQUIAS[save.reliquias[0]].nome} guardada para esta partida`)) : null,
       h('button', { class: 'botao jogar', onclick: () => ir('jogar') }, 'Jogar'),
       h('nav', {},
         h('button', { class: 'botao', onclick: () => ir('loja') }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null),

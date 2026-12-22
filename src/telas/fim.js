@@ -28,11 +28,12 @@ export function telaPausa({ s, continuar, sair }) {
     h('footer', {}, h('button', { class: 'botao jogar', autofocus: true, onclick: continuar }, 'Continuar'), h('button', { class: 'botao fraco', onclick: sair }, 'Desistir e guardar as moedas'))));
 }
 
-export function telaFim({ s, recorde, compraveis, denovo, loja, menu }) {
-  const n = compraveis();
+export function telaFim({ s, recorde, guardadas, compraveis, denovo, loja, menu }) {
+  const n = compraveis(), sorteio = [...s.doChefe].sort((a, b) => guardadas.includes(b) - guardadas.includes(a));
   mostrar(h('section', { class: 'tela caixa fim' },
     h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou na` : 'Você chegou até a'} fase ${s.fase}, ${dadosFase(s).nome}`),
     h('div', { class: 'ganho' }, ic('ouro'), h('b', {}, `+${num(s.moedas)}`), h('small', {}, 'moedas guardadas para sempre')),
-    h('div', { class: 'rolar' }, h('dl', { class: 'dados' }, dado('Tempo', tempo(s.t)), dado('Monstros', num(s.abates)), dado('Nível', s.nivel)), danoPorArma(s)),
+    h('div', { class: 'rolar' }, sorteio.length ? h('ul', { class: 'reliquias sorteio' }, sorteio.map((id) => { const ficou = guardadas.includes(id); return h('li', { class: ficou ? 'ficou' : '' }, ic(id), h('span', {}, h('strong', {}, RELIQUIAS[id].nome), ficou ? 'Vai com você para a próxima partida!' : 'Ficou para trás')); })) : null,
+      h('dl', { class: 'dados' }, dado('Tempo', tempo(s.t)), dado('Monstros', num(s.abates)), dado('Nível', s.nivel)), danoPorArma(s)),
     h('footer', {}, h('button', { class: `botao ${n ? 'jogar' : ''}`, autofocus: !!n, onclick: loja }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null), h('button', { class: `botao ${n ? '' : 'jogar'}`, autofocus: !n, onclick: denovo }, 'Jogar de novo'), h('button', { class: 'botao fraco', onclick: menu }, 'Menu'))));
 }

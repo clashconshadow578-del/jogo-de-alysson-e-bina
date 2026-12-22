@@ -3,7 +3,7 @@ import './estilo/base.css';
 import './estilo/hud.css';
 import './estilo/telas.css';
 import { novaPartida, passo } from './regras/partida.js';
-import { sortearCartas, escolher, sortearReliquias, pegarReliquia } from './regras/cartas.js';
+import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from './regras/cartas.js';
 import { usarPoder } from './regras/ataque.js';
 import { dadosFase, dadosChefe } from './regras/diretor.js';
 import { Cena } from './visual/cena.js';
@@ -17,8 +17,9 @@ import { criarEntrada } from './controle/entrada.js';
 import { ligarAudio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima } from './som/musica.js';
 import { ler, gravar } from './progresso/guardar.js';
-import { novoSave, ganharMoedas, custo } from './progresso/progresso.js';
+import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
 import { LOJA } from './conteudo/loja.js';
+import { RELIQUIAS } from './conteudo/reliquias.js';
 
 const canvas = document.getElementById('jogo');
 const save = ler(), salvar = () => gravar(save);
@@ -49,7 +50,7 @@ const telasFx = {
 const ouvintes = [cena.fx, somFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
 
-function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); hud.faixa(f.nome, `Fase ${s.fase}`); }
+function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); const t = s.fase === 1 ? s.trazidas : []; hud.faixa(f.nome, `Fase ${s.fase}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '')); }
 
 function jogar() {
   ligarAudio(); s = novaPartida({ save, fx }); guardado = 0; folga = 0; modo = 'jogo';
@@ -60,9 +61,10 @@ function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.
 
 function encerrar() { // morreu ou desistiu
   const recorde = s.fase > save.melhorFase && save.partidas > 0;
-  save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase); guardarMoedas();
+  save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase);
+  const guardadas = guardarReliquias(save, s.doChefe); guardarMoedas(); if (guardadas.length) tocar('reliquia');
   entrada.ativo = false; hud.ver(false); modo = 'fim'; clima('menu');
-  telaFim({ s, recorde, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
+  telaFim({ s, recorde, guardadas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
 }
 function pausar() {
   if (modo === 'pausa') { modo = 'jogo'; entrada.ativo = true; mostrar(null); return; }
@@ -78,9 +80,9 @@ function abrirEscolha() {
     const sorteio = () => { const cartas = sortearCartas(s); telaCartas({ cartas, nivel: s.nivel, trocas: s.trocas, aoEscolher: (i) => { tocar('carta'); escolher(s, cartas[i]); voltar(); }, aoTrocar: () => { s.trocas--; tocar('toque'); sorteio(); } }); };
     sorteio();
   } else {
-    const ids = sortearReliquias(s, 3); s.reliquiasPend--;
+    const { ids, doChefe } = proximaReliquia(s);
     if (!ids.length) return voltar();
-    tocar('reliquia'); telaReliquias({ ids, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i]); voltar(); } });
+    tocar('reliquia'); telaReliquias({ ids, doChefe, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i], doChefe); voltar(); } });
   }
 }
 const proximaEscolha = () => { if (s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };

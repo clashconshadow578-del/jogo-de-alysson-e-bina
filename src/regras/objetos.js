@@ -3,7 +3,6 @@ import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
-import { clamp } from './util.js';
 import { curar, multHeroi, recalcular } from './atributos.js';
 import { apanhar, moeda } from './dano.js';
 
@@ -34,9 +33,10 @@ export function sortearObjeto(s) {
 }
 
 export function carregarPortal(s, p, d) {
-  if (p.sobe >= 6) return;
   p.carga += d; p.flash = 1;
-  while (p.carga >= p.meta && p.sobe < 6) { p.carga -= p.meta; p.sobe++; p.v += p.passo; if (p.v === 0) p.v = p.passo; s.fx.portalSubiu(p); }
+  const antes = p.sobe;
+  for (let c; p.carga >= (c = p.meta * RITMO.portal(p.sobe));) { p.carga -= c; p.sobe++; p.v += p.passo; if (p.v === 0) p.v = p.passo; }
+  if (p.sobe > antes) s.fx.portalSubiu(p);
 }
 
 export function baterObjeto(s, p, d) {
@@ -57,7 +57,7 @@ export function moverObjetos(s, dt, vel) {
     if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 8);
     const antes = p.z;
     p.z += (vel + 2) * dt;
-    if (!p.fora && antes < -0.3 && p.z >= -0.3 && Math.abs(s.x - p.x) < p.w + (p.t === 'portal' ? 0.05 : 0.4)) {
+    if (!p.fora && antes < -0.3 && p.z >= -0.3 && Math.abs(s.x - p.x) < p.w + (p.t === 'portal' ? 0.15 : 0.4)) {
       if (p.t === 'portal') passarPortal(s, p);
       else if (p.t !== 'idolo') {
         p.fora = true; s.fx.quebrou(p);
@@ -71,7 +71,7 @@ export function moverObjetos(s, dt, vel) {
 
 export function passarPortal(s, p) {
   for (const o of s.objetos) if (o.par === p.par) o.fora = true;
-  if (p.g === 'sold') { const a = s.soldados; s.soldados = clamp(a + p.v, 0, s.soldMax); if (s.soldados !== a) s.fx.soldado(s.soldados - a); }
+  if (p.g === 'sold') { const a = s.soldados; s.soldados = Math.max(0, a + p.v); if (s.soldados !== a) s.fx.soldado(s.soldados - a); }
   else if (p.g === 'cura') curar(s, p.v);
   else { s.gate[p.g] = Math.max(-0.5, s.gate[p.g] + p.v / 100); recalcular(s); }
   s.fx.portal(p);

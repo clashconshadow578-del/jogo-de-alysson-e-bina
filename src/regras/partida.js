@@ -35,6 +35,9 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);
   s.pendentes = save.arvore.comeco || 0; // cartas esperando escolha
   s.reliquiasPend = 0;                   // relíquias esperando escolha
+  s.reliquiasChefe = 0;                  // quantas dessas são de chefão
+  s.doChefe = [];                        // relíquias de chefão pegas: concorrem a ficar para a próxima
+  s.trazidas = save.reliquias.slice();   // as que ficaram da partida passada
   s.armas = []; s.livros = {}; s.reliquias = {};
   s.slotsArma = 4 + (save.arvore.slotArma || 0);
   s.slotsLivro = 4 + (save.arvore.slotLivro || 0);
@@ -48,6 +51,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX }) {
   addArma(s, 'pistola');
   recalcular(s);
   s.vida = s.S.vida; s.soldados = s.S.soldIni; s.trocas = s.S.trocas;
+  for (const id of s.trazidas) pegarReliquia(s, id);
   if (save.arvore.reliquia) pegarReliquia(s, sortearReliquias(s, 1)[0]);
   return s;
 }

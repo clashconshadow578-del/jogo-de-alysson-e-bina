@@ -27,7 +27,7 @@ export function matarChefe(s) {
   for (let k = 0; k < 10; k++) moeda(s, b.x + (s.rng() - 0.5) * 5, b.z + (s.rng() - 0.5) * 5, premio / 10);
   ganharXp(s, 6 + s.fase * 5);
   curar(s, s.S.vida * 0.35);
-  s.reliquiasPend++;
+  s.reliquiasPend++; s.reliquiasChefe++;
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
   if (s.fase === 5) s.venceu = true;
   s.fx.chefeMorto(b, s.fase);

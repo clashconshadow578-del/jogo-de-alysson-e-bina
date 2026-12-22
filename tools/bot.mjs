@@ -2,10 +2,10 @@
 // Uso: npm run bot -- [partidas] [semente]   (sem semente: roda 3 em paralelo)
 import { execFile } from 'node:child_process';
 import { novaPartida, passo } from '../src/regras/partida.js';
-import { sortearCartas, escolher, sortearReliquias, pegarReliquia } from '../src/regras/cartas.js';
+import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from '../src/regras/cartas.js';
 import { usarPoder } from '../src/regras/ataque.js';
 import { semente } from '../src/regras/util.js';
-import { novoSave, comprar, custo, ganharMoedas, podeRebirth, estrelasDoRebirth, rebirth } from '../src/progresso/progresso.js';
+import { novoSave, comprar, custo, ganharMoedas, podeRebirth, estrelasDoRebirth, rebirth, guardarReliquias } from '../src/progresso/progresso.js';
 import { LOJA } from '../src/conteudo/loja.js';
 import { ARVORE } from '../src/conteudo/rebirth.js';
 
@@ -21,7 +21,7 @@ export function pensar(s) {
     }
     for (const p of s.objetos) {
       if (p.z < -30) continue;
-      const dentro = Math.abs(p.x - x) < p.w + 0.4;
+      const dentro = Math.abs(p.x - x) < p.w + (p.t === 'portal' ? -0.1 : 0.4);
       if (p.t === 'portal') { if (dentro) v += (p.g === 'sold' ? p.v * 2 : p.v * 0.5) * (p.z > -12 ? 2 : 0.6); }
       else if (dentro) v += p.z > -5 && p.t !== 'idolo' ? -25 : p.t === 'bau' ? 9 : 3;
     }
@@ -40,12 +40,12 @@ export function partida(save, rng, limite = 1500) {
   let reacao = 0;
   while (s.modo !== 'fim' && s.t < limite) {
     while (s.pendentes > 0) { const c = sortearCartas(s); c.sort((a, b) => valor(b, s) - valor(a, s)); escolher(s, c[0]); }
-    while (s.reliquiasPend > 0) { s.reliquiasPend--; pegarReliquia(s, sortearReliquias(s, 3)[0]); }
+    while (s.reliquiasPend > 0) { const r = proximaReliquia(s); pegarReliquia(s, r.ids[0], r.doChefe); }
     if ((reacao -= 1 / 40) <= 0) { reacao = 0.18; s.alvo = pensar(s); } // reflexo de gente
     if (s.ult >= 1 && (s.chefe || s.n > 12)) usarPoder(s);
     passo(s, 1 / 40);
   }
-  ganharMoedas(save, s.moedas);
+  ganharMoedas(save, s.moedas); guardarReliquias(save, s.doChefe, rng);
   save.partidas++; save.abates += s.abates; save.melhorFase = Math.max(save.melhorFase, s.fase);
   return s;
 }

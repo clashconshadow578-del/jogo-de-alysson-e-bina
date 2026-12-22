@@ -29,7 +29,8 @@ test/          Testes automáticos
 | Vida e ataques de um chefão | `src/conteudo/chefes/<chefao>.js` |
 | Livros (passivas da partida) | `src/conteudo/livros.js` |
 | Chance e força das raridades | `src/conteudo/raridades.js` |
-| Relíquias | `src/conteudo/reliquias.js` |
+| Relíquias e a chance de guardar uma | `src/conteudo/reliquias.js` |
+| Quanto tiro o portal pede para subir | `src/conteudo/ritmo.js` (`portal`) |
 | Bênçãos de Alysson e Bina | `src/conteudo/bencaos/` |
 | Aparência da Prilili | `src/visual/modelos/prilili.js` |
 | Cor e luz de uma fase | `src/visual/temas.js` |

@@ -30,7 +30,6 @@ export function recalcular(s) {
   const antes = s.S.vida || S.vida;
   s.S = S;
   if (S.vida > antes) s.vida = Math.min(S.vida, s.vida + S.vida - antes);
-  s.soldMax = 40;
 }
 
 export function multHeroi(s) {

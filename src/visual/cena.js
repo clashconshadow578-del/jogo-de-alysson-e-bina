@@ -161,7 +161,8 @@ export class Cena {
         L.arco.poe(p.x, 0, z, 1, 0, 0, 0, 0, 0.7 + r * 0.4, 0.7 + g * 0.4, 0.7 + b * 0.4); L.painel.poe(p.x, 0, z, 1, 0, 0, f, 0, r, g, b, 1 + Math.sin(t * 5 + p.x) * 0.02);
         L.chao.poe(F.risco, p.x, 0.05, z + 0.8, 5, 0, 1, 0.55, r, g, b);
         const pct = p.g === 'dano' || p.g === 'cad' ? '%' : '';
-        L.letras.poe((bom ? '+' : '-') + Math.abs(p.v) + pct, p.x, 1.95, z, (1.55 + p.flash * 0.25) * longe, 1, 1, 1); L.letras.poe(NOME_PORTAL[p.g], p.x, 0.75, z, 0.72 * longe, 1, 1, 1);
+        const txt = (bom ? '+' : '-') + num(Math.abs(p.v)) + pct; // número grande encolhe para caber no portal
+        L.letras.poe(txt, p.x, 1.95, z, (1.55 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1); L.letras.poe(NOME_PORTAL[p.g], p.x, 0.75, z, 0.72 * longe, 1, 1, 1);
         continue;
       }
       const [y, alt] = { bau: [2.4, 1.3], barricada: [2.2, 1.05], barril: [2, 0], idolo: [2.9, 0.95] }[p.t];

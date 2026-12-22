@@ -1,11 +1,13 @@
 // Progresso permanente: moedas, loja, rebirth, recordes. Não depende do navegador.
 import { LOJA } from '../conteudo/loja.js';
 import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
+import { RELIQUIAS, CHANCE_GUARDAR } from '../conteudo/reliquias.js';
 
 export const novoSave = () => ({
   v: 1, moedas: 0, loja: {}, arvore: {}, estrelas: 0, rebirths: 0,
   ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
   melhorFase: 0, partidas: 0, abates: 0, moedasTotal: 0,
+  reliquias: [], // ficaram da última partida e valem na próxima
   bencao: 'alysson', caos: 0, som: true, musica: true, vibrar: true,
 });
 
@@ -17,6 +19,7 @@ export function carregarSave(txt) {
     for (const k in base) if (typeof s[k] === typeof base[k] && s[k] !== null) base[k] = s[k];
     for (const k of ['moedas', 'estrelas', 'rebirths', 'ganhasNaVida', 'chefeNaVida', 'caos'])
       if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
+    base.reliquias = Array.isArray(base.reliquias) ? [...new Set(base.reliquias)].filter((id) => Object.hasOwn(RELIQUIAS, id)) : [];
   } catch { /* save estragado: começa do zero */ }
   return base;
 }
@@ -51,6 +54,12 @@ export function rebirth(s) {
   const guarda = 0.08 * (s.arvore.heranca || 0);
   for (const k in s.loja) s.loja[k] = Math.floor(s.loja[k] * guarda);
   return g;
+}
+
+// Fim da partida: cada relíquia de chefão tem a sua chance. As trazidas da partida anterior já foram usadas.
+export function guardarReliquias(save, doChefe, rng = Math.random) {
+  save.reliquias = doChefe.filter(() => rng() < CHANCE_GUARDAR);
+  return save.reliquias;
 }
 
 export function ganharMoedas(s, n) {

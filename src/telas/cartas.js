@@ -2,7 +2,7 @@
 import { h, mostrar } from './dom.js';
 import { ic } from './icones.js';
 import { RARIDADES } from '../conteudo/raridades.js';
-import { RELIQUIAS } from '../conteudo/reliquias.js';
+import { RELIQUIAS, CHANCE_GUARDAR } from '../conteudo/reliquias.js';
 
 function tela({ titulo, sub, cartas, aoEscolher, extra }) {
   const nasc = performance.now(); let feito = false;
@@ -30,9 +30,9 @@ export function telaCartas({ cartas, nivel, trocas, aoEscolher, aoTrocar }) {
   });
 }
 
-export function telaReliquias({ ids, aoEscolher }) {
+export function telaReliquias({ ids, doChefe, aoEscolher }) {
   tela({
-    titulo: 'Escolha uma relíquia', sub: 'Vale até o fim da partida', aoEscolher,
-    cartas: ids.map((id) => ({ nome: RELIQUIAS[id].nome, icone: id, linhas: [RELIQUIAS[id].desc], classe: 'reliquia', selo: 'Relíquia', rotulo: 'Efeito único' })),
+    titulo: 'Escolha uma relíquia', sub: doChefe ? `${CHANCE_GUARDAR * 100}% de chance de ir com você para a próxima partida` : 'Vale até o fim da partida', aoEscolher,
+    cartas: ids.map((id) => ({ nome: RELIQUIAS[id].nome, icone: id, linhas: [RELIQUIAS[id].desc], classe: 'reliquia', selo: doChefe ? 'Relíquia do chefão' : 'Relíquia', rotulo: 'Efeito único' })),
   });
 }

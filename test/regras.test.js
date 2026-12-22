@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
-import { sortearCartas, escolher, addArma, pegarReliquia, sortearReliquias } from '../src/regras/cartas.js';
+import { sortearCartas, escolher, addArma, pegarReliquia, proximaReliquia, sortearReliquias } from '../src/regras/cartas.js';
 import { usarPoder } from '../src/regras/ataque.js';
 import { inimigo } from '../src/regras/hordas.js';
 import { ferir, apanhar } from '../src/regras/dano.js';
-import { passarPortal } from '../src/regras/objetos.js';
+import { passarPortal, carregarPortal } from '../src/regras/objetos.js';
 import { ATAQUES } from '../src/conteudo/chefes/ataques.js';
 import { ARMAS } from '../src/conteudo/armas/index.js';
 import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
@@ -100,6 +100,29 @@ test('todas as relíquias podem ser pegas e acabam', () => {
 test('portal soma e tira fadinhas, sem ficar negativo', () => {
   const s = nova(); passarPortal(s, { g: 'sold', v: 5, par: 1 }); assert.equal(s.soldados, 5);
   passarPortal(s, { g: 'sold', v: -9, par: 2 }); assert.equal(s.soldados, 0);
+});
+
+test('portal sobe enquanto leva tiro, sem limite, e conta tudo ao atravessar', () => {
+  const s = nova(), p = { t: 'portal', g: 'sold', v: 1, passo: 1, meta: 13, carga: 0, sobe: 0, par: 1 }; let antes = 0;
+  for (let k = 0; k < 6; k++) { for (let i = 0; i < 2000; i++) carregarPortal(s, p, 50); assert.ok(p.v > antes + 20, `parou em ${p.v}`); antes = p.v; }
+  passarPortal(s, p); assert.equal(s.soldados, p.v); assert.ok(p.v > 200);
+});
+
+test('não dá para passar entre os dois portais sem pegar nenhum', () => {
+  for (const x of [0, -0.04, 0.04, 4.3, -4.3]) {
+    const s = nova(); s.proxOnda = s.proxObjeto = 1e9; s.armas = []; s.x = s.alvo = x;
+    for (const lado of [-2.5, 2.5]) s.objetos.push({ id: s.prox++, t: 'portal', g: 'sold', v: 3, passo: 1, meta: 13, carga: 0, sobe: 0, par: 99, x: lado, w: 2.45, z: -3, hp: 0, flash: 0 });
+    rodar(s, 2); assert.equal(s.soldados, 3, `x=${x}`); assert.equal(s.objetos.length, 0);
+  }
+});
+
+test('só relíquia de chefão concorre a ficar, e a guardada já começa valendo', () => {
+  const s = nova(); s.reliquiasPend = 2; s.reliquiasChefe = 1;
+  const a = proximaReliquia(s); assert.equal(a.doChefe, true); pegarReliquia(s, a.ids[0], a.doChefe);
+  const b = proximaReliquia(s); assert.equal(b.doChefe, false); pegarReliquia(s, b.ids[0], b.doChefe);
+  assert.deepEqual(s.doChefe, [a.ids[0]]); assert.equal(s.reliquiasPend, 0);
+  const n = nova({ reliquias: ['halter', 'megafone'] }), limpa = nova();
+  assert.ok(n.reliquias.halter && n.S.dano > limpa.S.dano); assert.equal(n.soldados, 6); assert.deepEqual(n.doChefe, []);
 });
 
 test('partida longa com tudo ligado não estoura nem gera número inválido', () => {

@@ -85,9 +85,17 @@ export function sortearReliquias(s, q) {
   return out;
 }
 
-export function pegarReliquia(s, id) {
+// Próxima relíquia da fila (as de chefão saem primeiro).
+export function proximaReliquia(s) {
+  const doChefe = s.reliquiasChefe > 0;
+  s.reliquiasPend--; if (doChefe) s.reliquiasChefe--;
+  return { ids: sortearReliquias(s, 3), doChefe };
+}
+
+export function pegarReliquia(s, id, doChefe = false) {
   if (!id) return;
   s.reliquias[id] = 1;
-  if (id === 'megafone') s.soldados = Math.min(s.soldMax || 40, s.soldados + 6);
+  if (doChefe) s.doChefe.push(id);
+  if (id === 'megafone') s.soldados += 6;
   recalcular(s);
 }

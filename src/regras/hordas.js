@@ -47,7 +47,7 @@ export function onda(s, qtd) {
 
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + Math.sqrt(s.soldados) * 0.2;
+  const larg = 0.75 + Math.sqrt(Math.min(60, s.soldados)) * 0.2;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
@@ -75,7 +75,7 @@ export function moverInimigos(s, dt, vel) {
       let dor = s.ed[i];
       ehp[i] = 0; s.fx.contato(ex[i], ez[i], tipo);
       if (s.soldados > 0) { // soldado entra na frente
-        const q2 = Math.min(s.soldados, Math.max(1, Math.round(dor / 14)));
+        const q2 = Math.min(s.soldados, Math.max(Math.ceil(s.soldados * 0.03), Math.round(dor / 14)));
         s.soldados -= q2; dor -= q2 * 14; s.fx.soldado(-q2);
       }
       if (dor > 0) apanhar(s, dor);

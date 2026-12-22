@@ -8,7 +8,8 @@ A Prilili corre pela masmorra e atira sozinha. Você só desvia, escolhe o porta
 - **Upgrades** permanentes comprados com moedas.
 - **Cartas** a cada nível: armas, livros e raridades, do comum ao lendário.
 - **5 fases**, cada uma com um chefão. Depois da quinta a masmorra não acaba mais, só piora.
-- **Relíquias** com efeitos únicos ao derrotar chefões.
+- **Portais sem limite**: enquanto leva tiro, o número não para de subir.
+- **Relíquias** com efeitos únicos ao derrotar chefões. Cada relíquia de chefão tem 30% de chance de ir com você para a próxima partida.
 - **Rebirth** a partir do terceiro chefão: zera moedas e upgrades em troca de estrelas, armas novas e bônus para sempre.
 - **Caos**: dificuldade extra que paga mais moedas, liberada depois do rebirth.
 
