@@ -17,7 +17,7 @@ export const familia = (id) => (ARMAS[id].de ? 'chefona' : ARMAS[id].preco ? 'es
 export const fotoArma = (id) => foto('arma', id, 0, { chefona: 3, estelar: 1, comum: 0 }[familia(id)], 'dano');
 const skill = (def, f) => def && h('span', { class: 'mod' }, h('b', {}, def.nome), ` ${typeof def.desc === 'function' ? def.desc(f) : def.desc}`);
 export const numeros = (id, nv) => `Dano ×${br(danoDaArma(id, nv))}, cadência ×${br(ARMAS[id].cad)}`;
-export const ondeCai = (save, id) => { const k = ARMAS[id].de; return `Cai ${k === 'escorpiao' ? 'do Escorpião Rei, que aparece de surpresa do mapa 2 em diante' : `do chefão ${dono(k)}`}. Chance agora: ${pct(chanceDaArma(save.azar[id]))}`; };
+export const ondeCai = (save, id) => { const k = ARMAS[id].de; return `Cai ${k === 'escorpiao' ? 'do Escorpião Rei, que aparece de surpresa do mapa 2 em diante' : `do chefão ${dono(k)}`}. Chance agora: ${br(chanceDaArma(save.azar[id]) * 100, 1)}%`; };
 const ESTRELA = (n) => h('span', { class: 'preco estrelas' }, ic('estrela'), num(n));
 
 function cartao({ id, classe, usa, trava, medalha, titulo, textos, estado, da, clique }) {

@@ -7,7 +7,7 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
 - **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
-- **20 armas iniciais**, cada uma com tiro, som e skill próprios: a Pistolinha, 8 exclusivas da loja de estrelas (na tela Rebirth) e 11 que só caem de chefão, como o Tentáculo do Polvo e o Lança-Teia. A chance é de 10% por chefão vencido e sobe 4 pontos cada vez que não cai. Repetida sobe o nível da arma.
+- **20 armas iniciais**, cada uma com tiro, som e skill próprios: a Pistolinha, 8 exclusivas da loja de estrelas (na tela Rebirth) e 11 que só caem de chefão, como o Tentáculo do Polvo e o Lança-Teia. A chance é de 2% por chefão vencido e sobe meio ponto cada vez que não cai. Repetida sobe o nível da arma.
 - **Escorpião Rei**: aparece de surpresa do mapa 2 em diante, e só ele carrega a cauda venenosa.
 - **9 personagens** para escolher, cada uma com poder, asas e voz: umas se ganham vencendo mapas, outras se compram com estrelas.
 - **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.

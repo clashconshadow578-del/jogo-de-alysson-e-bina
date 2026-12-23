@@ -15,5 +15,5 @@ export const forcaDaSkill = (nv) => 1 + NIVEL.skill * (nv - 1);
 export const precoDaArma = (id, nv) => Math.round(ARMAS[id].preco * NIVEL.cresce ** nv); // nv = o que você já tem
 
 // chance de cair quando o dono morre. Cada vez que não cai, a próxima fica mais fácil
-export const QUEDA = { chance: 0.1, azar: 0.04, sorte: 0.4, teto: 0.6 };
+export const QUEDA = { chance: 0.02, azar: 0.005, sorte: 0.4, teto: 0.25 };
 export const chanceDaArma = (azar = 0, sorte = 0) => Math.min(QUEDA.teto, (QUEDA.chance + QUEDA.azar * azar) * (1 + QUEDA.sorte * Math.min(1, sorte)));

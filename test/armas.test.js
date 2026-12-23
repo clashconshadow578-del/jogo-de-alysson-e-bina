@@ -51,7 +51,7 @@ test('nível da arma aumenta dano e skill; loja cobra estrelas e para no máximo
 
 test('cada chefão tem a sua arma, com chance baixa que sobe quando não cai', () => {
   for (const c of CHEFES) assert.ok(TROFEUS[ARMA_DE[c.id]], c.id); assert.ok(TROFEUS[ARMA_DE.escorpiao]);
-  assert.ok(QUEDA.chance <= 0.12); assert.ok(chanceDaArma(5) > chanceDaArma(0)); assert.ok(chanceDaArma(1e3, 9) <= QUEDA.teto);
+  assert.ok(QUEDA.chance <= 0.02); assert.ok(chanceDaArma(5) > chanceDaArma(0)); assert.ok(chanceDaArma(1e3, 9) <= QUEDA.teto);
   const s = com('pistolinha'); s.rng = () => 0.999; assert.equal(sortearArma(s, 'polvo'), null); assert.equal(s.save.azar.tentaculo, 1); s.rng = () => 0; assert.equal(sortearArma(s, 'polvo'), 'tentaculo'); assert.deepEqual(s.armasPend, ['tentaculo']); assert.equal(s.save.azar.tentaculo, 0);
   const r = com('pistolinha'); r.fase = 6; r.ato = 5; entrarChefe(r); r.rng = () => 0; matarChefe(r); assert.deepEqual(r.armasPend, ['tentaculo']);
   const save = novoSave(); assert.equal(receberArma(save, 'tentaculo').tipo, 'nova'); assert.deepEqual(receberArma(save, 'tentaculo'), { tipo: 'repetida', nivel: 2 });
