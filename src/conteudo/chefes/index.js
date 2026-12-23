@@ -1,4 +1,5 @@
 // Um chefão por mapa, na mesma ordem de conteudo/fases.js. Os ataques disponíveis estão em ataques.js.
+// Cada arquivo tem: nome e título, tamanho, ataques comuns, a mecânica única (unica), as falas e o canto. O modelo 3D fica em visual/modelos/chefes/.
 // A vida de cada fase está em conteudo/ritmo.js (hpChefe); um chefão pode ter "vida: 1.2" para ser mais duro que o normal.
 import caveirao from './caveirao.js';
 import siri from './siri.js';

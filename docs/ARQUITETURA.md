@@ -37,7 +37,11 @@ test/          Testes automáticos
 | Conta de dano, cadência e peso | `src/regras/arma.js` |
 | Fogo, catapora e eco | `src/regras/estados.js` |
 | Vida, velocidade ou dano de um monstro | `src/conteudo/inimigos/<monstro>.js` |
-| Vida e ataques de um chefão | `src/conteudo/chefes/<chefao>.js` |
+| Ataques, falas, canto e mecânica única de um chefão | `src/conteudo/chefes/<chefao>.js` |
+| Tempo das etapas do chefão e de ele chegar na Prilili | `LUTA` em `src/regras/chefe.js` |
+| Quanto dói encostar em alguém (vida bate com vida) | `src/regras/trombada.js` |
+| Quanto a armadura segura | `defesa` em `src/regras/dano.js` |
+| Runas de aguentar que o portão costuma oferecer | `CORPO` em `src/conteudo/runas/drama.js` |
 | Livros (passivas da partida) | `src/conteudo/livros.js` |
 | Chance e força das raridades | `src/conteudo/raridades.js` |
 | Relíquias e a chance de guardar uma | `src/conteudo/reliquias.js` |
@@ -81,7 +85,7 @@ Toda runa precisa de `joia`, a joia única: nome, descrição e o que muda. Falt
 
 **Monstro.** Copie um arquivo de `src/conteudo/inimigos/`, coloque no **fim** da lista do `index.js` e crie o modelo com o mesmo `id` em `src/visual/modelos/inimigos.js`.
 
-**Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, coloque na lista e crie o modelo em `src/visual/modelos/chefes.js`. Cada chefão corresponde a um mapa, na mesma ordem.
+**Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, escreva `falas`, `canto` e `unica` (a mecânica: `comecar` e `mover`, que devolve true quando acaba), coloque na lista, crie o modelo em `src/visual/modelos/chefes/<chefao>.js` e dê uma voz a ele em `VOZES`, em `src/som/vozchefe.js`. Se a mecânica precisa de algo desenhado, crie um método com o nome dele em `src/visual/chefao.js`. Cada chefão corresponde a um mapa, na mesma ordem.
 
 **Mapa.** Uma linha em `src/conteudo/fases.js` (monstros e 5 nomes de ato), uma em `src/visual/temas.js` e uma trilha em `src/som/trilhas.js`, com o mesmo `id`. Se for a céu aberto, também um bloco em `src/visual/mundos/index.js`.
 

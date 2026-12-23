@@ -12,6 +12,6 @@ export const carestia = (f) => fluxo(f) / fluxo(1);
 export const TRECOS = {
   rolima: { nome: 'Carrinho de Rolimã', desc: 'Tira 30 de peso da arma.', soma: { peso: -30 } },
   balanca: { nome: 'Balança da Feira', desc: 'Cristal guardado vira dano: quanto mais você junta, mais forte (até +60%).' },
-  coxinha: { nome: 'Coxinha', desc: '+35 de vida máxima e enche a vida toda.', soma: { vida: 35 } },
+  coxinha: { nome: 'Coxinha', desc: 'Vida máxima ×1,35 e enche a vida toda.', soma: { mvida: 0.35 } },
   dadinho: { nome: 'Dadinho', desc: '+2 sorteios de runa.' },
 };

@@ -12,6 +12,8 @@ import { RARIDADES } from '../conteudo/raridades.js';
 import { dadosFase } from '../regras/diretor.js';
 import { totalRunas } from '../regras/runas.js';
 import { danoTiro, cadencia } from '../regras/arma.js';
+import { defesa } from '../regras/dano.js';
+import { INIMIGOS } from '../conteudo/inimigos/index.js';
 
 // quanto cada runa bateu. s.danos[0] é o tiro puro, 126 é magia de item, e o resto é o número da runa
 function danoPorRuna(s) {
@@ -29,7 +31,7 @@ export function telaPausa({ s, continuar, sair }) {
   mostrar(h('section', { class: 'tela caixa' }, h('h2', {}, 'Pausado'),
     h('div', { class: 'rolar' },
       h('p', { class: 'arma-nome' }, nomeDaArma(totalRunas(s))),
-      h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Armadura', num(S.arm)), dado('Sorte', pct(S.sorte))),
+      h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Vida máxima', num(S.vida)), dado('Armadura', `${num(S.arm)} (segura ${pct(1 - defesa(s))})`), dado('Sorte', pct(S.sorte))),
       s.lista.length ? h('ul', { class: 'reliquias runas' }, [...s.lista].sort((a, b) => b.n - a.n).map(ficha)) : null, danoPorRuna(s),
       Object.keys(s.livros).length ? h('p', { class: 'nota' }, Object.keys(s.livros).map((id) => `${LIVROS[id].nome} ${s.livros[id].nivel}`).join(', ')) : null,
       Object.keys(s.save.equip).length ? h('p', { class: 'nota' }, 'Vestindo: ' + Object.values(s.save.equip).map((id) => `${ITENS[id].nome}${s.save.itemNivel[id] ? ` +${s.save.itemNivel[id]}` : ''} (${RARIDADES[s.save.itens[id]].nome.toLowerCase()})`).join(', ')) : null,
@@ -37,10 +39,16 @@ export function telaPausa({ s, continuar, sair }) {
     h('footer', {}, h('button', { class: 'botao jogar', autofocus: true, onclick: continuar }, 'Continuar'), h('button', { class: 'botao fraco', onclick: sair }, 'Desistir e guardar as moedas'))));
 }
 
+// quem trombou, com quanta vida, e quanta ela ainda tinha: é assim que o jogador descobre o que melhorar
+function motivo(s) {
+  const c = s.causa; if (!c) return null; const seg = Math.round((1 - defesa(s)) * 100);
+  return h('p', { class: 'motivo' }, ic('vida'), h('span', {}, h('b', {}, typeof c.quem === 'number' ? INIMIGOS[c.quem].nome : c.quem), ' encostou com ', h('b', {}, num(Math.ceil(c.vida))), ' de vida', seg >= 3 ? ` (sua armadura segurou ${seg}%)` : '', '. Você tinha ', h('b', {}, num(Math.ceil(c.tinha))), '.'));
+}
+
 export function telaFim({ s, recorde, guardadas, metas, compraveis, denovo, loja, menu }) {
   const n = compraveis(), sorteio = [...s.doChefe].sort((a, b) => guardadas.includes(b) - guardadas.includes(a));
   mostrar(h('section', { class: 'tela caixa fim' },
-    h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou no` : 'Você chegou até o'} ato ${s.ato} do mapa ${s.fase}, ${dadosFase(s).nome}`),
+    h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou no` : 'Você chegou até o'} ato ${s.ato} do mapa ${s.fase}, ${dadosFase(s).nome}`), s.chefe ? h('p', { class: 'deboche' }, `“${s.chefe.d.falas.mata}”`) : null, motivo(s),
     h('div', { class: 'ganho' }, ic('ouro'), h('b', {}, `+${num(s.moedas)}`), h('small', {}, 'moedas guardadas para sempre')),
     h('div', { class: 'rolar' },
       metas.length ? h('ul', { class: 'reliquias sorteio' }, metas.map((m) => h('li', { class: 'ficou' }, ic('trofeu'), h('span', {}, h('strong', {}, `Meta batida: ${METAS[m.id].nome} ${m.para}`), `${pctMeta(m.para - m.de)} de dano e moedas para sempre`)))) : null,

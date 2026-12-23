@@ -12,7 +12,7 @@ export default {
         sempre(s, dt, f) { if (!s.n || !cada(s, 'segredo_cabeca', dt, 9)) return; s.congela = Math.max(s.congela, 0.6 * f); s.fx.magia('segredo_cabeca', s.x, 0); } },
     },
     corpo: {
-      nome: 'Pijama da Soneca', stats: [['vida', 24], ['regen', 0.3], ['arm', 1]],
+      nome: 'Pijama da Soneca', stats: [['vida', 0.24], ['regen', 0.3], ['arm', 1]],
       mod: { nome: 'Soneca Boa', desc: (f) => `4 segundos sem apanhar e ela recupera ${f}% da vida por segundo`,
         sempre(s, dt, f) {
           if (s.sonecaR !== s.recebido) { s.sonecaR = s.recebido; s.sonecaT = 0; }

@@ -1,5 +1,5 @@
 // O portal grande de runas: vem no começo de cada ato, uma runa por faixa. Passou pela faixa, encaixou a runa.
-import { RUNAS, liberada } from '../conteudo/runas/index.js';
+import { RUNAS, CORPO, liberada } from '../conteudo/runas/index.js';
 import { PISTA } from '../conteudo/fases.js';
 import { recalcular } from './atributos.js';
 
@@ -36,10 +36,16 @@ export function encaixarJoia(s, id) {
 export const semJoia = (s) => s.lista.filter((r) => !r.joia);
 export const totalRunas = (s) => s.lista.reduce((t, r) => t + r.n, 0);
 
-export function abrirPortao(s) { s.escolha = { ops: sortearRunas(s, faixas(s)), z: PORTAO.nasce, pressa: false, id: s.prox++ }; s.fx.portao(); }
+// a escolha de cada portão: ficar mais forte ou aguentar mais. Quase sempre vem pelo menos uma runa de cada lado
+export function opcoes(s) {
+  const ops = sortearRunas(s, faixas(s)), eCorpo = (o) => CORPO.includes(o.id);
+  if (s.lista.length && !ops.some(eCorpo) && s.rng() < 0.75) ops[Math.floor(s.rng() * ops.length)] = { id: CORPO[Math.floor(s.rng() * CORPO.length)], q: 1 };
+  return ops;
+}
+export function abrirPortao(s) { s.escolha = { ops: opcoes(s), z: PORTAO.nasce, pressa: false, id: s.prox++ }; s.fx.portao(); }
 export function trocarRunas(s) {
   if (s.trocas <= 0 || !s.escolha) return false;
-  s.trocas--; s.escolha.ops = sortearRunas(s, faixas(s)); s.escolha.z = Math.min(s.escolha.z, PORTAO.para); s.escolha.pressa = false; s.fx.sorteou(); return true;
+  s.trocas--; s.escolha.ops = opcoes(s); s.escolha.z = Math.min(s.escolha.z, PORTAO.para); s.escolha.pressa = false; s.fx.sorteou(); return true;
 }
 // devolve true enquanto ainda tem portão para passar
 export function moverPortao(s, dt) {

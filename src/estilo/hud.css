@@ -69,3 +69,29 @@
   .sobre { top: calc(78px + var(--cima)); width: 200px; min-height: 0; gap: 7px; padding: 8px 10px 10px; } .sobre strong { font-size: 22px; } .sobre p { font-size: 15px; } .acoes .botao { min-height: 38px; font-size: 17px; } .itens { grid-template-rows: repeat(4, auto); } .itens.muitos { grid-template-rows: repeat(6, auto); }
 }
 .faixa.segredo strong { color: #ff9ee6; text-shadow: 0 0 18px #b04aff; }
+/* ---------- chefão ---------- */
+.barra.chefe { position: relative; box-shadow: 0 0 0 2px rgb(0 0 0 / .45), 0 0 22px rgb(232 51 74 / .55); }
+.barra.chefe::after { content: ''; position: absolute; inset: 3px; background: linear-gradient(90deg, transparent calc(33.33% - 2px), #14060c 0 calc(33.33% + 1px), transparent 0 calc(66.66% - 2px), #14060c 0 calc(66.66% + 1px), transparent 0); }
+.barra.chefe.fraco b { background: linear-gradient(#fff3a8, #ffb02e); }
+/* a vida que falta nele, que é também o que ele tira de você se encostar: vermelha = mais do que você aguenta */
+.barra em { display: none; } .barra.chefe em { display: grid; place-items: center; position: absolute; inset: 0; z-index: 1; font-family: inherit; font-size: 17px; font-weight: 800; font-style: normal; line-height: 1; color: #fff; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
+.barra.chefe.mata em { color: #ffd0d5; }
+.no-chefe .topo .fase { font: 800 27px/1 var(--titulo); color: #ff9aa6; text-shadow: 0 0 14px rgb(232 51 74 / .9), 0 2px 0 #000; }
+.no-chefe .faixa { top: 37%; } .faixa.unica strong { color: #ffd23c; } .no-chefe .linha-atos .atos { visibility: hidden; }
+.palco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cine i { position: absolute; left: 0; right: 0; height: 11%; background: #000; transition: transform .7s cubic-bezier(.2, .8, .2, 1); } .cine i:first-child { top: 0; transform: translateY(-101%); } .cine i:last-child { bottom: 0; transform: translateY(101%); } .cine.on i { transform: none; }
+.placa { position: absolute; left: 0; right: 0; bottom: 21%; text-align: center; opacity: 0; } .placa strong { display: block; font: 800 clamp(54px, 15.5vw, 128px)/.86 var(--titulo); color: #fff; text-shadow: 0 0 12px var(--c), 0 0 46px var(--c), 0 5px 0 #000; } .placa span { display: block; margin-top: 10px; font-size: clamp(21px, 5vw, 32px); font-weight: 800; letter-spacing: .02em; color: var(--c); text-shadow: 0 2px 8px #000, 0 0 2px #000; }
+.placa.on { animation: placa 3.4s both; } @keyframes placa { 0% { opacity: 0; transform: scale(2.3); filter: blur(12px); } 9% { opacity: 1; transform: scale(1); filter: none; } 80% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.08); } }
+.fala { position: absolute; top: calc(112px + var(--cima)); left: 14px; right: 14px; text-align: center; opacity: 0; font: 800 clamp(30px, 7.6vw, 58px)/1.02 var(--titulo); color: #fff; text-shadow: 0 0 10px var(--c, red), 0 0 30px var(--c, red), 0 3px 0 #000, 0 0 3px #000; transition: opacity .35s; text-wrap: balance; }
+.fala.on { opacity: 1; } .fala .pal { display: inline-block; white-space: nowrap; margin: 0 .13em; } .fala b { display: inline-block; font-weight: 800; opacity: 0; animation: letra .3s calc(var(--k) * 45ms) forwards, treme .13s calc(var(--k) * -31ms) infinite alternate; }
+@keyframes letra { from { opacity: 0; filter: blur(7px); } to { opacity: 1; filter: none; } } @keyframes treme { from { transform: translate(-.6px, .8px) rotate(-1.1deg); } to { transform: translate(.8px, -.8px) rotate(1.1deg); } }
+.fala.entra, .fala.furia, .fala.volta { font-size: clamp(36px, 9.4vw, 74px); } .fala.cai { opacity: .9; }
+.fala.canto { color: var(--c); text-shadow: 0 0 3px #000, 0 3px 0 #000, 0 0 26px var(--c); font-size: clamp(32px, 8vw, 62px); } .fala.canto b { animation: letra .4s calc(var(--k) * 60ms) forwards, onda 1.5s calc(var(--k) * -110ms) infinite ease-in-out; } @keyframes onda { 50% { transform: translateY(-7px); } }
+.olhar { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; text-align: center; } .olhar strong { position: absolute; left: 0; right: 0; top: 50%; font: 800 clamp(30px, 8vw, 60px)/1 var(--titulo); text-shadow: 0 3px 0 #000, 0 0 26px #ff1a3a; } .olhar.o1 { opacity: 1; background: radial-gradient(ellipse, transparent 55%, rgb(120 0 20 / .35)); }
+.olhar.o2 { opacity: 1; background: radial-gradient(ellipse, transparent 38%, rgb(200 0 30 / .55)); } .olhar.o2 strong { font-size: clamp(48px, 13vw, 104px); color: #ff5a6c; animation: treme .07s infinite alternate; }
+.tinta { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; } .tinta.on { opacity: 1; transition: opacity .12s; } .tinta i { position: absolute; width: 44vmin; height: 36vmin; border-radius: 47% 53% 38% 62% / 55% 42% 58% 45%; background: radial-gradient(ellipse at 40% 35%, #2b1538, #0b0510 62%); left: calc(var(--i) * 15.5% - 12%); top: calc(16% + mod(var(--i) * 37, 46) * 1%); rotate: calc(var(--i) * 52deg); scale: calc(.62 + mod(var(--i) * 3, 5) * .11); opacity: .9; }
+.tinta i::after { content: ''; position: absolute; left: 44%; top: 78%; width: 13%; height: 70%; border-radius: 0 0 50% 50%; background: #0b0510; }
+@media (max-height: 560px) and (orientation: landscape) { .fala { top: calc(72px + var(--cima)); font-size: 30px; } .fala.entra, .fala.furia, .fala.volta, .fala.canto { font-size: 36px; } .placa { bottom: 14%; } .placa strong { font-size: 74px; } .no-chefe .topo .fase { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .fala b, .olhar.o2 strong { animation: letra .2s forwards; } }
+/* celular deitado: o aviso do golpe fica pequeno e em cima, para não tapar a luta */
+@media (max-height: 480px) { .no-chefe .faixa { top: 74px; padding-block: 3px; } .no-chefe .faixa strong { font-size: 26px; } .no-chefe .faixa span { font-size: 16px; } }

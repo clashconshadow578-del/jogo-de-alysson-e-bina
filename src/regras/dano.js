@@ -5,7 +5,7 @@ import { respiro } from './pressao.js';
 import { CAPANGA } from '../conteudo/atos.js';
 import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
-import { matarChefe } from './chefe.js';
+import { defender, perderVida, falar } from './chefe.js';
 import { curar } from './atributos.js';
 import { baterObjeto } from './objetos.js';
 import { cadaMutacao } from './mutar.js';
@@ -35,15 +35,15 @@ export function ferir(s, i, dano, w, crit = true) {
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
   if (!chefe && w < SEC) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
   if (d?.defender) dano = d.defender(s, i, dano, w);
+  if (chefe && !(dano = defender(s, dano))) return;
   const hp = chefe ? s.chefe.hp : s.ehp[i], real = Math.min(hp, dano);
   s.danoTotal += real; s.dpsAc += real;
   s.danos[w & 127] += real;
   if (s.A.eco && w < SEC) { const q = chefe ? s.eeco.length - 1 : i; s.eeco[q] += real * s.A.eco; if (s.eecoT[q] <= 0) s.eecoT[q] = s.A.ecoT; }
   if (chefe) {
     const b = s.chefe;
-    b.hp -= dano; b.flash = 1;
-    s.fx.acerto(b.x + (s.rng() - 0.5) * b.r * 1.6, 2.5 + s.rng() * 2, b.z + b.r * 0.6, dano, c, w);
-    if (b.hp <= 0) matarChefe(s);
+    s.fx.acerto(b.x + (s.rng() - 0.5) * b.r * 1.6, 3.5 + s.rng() * 4, b.z + b.r * 0.6, dano, c, w);
+    perderVida(s, dano);
     return;
   }
   s.ehp[i] -= dano; s.eflash[i] = 1;
@@ -61,7 +61,7 @@ export function matar(s, i) {
   moeda(s, x, z, elite ? ELITE.moedas : d.moedas || (porco ? 5 : mut ? PREMIO_MUTANTE : 1));
   ganharXp(s, elite ? ELITE.xp : (d.xp || 1) * (mut ? PREMIO_MUTANTE : 1));
   if (s.ultAtivo <= 0) s.ult = Math.min(1, s.ult + (0.022 / (1 + s.fase * 0.25)) * (1 + s.S.ult) * (elite ? 6 : 1));
-  if (s.reliquias.vampiro && s.rng() < 0.04) { curar(s, 1); s.fx.reliquia('vampiro', x, z); }
+  if (s.reliquias.vampiro && s.rng() < 0.04) { curar(s, s.S.vida * 0.01); s.fx.reliquia('vampiro', x, z); }
   s.ultMorte = s.t;
   s.fx.morte(tipo, x, z, elite, s.eesc[i]);
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
@@ -85,21 +85,25 @@ export function explodir(s, x, z, r, dano, w) {
   for (const p of s.objetos) if (p.hp > 0 && Math.abs(p.z - z) < r && Math.abs(p.x - x) < r + p.w) baterObjeto(s, p, dano);
 }
 
+// Armadura corta uma parte de todo golpe: 5 pontos seguram 20%, 20 pontos seguram metade, e nunca chega a segurar tudo.
+export const defesa = (s) => 20 / (20 + s.S.arm);
+// Devolve quanta vida ela perdeu de verdade
 export function apanhar(s, d) {
-  if (s.modo === 'fim' || s.modo === 'vitoria') return;
-  if (s.reliquias.escudo && s.escudoCd <= 0) { s.escudoCd = 8; s.fx.bloqueio(); return; }
+  if (s.modo === 'fim' || s.modo === 'vitoria') return 0;
+  if (s.reliquias.escudo && s.escudoCd <= 0) { s.escudoCd = 8; s.fx.bloqueio(); return 0; }
   if (s.reliquias.colete) d *= 0.8;
-  for (const { mod, f } of s.modApanhar) if ((d = mod.apanhar(s, d, f)) <= 0) return;
-  d = Math.max(1, d - s.S.arm);
+  for (const { mod, f } of s.modApanhar) if ((d = mod.apanhar(s, d, f)) <= 0) return 0;
+  d = Math.max(1, d * defesa(s));
   s.vida -= d; s.recebido += d; respiro(s, d);
-  s.fx.dor(d);
+  s.fx.dor(d, d / s.S.vida);
   for (const r of s.rApanhar) r.def.apanhar(s, d, r);
   if (s.vida <= 0) {
     if (s.reliquias.fenix && !s.fenixUsada) {
       s.fenixUsada = true; s.vida = s.S.vida * 0.5; s.tn = 0;
       explodir(s, s.x, -4, 12, 20 * danoTiro(s), 254); s.fx.fenix();
-    } else { s.vida = 0; s.modo = 'fim'; s.fx.fim(); }
+    } else { s.vida = 0; s.modo = 'fim'; if (s.chefe) falar(s, 'mata'); s.fx.fim(); }
   }
+  return d;
 }
 
 export function moeda(s, x, z, n) {

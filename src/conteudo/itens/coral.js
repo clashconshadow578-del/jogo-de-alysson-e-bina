@@ -10,7 +10,7 @@ export default {
         sempre(s, dt, f) { if (!s.n || !cada(s, 'coral_cabeca', dt, 6)) return; s.fx.magia('coral_cabeca', s.x, -7); emVolta(s, s.x, -8, 7, (i) => { s.ekz[i] -= (s.eelite[i] ? 6 : 14) + 3 * f; s.elento[i] = Math.max(s.elento[i], 0.6 + 0.2 * f); }); } },
     },
     corpo: {
-      nome: 'Escafandro', stats: [['vida', 18], ['arm', 0.9], ['regen', 0.2]],
+      nome: 'Escafandro', stats: [['vida', 0.18], ['arm', 0.9], ['regen', 0.2]],
       mod: { nome: 'Bolha de Ar', desc: (f) => `Uma bolha segura um golpe inteiro e volta em ${16 - 2 * f} segundos`,
         sempre(s, dt) { if (s.bolhaCd > 0) s.bolhaCd -= dt; s.bolha = !(s.bolhaCd > 0); },
         apanhar(s, d, f) { if (s.bolhaCd > 0) return d; s.bolhaCd = 16 - 2 * f; s.bolha = false; s.fx.magia('coral_corpo', s.x, 0); return 0; } },

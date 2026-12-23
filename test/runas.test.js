@@ -16,7 +16,7 @@ import { JOIAS } from '../src/conteudo/joias.js';
 import { TRECOS } from '../src/conteudo/lojinha.js';
 import { NOMES_ARMA, nivelArma } from '../src/conteudo/arma.js';
 import { novoSave, carregarSave } from '../src/progresso/progresso.js';
-import { correr, calar, dar, semTela } from '../tools/ajuda-testes.js';
+import { correr, calar, dar, semTela, forte } from '../tools/ajuda-testes.js';
 
 const crua = (extra = {}, sd = 1) => novaPartida({ save: { ...novoSave(), ...extra }, rng: semente(sd) });
 const nova = (extra, sd) => { const s = correr(crua(extra, sd)); s.proxOnda = s.proxObjeto = 1e9; return s; };
@@ -54,7 +54,7 @@ test('peso: atrasa o tiro, repetida pesa metade, e a Broca tira o peso do Fura-F
 
 test('toda joia única melhora a arma de verdade', () => {
   const mede = (id, joia) => {
-    const s = nova({}, 7); dar(s, id, 2, joia); dar(s, 'porrada', 2); let fora = 0; s.fx = new Proxy({}, { get: () => () => { fora++; } });
+    const s = nova(forte(novoSave()), 7); dar(s, id, 2, joia); dar(s, 'porrada', 2); let fora = 0; s.fx = new Proxy({}, { get: () => () => { fora++; } });
     anda(s, 22, (q) => {
       if (q % 90 === 0) apanhar(s, 12); s.vida = q % 200 < 120 ? s.S.vida : s.S.vida * 0.5; if (q % 500 === 499) { s.ultAtivo = 5 * (s.runas.surto?.joia ? 1.6 : 1); }
       while (s.n < 46) { const i = inimigo(s, 0, (s.rng() * 2 - 1) * 4, -4 - s.rng() * 18, 0, 0); s.ehp[i] = s.emax[i] = 60 + s.rng() * 90; s.ev[i] = -3; }
@@ -88,7 +88,7 @@ test('dramas: Troco devolve a pancada, Sangue nos Olhos acelera, Chilique e Coto
 
 test('joias comuns: uma a cada nível, somam, e as do porta-joias já começam valendo', () => {
   const s = nova(), S0 = { ...s.S }; for (let i = 0; i < 400; i++) ferir(s, alvo(s, 0, -9, 1), 9, 0); assert.ok(s.nivel > 5); assert.equal(Object.values(s.joias).reduce((a, j) => a + j.q, 0), s.nivel - 1);
-  for (const id in s.joias) assert.ok(s.S[id] > S0[id], id); assert.deepEqual(Object.keys(JOIAS).sort(), ['arm', 'cad', 'dano', 'regen', 'ult']);
+  for (const id in s.joias) assert.ok(s.S[id] > S0[id], id); assert.deepEqual(Object.keys(JOIAS).sort(), ['arm', 'cad', 'dano', 'regen', 'ult', 'vida']);
   const c = nova({ loja: { joia: 2 } }); assert.deepEqual([c.joias.dano.q, c.joias.cad.q], [2, 2]); assert.ok(c.S.dano > nova().S.dano);
 });
 

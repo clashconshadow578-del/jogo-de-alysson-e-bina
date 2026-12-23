@@ -6,14 +6,17 @@ A Prilili corre pelos mapas e atira sozinha. Você desvia, escolhe a faixa e mon
 
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
-- **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 37, e a mesma runa soma quantas vezes você pegar.
+- **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
 - **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.
-- **Joias comuns** a cada nível, em cinco cores: dano, cadência, armadura, vida por segundo e especial.
+- **Joias comuns** a cada nível, em seis cores: dano, vida máxima, cadência, armadura, vida por segundo e especial.
+- **Vida bate com vida**: o número em cima do monstro é o que ele tira de você se encostar. Vermelho quer dizer que é mais do que você aguenta. Só armadura desconta, e a sua vida só cresce pelo que você escolher: loja, runas, portais, livros e itens.
+- **Todo monstro desce reto.** Dá para sair da frente, menos do chefão.
 - **Joias únicas**: cada runa tem uma, que muda o jeito dela funcionar e o visual da peça.
 - **Lojinha** entre atos, paga com cristais que só valem naquela partida.
 - **Baús** com roleta de 1, 3 ou 5 prêmios, e presentes que caem no chão: frango cura, relógio congela, rosário limpa a tela.
 - **10 mapas de 5 atos**: catacumba, praia, caverna de cogumelos, reino das nuvens, fornalha, fundo do mar, ruínas, terra dos doces, cripta gelada e espaço. A luz muda a cada ato, quatro capangas fecham os atos e o chefão espera no quinto. Depois do décimo a jornada não acaba mais, só piora.
 - **Perigo**: se a horda morre longe demais, ela fica mais brava, mais rápida e mais cheia, e paga mais moedas. Se ela chega perto ou machuca a Prilili, acalma. O número ao lado da chama, no alto da tela, mostra o nível.
+- **Chefões gigantes**, um por mapa: cada um com voz, falas, um canto, três etapas e uma mecânica que só ele tem. Ele vem descendo o corredor, e se chegar em você, a vida que falta nele sai da sua.
 - **Ninguém morre escondido**: as armas só alcançam quem já apareceu na tela.
 - **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
 - **Runas e itens secretos**: quatro runas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.

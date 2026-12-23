@@ -3,7 +3,7 @@
 export const CHANCE_GUARDAR = 0.3; // chance de cada relíquia de chefão ir junto para a próxima partida
 export const RELIQUIAS = {
   polvora: { nome: 'Bolso de Pólvora', desc: '25% de chance do inimigo explodir ao morrer.' },
-  vampiro: { nome: 'Dentadura de Vampiro', desc: '4% de chance de curar 1 de vida por abate.' },
+  vampiro: { nome: 'Dentadura de Vampiro', desc: '4% de chance de curar 1% da vida por abate.' },
   fenix: { nome: 'Pena de Fênix', desc: 'Volta à vida uma vez, com metade da vida.' },
   porquinho: { nome: 'Porquinho Gordo', desc: '8% de chance do inimigo soltar 5 moedas.' },
   dado: { nome: 'Dado Viciado', desc: '+50% de sorte.', bonus: { sorte: 0.5 } },

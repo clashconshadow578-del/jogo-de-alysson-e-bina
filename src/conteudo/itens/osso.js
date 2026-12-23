@@ -10,7 +10,7 @@ export default {
         sempre(s, dt, f) { if (!cada(s, 'osso_cabeca', dt, 5)) return; const i = maisForte(s); if (i < 0) return; s.fx.magia('osso_cabeca', s.ex[i], s.ez[i]); bater(s, i, 26 * f); } },
     },
     corpo: {
-      nome: 'Costelinha', stats: [['vida', 12], ['arm', 0.8], ['regen', 0.15]],
+      nome: 'Costelinha', stats: [['vida', 0.12], ['arm', 0.8], ['regen', 0.15]],
       mod: { nome: 'Osso Duro', desc: (f) => `Levou um golpe? ${5 + f} costelas saem voando em volta`,
         apanhar(s, d, f) { s.fx.magia('osso_corpo', s.x, 0); for (let k = 0; k < 5 + f; k++) { const a = (k / (4 + f) - 0.5) * 2.4; bala(s, B.osso, s.x, -0.4, Math.sin(a) * 17, -Math.cos(a) * 17, 9 * forca(s), 0.4, 2, 1.5, MAGIA); } return d; } },
     },

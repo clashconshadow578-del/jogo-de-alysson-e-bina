@@ -3,8 +3,10 @@ import { h } from './dom.js';
 import { ic } from './icones.js';
 import { num } from './formato.js';
 import { criarPainel } from './portao.js';
+import { criarPalco } from './palco.js';
 import { dadosFase, capangaDe } from '../regras/diretor.js';
 import { nivelPerigo } from '../regras/pressao.js';
+import { mataria } from '../regras/trombada.js';
 import { ATOS } from '../conteudo/atos.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
@@ -14,11 +16,12 @@ import { BENCAOS } from '../conteudo/bencaos/index.js';
 export function criarHud({ aoPausar, aoPoder, aoFaixa, aoTrocar, aoApressar }) {
   const t = {}, el = (k, tag, at, ...f) => (t[k] = h(tag, at, ...f));
   const painel = criarPainel({ aoFaixa, aoTrocar, aoApressar });
-  const raiz = h('div', { class: 'hud', hidden: true },
+  const palco = criarPalco();
+  const raiz = h('div', { class: 'hud', hidden: true }, palco.raiz,
     h('div', { class: 'xp' }, el('xp', 'b'), el('nivel', 'span')),
     h('div', { class: 'topo' },
       h('button', { class: 'redondo', 'aria-label': 'Pausar', onclick: aoPausar }, ic('pausa')),
-      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b')), h('div', { class: 'linha-atos' }, el('atos', 'div', { class: 'atos' }, ATOS.map(() => h('i'))), el('perigo', 'span', { class: 'perigo-nv', title: 'Perigo', hidden: true }, ic('perigo'), el('perigoN', 'em')))),
+      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b'), el('vidaChefe', 'em')), h('div', { class: 'linha-atos' }, el('atos', 'div', { class: 'atos' }, ATOS.map(() => h('i'))), el('perigo', 'span', { class: 'perigo-nv', title: 'Perigo', hidden: true }, ic('perigo'), el('perigoN', 'em')))),
       h('div', { class: 'placar' }, el('caixaOuro', 'span', { class: 'ouro' }, ic('ouro'), el('ouro', 'em')), h('span', { class: 'cristais' }, ic('cristal'), el('cristais', 'em')), h('span', { class: 'mortos' }, ic('abate'), el('abates', 'em')), h('span', { class: 'dps' }, h('small', {}, 'DPS'), el('dps', 'em')))),
     el('itens', 'div', { class: 'itens' }), painel.raiz,
     h('div', { class: 'baixo' },
@@ -34,9 +37,9 @@ export function criarHud({ aoPausar, aoPoder, aoFaixa, aoTrocar, aoApressar }) {
   let ouroVisto = 0;
 
   return {
-    raiz,
+    raiz, palco,
     ver(sim) { raiz.hidden = !sim; },
-    comecar(s) { ouroVisto = 0; this.itens(s); t.poderTxt.textContent = BENCAOS[s.bencao].poder; this.dica(''); t.faixa.className = 'faixa'; painel.fechar(); },
+    comecar(s) { ouroVisto = 0; this.itens(s); t.poderTxt.textContent = BENCAOS[s.bencao].poder; this.dica(''); t.faixa.className = 'faixa'; painel.fechar(); palco.limpar(); },
     pulsoOuro() { pula(t.caixaOuro); },
     pulsoJoia(id) { pula(t['j_' + id].parentElement); },
     dor() { t.dor.classList.remove('on'); void t.dor.offsetWidth; t.dor.classList.add('on'); },
@@ -52,17 +55,17 @@ export function criarHud({ aoPausar, aoPoder, aoFaixa, aoTrocar, aoApressar }) {
       por('ouro', num(ouroVisto)); por('cristais', num(s.cristais)); por('abates', num(s.abates)); por('dps', num(s.dps));
       por('nivel', `Nível ${s.nivel}`); larg('xp', s.xp / s.xpPrec);
       const b = s.chefe, c = b ? -1 : capangaDe(s), tipo = b ? 'chefe' : c >= 0 ? 'capanga' : '';
-      if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); }
+      if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); por('vidaChefe', num(Math.ceil(b.hp))); const mata = mataria(s, b.hp); if (v.mata !== mata) { v.mata = mata; t.barra.classList.toggle('mata', mata); } }
       else if (c >= 0) { por('fase', `Capanga: ${INIMIGOS[s.etipo[c]].nome}`); larg('prog', s.ehp[c] / s.emax[c]); }
       else { por('fase', dadosFase(s).ato); larg('prog', s.modo === 'corrida' ? s.ft / RITMO.duracao(s.fase) : s.modo === 'runas' ? 0 : 1); }
-      if (v.tipo !== tipo) { v.tipo = tipo; t.barra.className = `barra ${tipo}`; }
+      if (v.tipo !== tipo) { v.tipo = tipo; v.fraco = v.mata = false; if (!b) por('vidaChefe', ''); t.barra.className = `barra ${tipo}`; raiz.classList.toggle('no-chefe', tipo === 'chefe'); }
       const pg = nivelPerigo(s); if (v.pg !== pg) { t.perigo.hidden = !pg; t.perigoN.textContent = pg; t.perigo.style.setProperty('--q', Math.min(1, pg / 30)); if (pg > (v.pg ?? 0)) { t.perigo.classList.remove('sobe'); void t.perigo.offsetWidth; t.perigo.classList.add('sobe'); } v.pg = pg; }
       if (v.ato !== s.ato) { v.ato = s.ato; [...t.atos.children].forEach((p, i) => { p.className = i < s.ato - 1 ? 'foi' : i === s.ato - 1 ? 'agora' : ''; }); }
-      larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.ceil(s.S.vida)}`);
+      larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${num(Math.ceil(s.vida))} / ${num(Math.ceil(s.S.vida))}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }
       for (const id in JOIAS) por('j_' + id, String(s.joias[id]?.q || 0));
       if (v.portao !== !!s.escolha) { v.portao = !!s.escolha; raiz.classList.toggle('no-portao', v.portao); }
-      painel.atualizar(s);
+      painel.atualizar(s); palco.atualizar(s); const fraco = !!b && b.exposto > 0; if (v.fraco !== fraco) { v.fraco = fraco; t.barra.classList.toggle('fraco', fraco); }
       const p = Math.round(s.ult * 100); if (v.p !== p) { v.p = p; t.poder.style.setProperty('--p', p + '%'); t.poder.classList.toggle('pronto', p >= 100); }
     },
   };

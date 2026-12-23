@@ -13,7 +13,7 @@ import { receberItem, equipar, tirar, vestido } from '../src/progresso/itens.js'
 import { CONJUNTOS, ESPACOS, ITENS, ATRIBUTO, statsDoItem } from '../src/conteudo/itens/index.js';
 import { MUTACOES } from '../src/conteudo/mutacoes.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
-import { correr, calar, dar } from '../tools/ajuda-testes.js';
+import { correr, calar, dar, vencerChefe } from '../tools/ajuda-testes.js';
 
 const nova = (save = novoSave(), sd = 1) => { const s = novaPartida({ save, rng: semente(sd) }); s.proxOnda = s.proxObjeto = 1e9; return correr(s); };
 const comConjunto = (c, rar) => { const v = novoSave(); for (const e in ESPACOS) { v.itens[`${c.id}_${e}`] = rar; equipar(v, `${c.id}_${e}`); } return v; };
@@ -27,7 +27,7 @@ test('cada chefão tem um conjunto completo com atributos que existem', () => {
 test('todo chefão morto dropa um item do conjunto dele', () => {
   CHEFES.forEach((c, i) => {
     const s = nova(novoSave(), i + 2); s.fase = i + 1; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; for (let q = 0; q < 300; q++) { s.vida = 1e9; passo(s, 1 / 60); }
-    ferir(s, -1, 1e30, 0); assert.equal(s.itensPend.length, 1); assert.equal(ITENS[s.itensPend[0].id].conjunto.chefe, c.id);
+    vencerChefe(s, passo, ferir); assert.equal(s.itensPend.length, 1); assert.equal(ITENS[s.itensPend[0].id].conjunto.chefe, c.id);
   });
 });
 

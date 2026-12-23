@@ -15,6 +15,7 @@ export function agito(monstros, dt) { const a = calorDe(monstros); calor += (a -
 // O que toca em cada um dos 16 tempos do compasso
 export function levada(h, c, i, compasso, tr = trilhaDe(h)) {
   if (h === 'menu') return { bpm: tr.bpm, corte: 620 };
+  if (h === 'silencio') return { bpm: 66, corte: 200, bumbo: i % 8 === 0 || i % 8 === 2 }; // antes do chefão a música some: só um coração batendo
   const chefe = h === 'chefe', virada = c > 0.72 && compasso % 2 === 1 && i >= 12;
   return {
     bpm: tr.bpm + 58 * c, corte: (chefe ? 1100 : 620) + 1500 * c,
@@ -43,12 +44,12 @@ function agendar() {
   if (!ganho) { ganho = a.ctx.createGain(); ganho.gain.value = 0.5; ganho.connect(a.saida); }
   if (proximo < a.ctx.currentTime) proximo = a.ctx.currentTime + 0.05;
   while (proximo < a.ctx.currentTime + 0.2) {
-    const i = passo % 16, compasso = Math.floor(passo / 16) % 4, tr = trilhaDe(humor, mapa), l = levada(humor, calor, i, compasso, tr), menu = humor === 'menu';
+    const i = passo % 16, compasso = Math.floor(passo / 16) % 4, tr = trilhaDe(humor, mapa), l = levada(humor, calor, i, compasso, tr), menu = humor === 'menu', mudo = humor === 'silencio';
     const d = 60 / l.bpm / 4 * (menu ? 2 : 1), t = proximo, b = tr.baixo[i], n = tr.sino[(i + 16 * (compasso >> (tr.sino.length > 16 ? 0 : 5))) % tr.sino.length];
     if (i === 0) degrau = menu ? 0 : calor > 0.8 ? 3 : calor > 0.5 ? 1 : 0; // na multidão o tom inteiro sobe
     const tom = tr.tom + tr.acordes[compasso] + degrau;
-    if (b !== undefined) som(a, tr.onda[0], f(b + tom), t, d * 1.7, tr.onda[0] === 'sawtooth' ? 0.15 : 0.24, l.corte);
-    if (n !== undefined && (menu || compasso % 2 === 1 || humor === 'chefe' || mapa !== 'catacumba' || calor > 0.35)) som(a, tr.onda[1], f(n + tom), t, d * 2.4, tr.onda[1] === 'square' ? 0.03 : menu ? 0.075 : 0.065, 2600);
+    if (b !== undefined && !mudo) som(a, tr.onda[0], f(b + tom), t, d * 1.7, tr.onda[0] === 'sawtooth' ? 0.15 : 0.24, l.corte);
+    if (n !== undefined && !mudo && (menu || compasso % 2 === 1 || humor === 'chefe' || mapa !== 'catacumba' || calor > 0.35)) som(a, tr.onda[1], f(n + tom), t, d * 2.4, tr.onda[1] === 'square' ? 0.03 : menu ? 0.075 : 0.065, 2600);
     if (l.bumbo) bumbo(a, t, 0.34);
     if (l.caixa) bate(a, t, 0.13, l.caixa, 'bandpass', 1900);
     if (l.chimbal) bate(a, t, 0.035, l.chimbal, 'highpass', 7500);
@@ -57,5 +58,7 @@ function agendar() {
     passo++; proximo += d;
   }
 }
-export function musica(on) { ligada = on; if (ganho) ganho.gain.value = on ? 0.5 : 0; if (!relogio) relogio = setInterval(agendar, 60); }
+export function musica(on) { ligada = on; if (ganho) { ganho.gain.cancelScheduledValues(0); ganho.gain.value = on ? 0.5 : 0; } if (!relogio) relogio = setInterval(agendar, 60); }
+// a música baixa para q (0 a 1) por alguns segundos, para uma voz passar na frente
+export function abafar(q, seg) { const a = audio(); if (!a || !ganho || !ligada) return; const g = ganho.gain, t = a.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.5 * q, t, 0.08); g.setTargetAtTime(0.5, t + seg, 0.4); }
 export function clima(h, m = mapa) { if (h !== humor || m !== mapa) { humor = h; mapa = m; passo = 0; if (h === 'menu') calor = 0; } }

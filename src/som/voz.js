@@ -35,6 +35,7 @@ const MOMENTOS = {
 let ligada = true, livre = 0, legenda = null, ocio = 9;
 const ultima = {}, prontos = {};
 export const voz = (on) => { ligada = on; };
+export const vozLigada = () => ligada;
 export const aoFalar = (f) => { legenda = f; };
 
 function garganta(a) { // monta os nós: pulso + ar -> três ressonâncias -> volume

@@ -6,8 +6,8 @@ import { PRESSAO } from '../conteudo/pressao.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
-import { apanhar } from './dano.js';
 import { explodir } from './dano.js';
+import { trombar, errar, recuar, baterVida } from './trombada.js';
 import { golpe } from './arma.js';
 import { limparEstados } from './estados.js';
 import { andamento, atoDe } from './ato.js';
@@ -17,13 +17,13 @@ import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
   const i = s.n++, d = INIMIGOS[tipo];
-  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * PRESSAO.hp(s.perigo) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
+  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   const porte = RITMO.porte * (elite ? ELITE.escala : 1); s.er[i] = d.r * porte; limparEstados(s, i);
   s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1) * PRESSAO.vel(s.perigo);
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
-  s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0;
+  s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0; s.evolta[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
   s.eesc[i] = porte; mutar(s, i, mut); s.ecasca[i] += d.casca || 0;
   return i;
@@ -59,9 +59,11 @@ export function onda(s, qtd) {
   }
 }
 
+const cabecada = (s, x, z, r) => explodir(s, x, z, r.joia ? 5.6 : 2.8, s.S.vida * r.n, r.idx); // Testa de Ferro: a vida dela também bate nos outros
+
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + s.A.corpo * 0.4, espinho = s.runas.casca?.joia;
+  const larg = 0.75 + s.A.corpo * 0.4, espinho = s.runas.casca?.joia, testa = s.runas.testada;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
@@ -70,13 +72,13 @@ export function moverInimigos(s, dt, vel) {
     if (s.congela > 0) { s.elento[i] = Math.max(s.elento[i], 0.1); lento = 0.1; }
     else if (s.elento[i] > 0) { s.elento[i] -= dt; lento = 0.45; }
     s.efase[i] += dt * (4 + ev[i] * 1.6) * lento;
+    if (recuar(s, i, dt)) continue; // elite que trombou: voando para trás ou tonto
     const tipo = etipo[i], d = INIMIGOS[tipo];
     let v = vel + ev[i];
     if (d.mover) v = d.mover(s, i, dt, v, lento);
     if (ekz[i] < 0 && ez[i] < -RITMO.empurra) ekz[i] = 0;
     ez[i] += (v * lento + ekz[i]) * dt;
     ekz[i] *= Math.max(0, 1 - 7 * dt);
-    if (!d.voa && !d.reto && ez[i] > -26 && ez[i] < 0) ex[i] += clamp(s.x - ex[i], -1, 1) * Math.min(2.4, 0.9 + ev[i] * 0.3) * lento * dt;
     // empurra os vizinhos da mesma célula para a multidão não virar um só
     const c = s.gCel[i], a = s.gIni[c], q = s.gIni[c + 1] - a;
     if (q > 1) {
@@ -89,10 +91,12 @@ export function moverInimigos(s, dt, vel) {
     ex[i] = clamp(ex[i], -PISTA + er[i] * 0.6, PISTA - er[i] * 0.6);
     // encostou nela
     if (ez[i] > -0.7 && ez[i] < 1.2 && Math.abs(ex[i] - s.x) < larg + er[i]) {
-      ehp[i] = 0; s.fx.contato(ex[i], ez[i], tipo);
+      if (s.eelite[i]) { if (testa) cabecada(s, ex[i], ez[i], testa); if (ehp[i] <= 0) continue; trombar(s, i, tipo); if (espinho) explodir(s, s.ex[i], s.ez[i], 2.6, golpe(s, 0, 10), s.runas.casca.idx); if (s.modo === 'fim') return; continue; }
+      const vida = ehp[i]; ehp[i] = 0; if (testa) cabecada(s, ex[i], ez[i], testa); s.fx.contato(ex[i], ez[i], tipo);
       if (espinho) explodir(s, ex[i], ez[i], 2.6, golpe(s, 0, 10), s.runas.casca.idx);
-      apanhar(s, s.ed[i]);
+      baterVida(s, vida, tipo);
       if (s.modo === 'fim') return;
-    } else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda
+    } else if (s.eelite[i]) { if (ez[i] > 1.5) errar(s, i); } // elite nunca passa batido
+    else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda
   }
 }

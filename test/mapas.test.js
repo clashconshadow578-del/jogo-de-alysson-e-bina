@@ -5,7 +5,7 @@ import { sortearTipo, inimigo } from '../src/regras/hordas.js';
 import { ferir } from '../src/regras/dano.js';
 import { baterObjeto } from '../src/regras/objetos.js';
 import { sortearRunas } from '../src/regras/runas.js';
-import { correr, calar, dar, semTela } from '../tools/ajuda-testes.js';
+import { correr, calar, dar, semTela, vencerChefe } from '../tools/ajuda-testes.js';
 import { sortearSecreto } from '../src/regras/itens.js';
 import { abrirBuraco, MAX_BURACOS } from '../src/regras/buracos.js';
 import { semente } from '../src/regras/util.js';
@@ -62,7 +62,7 @@ test('cada runa secreta aparece quando a condição acontece, uma vez, e fica pa
   const faz = {
     chinelo: (s) => { for (let i = 0; i < 40; i++) ferir(s, inimigo(s, T.gaivota, 0, -20, 0, 0), 1e9, 0); },
     grito: (s) => { s.fase = 3; anda(s, 12.6, () => { s.ft = 1; }); },
-    arcoiris: (s) => { s.fase = 4; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; anda(s, 3, () => { s.tn = 0; s.perigos.length = 0; }); ferir(s, -1, 1e30, 0); assert.equal(s.modo, 'vitoria'); anda(s, 4); },
+    arcoiris: (s) => { s.fase = 4; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; anda(s, 3, () => { s.tn = 0; s.perigos.length = 0; }); vencerChefe(s, passo, ferir); assert.equal(s.modo, 'vitoria'); anda(s, 4); },
     buraco: (s) => { for (let i = 0; i < 8; i++) { const o = { id: 1, t: 'idolo', x: 0, z: -9, w: 1, hp: 1, max: 1 }; baterObjeto(s, o, 5); } },
   };
   assert.deepEqual(Object.keys(faz).sort(), Object.keys(SEGREDOS).sort()); assert.deepEqual(Object.values(RUNAS).filter((a) => a.secreta).map((a) => a.id).sort(), Object.keys(SEGREDOS).sort());

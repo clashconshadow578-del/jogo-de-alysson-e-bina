@@ -23,7 +23,7 @@ export const ITENS = Object.fromEntries([...CONJUNTOS, SECRETO].flatMap((c) =>
 
 // nome de cada atributo e se é porcentagem
 export const ATRIBUTO = {
-  dano: ['Dano', 1], cad: ['Cadência', 1], crit: ['Chance de crítico', 1], critD: ['Dano crítico', 1], tam: ['Tamanho', 1], vida: ['Vida'], regen: ['Vida por segundo'],
+  dano: ['Dano', 1], cad: ['Cadência', 1], crit: ['Chance de crítico', 1], critD: ['Dano crítico', 1], tam: ['Tamanho', 1], vida: ['Vida', 1], regen: ['% da vida por segundo'],
   arm: ['Armadura'], sorte: ['Sorte', 1], ouro: ['Moedas', 1], xp: ['Experiência', 1], ult: ['Carga do especial', 1],
 };
 

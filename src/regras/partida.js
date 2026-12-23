@@ -51,6 +51,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.mortos = {};                         // quantos de cada monstro caíram
   s.cs = { escutou: 0, idolos: 0, perfeitos: [], antes: 0, olha: 0 }; // contadores dos segredos: ver segredos.js
   s.achados = []; s.segredosPend = [];   // armas secretas achadas nesta partida, e as que falta mostrar
+  s.limE = -PISTA + 0.7; s.limD = PISTA - 0.7; s.vento = 0; s.olhar = 0; s.tinta = 0; // o que os chefões fazem com ela: aperto dos lados, vento (-1 ou 1), olhar (1 = avisando, 2 = valendo) e tinta na tela
   s.preso = 0; s.mimoCd = 8; s.congela = 0;           // presentes no chão: ver mimos.js
   s.reliquiasPend = 0;                   // relíquias esperando escolha
   s.reliquiasChefe = 0;                  // quantas dessas são de chefão
@@ -69,7 +70,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   recalcular(s);
   s.perigo = perigoInicial(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
   s.trocas = s.S.trocas;
-  const tipos = Object.keys(JOIAS); for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez
+  const tipos = ['dano', 'cad']; for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez
   s.vida = s.S.vida;
   for (const id of s.trazidas) pegarReliquia(s, id);
   if (save.arvore.reliquia) pegarReliquia(s, sortearReliquias(s, 1)[0]);
@@ -81,16 +82,18 @@ export function passo(s, dt) {
   s.t += dt;
   const antes = s.x;
   const passada = (s.preso > 0 ? 4.5 : 15) * s.A.vel; if (s.preso > 0) s.preso -= dt; // enrolada ou congelada: anda devagar
-  s.x = clamp(s.x + clamp(s.alvo - s.x, -passada * dt, passada * dt), -PISTA + 0.7, PISTA - 0.7);
+  const contra = (l) => (s.vento * l < 0 ? 0.42 : 1); // andar contra o vento custa
+  s.x = clamp(s.x + clamp(s.alvo - s.x, -passada * contra(-1) * dt, passada * contra(1) * dt), s.limE, s.limD);
   s.vx = (s.x - antes) / dt;
   const vel = s.modo === 'chefe' ? 2 : RITMO.corrida;
   s.dist += vel * dt;
-  if (s.S.regen) curar(s, s.S.regen * dt);
+  if (s.S.regen) curar(s, s.S.regen / 100 * s.S.vida * dt);
   if (s.escudoCd > 0) s.escudoCd -= dt;
   if (s.ultAtivo > 0) s.ultAtivo -= dt;
   if (s.multOuro > 0) s.multOuro -= dt;
   if (s.mimoCd > 0) s.mimoCd -= dt;
   if (s.congela > 0) s.congela -= dt;
+  if (s.tinta > 0) s.tinta -= dt;
   s.dpsT += dt;
   if (s.dpsT >= 0.5) { s.dps += (s.dpsAc / s.dpsT - s.dps) * 0.35; s.dpsAc = 0; s.dpsT = 0; }
 
@@ -101,11 +104,11 @@ export function passo(s, dt) {
   atacar(s, dt);
   moverBalas(s, dt);
   moverEstados(s, dt);
-  moverInimigos(s, dt, vel);
+  const parou = s.olhar === 2; if (!parou) moverInimigos(s, dt, vel); // o Olhão olhando: até os monstros congelam, então ficar parada é sempre seguro
   if (s.buracos.length) moverBuracos(s, dt);
   if (s.chefe) moverChefe(s, dt);
   if (s.perigos.length) moverPerigos(s, dt);
-  moverTiros(s, dt);
+  if (!parou) moverTiros(s, dt);
   if (s.zonas.length) moverZonas(s, dt, vel);
   moverObjetos(s, dt, vel);
   for (let i = s.bombas.length - 1; i >= 0; i--) {

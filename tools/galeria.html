@@ -10,12 +10,12 @@ import { ITENS } from '../src/conteudo/itens/index.js';
 import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
 const r = new THREE.WebGLRenderer({ antialias: true }); document.body.append(r.domElement);
-const q = new URLSearchParams(location.search), ver = q.get('ver') || 'runas', rar = +(q.get('rar') || 4), foto = new Retrato({ r, ajustar() {} }, 220);
+const q = new URLSearchParams(location.search), ver = q.get('ver') || 'runas', rar = +(q.get('rar') || 4), foto = new Retrato({ r, ajustar() {} }, ver === 'chefes' ? 620 : 220);
 const poe = (nome, ...a) => { const f = document.createElement('figure'); f.innerHTML = `<img src="${foto.tira(...a).url}">${nome}`; document.body.append(f); };
 if (ver === 'runas') for (const id in RUNAS) for (const joia of [0, 1]) poe(joia ? RUNAS[id].joia.nome : RUNAS[id].nome, 'runa', id, joia);
 if (ver === 'arma') NOMES_ARMA.forEach(([, nome], k) => poe(nome, 'corpo', k));
 if (ver === 'itens') for (const id in ITENS) poe(ITENS[id].nome, 'peca', id, rar);
 if (ver === 'monstros') for (const d of INIMIGOS) poe(d.nome, 'monstro', d.id);
-if (ver === 'chefes') for (const d of CHEFES) poe(d.nome, 'chefe', d.id);
+if (ver === 'chefes') document.body.style.gridTemplateColumns = 'repeat(5, 1fr)'; if (ver === 'chefes') for (const d of CHEFES) if (!q.get('so') || q.get('so').split(',').includes(d.id)) poe(d.nome, 'chefe', d.id);
 document.title = 'pronto';
 </script>

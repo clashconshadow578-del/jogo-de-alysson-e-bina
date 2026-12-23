@@ -7,6 +7,7 @@ export const MAX_LUZ = 5;
 
 export const U = {
   uTempo: { value: 0 }, uRol: { value: 0 }, uCurva: { value: 0.0016 }, uCobre: { value: 0 }, // uCobre: ver brilhos.js
+  uEscuro: { value: 0 }, uChefe: { value: new THREE.Vector4() }, // quanto a luz apagou (0 a 1), e a pose do chefão: ver lote.js
   uSol: { value: new THREE.Color('#7c7386') }, uFim: { value: 60 }, // luz do céu e onde a neblina fecha
   uNeblina: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uTocha: { value: new THREE.Color() },
   uHeroi: { value: new THREE.Vector3() }, uHeroiCor: { value: new THREE.Color('#ffc9d2') },
@@ -26,7 +27,7 @@ export const VERT_COMUM = /* glsl */`
 `;
 
 export const FRAG_COMUM = /* glsl */`
-  uniform float uTempo, uRol;
+  uniform float uTempo, uRol, uEscuro;
   uniform vec3 uNeblina, uAmb, uTocha, uHeroi, uHeroiCor, uSol;
   uniform float uFim;
   uniform vec4 uLuz[${MAX_LUZ}];
@@ -46,6 +47,7 @@ export const FRAG_COMUM = /* glsl */`
       float q = dot(d, d);
       l += uTocha * treme * (0.35 + 0.65 * max(dot(n, d / sqrt(q)), 0.0)) * 9.0 / (4.0 + q);
     }
+    l *= 1.0 - 0.86 * uEscuro;
     vec3 h = uHeroi + vec3(0.0, 1.8, 0.4) - p; float hq = dot(h, h);
     l += uHeroiCor * (0.4 + 0.6 * max(dot(n, h / sqrt(hq)), 0.0)) * 2.6 / (2.0 + hq);
     for (int i = 0; i < ${MAX_LUZ}; i++) {

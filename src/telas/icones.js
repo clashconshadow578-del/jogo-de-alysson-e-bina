@@ -21,6 +21,7 @@ const D = {
   chilique: '<circle cx="12" cy="14" r="9.500"/><path d="m5 10 5 2.500M19 10l-5 2.500" stroke="#000b" stroke-width="2"/><path d="M8 19c2-3 6-3 8 0z" fill="#000b"/><path d="M5 4 3 0M19 4l2-4M12 3V0" stroke="currentColor" stroke-width="2"/>',
   cotovelo: '<path d="M12 21C5 16 1 12 1 7.500 1 4 4 2 6.500 2 9 2 11 3.500 12 5.500 13 3.500 15 2 17.500 2 20 2 23 4 23 7.500 23 12 19 16 12 21z"/><path d="m12 5-2.500 4 4.500 2.500-3.500 3.500 1.500 5" stroke="#000b" stroke-width="1.800" fill="none"/>',
   fermento: '<path d="M4 13h16l-2 9H6z"/><path d="M12 3c3-2 6 0 6 3 4 0 5 6 1 6H5c-4 0-3-6 1-6 0-3 3-5 6-3z" opacity=".8"/><circle cx="12" cy="2.500" r="1.800"/>',
+  testada: '<path d="M12 3c6 0 9 4 9 9v8h-6v-6H9v6H3v-8c0-5 3-9 9-9z"/><path d="M11 0h2v5h-2z"/><path d="M5 12h14v2H5z" fill="#0006"/>',
   troco: '<path d="M2 9h12a5 5 0 0 1 0 10H7v-3h7a2 2 0 0 0 0-4H7v4L0 10.500 7 5v4z"/><circle cx="19" cy="6" r="4"/>',
   sangue: '<path d="M1 5l10 4v5c-3 3-8 2-10-2zM23 5l-10 4v5c3 3 8 2 10-2z"/><circle cx="6.500" cy="11" r="1.600" fill="#000b"/><circle cx="17.500" cy="11" r="1.600" fill="#000b"/><path d="M6.500 17c1 2 1.500 2.500 1.500 3.500a1.500 1.500 0 0 1-3 0c0-1 .500-1.500 1.500-3.500z"/>',
   casca: '<path d="M2 17C2 9 6 5 12 5s10 4 10 12z"/><path d="M1 18h22v2.500H1z"/><path d="m12 7 4 3-1.500 5h-5L8 10z" fill="#0006"/><path d="m5 7-2-4 5 2zM19 7l2-4-5 2zM12 4l-1.500-4h3z"/>',

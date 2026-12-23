@@ -51,7 +51,7 @@ const matCeu = (glsl) => new THREE.ShaderMaterial({
   uniforms: { ...U, uTopo: { value: new THREE.Color() }, uNoite: { value: 0 }, uEclipse: { value: 0 } }, depthWrite: false, depthTest: false,
   vertexShader: `varying vec3 vDir; void main() { vec4 v = inverse(projectionMatrix) * vec4(position.xy * 2.0, 1.0, 1.0); vDir = transpose(mat3(viewMatrix)) * v.xyz; gl_Position = vec4(position.xy * 2.0, 0.9999, 1.0); }`,
   fragmentShader: /* glsl */`
-    varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo, uNoite, uEclipse; ${RUIDO}
+    varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo, uNoite, uEclipse, uEscuro; ${RUIDO}
     // noite e eclipse, por cima do céu de qualquer mapa aberto
     vec3 escurece(vec3 c, vec3 d, vec3 base) {
       c = mix(c, base + (c - base) * 0.16, max(uNoite, uEclipse));
@@ -63,7 +63,7 @@ const matCeu = (glsl) => new THREE.ShaderMaterial({
       c += S(1.0, 0.30, 0.34) * uEclipse * coroa * (exp(-max(0.0, l - 0.055) * 17.0) * 1.5); return mix(c, S(0.10, 0.01, 0.06), uEclipse * smoothstep(0.057, 0.054, l));
     }
     float nuvens(vec3 d, float q) { if (d.y < -0.02) return 0.0; vec2 p = d.xz / (d.y + 0.16) * q + uTempo * 0.03; float n = ruido(p * 1.3) * 0.6 + ruido(p * 3.1) * 0.28 + ruido(p * 6.7) * 0.12; return smoothstep(0.50, 0.72, n) * smoothstep(-0.02, 0.05, d.y); }
-    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)), base = c; ${glsl} if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
+    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)), base = c; ${glsl} if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c *= 1.0 - 0.84 * uEscuro; c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
 });
@@ -162,17 +162,19 @@ export class Cenario {
   clarear(q) {
     const a = this.luz, p = this.para, u = this.mundo ? this.mundos[this.id].ceu.material.uniforms : null;
     for (const k of CORES) a[k].lerp(p[k], q); for (const k of VALORES) a[k] += (p[k] - a[k]) * q;
-    U.uNeblina.value.copy(a.neblina); U.uAmb.value.copy(a.amb); U.uTocha.value.copy(a.tocha); U.uSol.value.copy(a.sol); U.uCobre.value = a.cobre;
+    this.neblina(); U.uAmb.value.copy(a.amb); U.uTocha.value.copy(a.tocha); U.uSol.value.copy(a.sol); U.uCobre.value = a.cobre;
     this.mat.uniforms.uVeioF.value = a.veio; this.cor.copy(a.chama);
     if (u) { u.uTopo.value.copy(a.topo); u.uNoite.value = a.noite; u.uEclipse.value = a.eclipse; }
-    corDoFundo(this.fundo); document.documentElement.style.setProperty('--nevoa', `#${a.neblina.getHexString()}`);
+    document.documentElement.style.setProperty('--nevoa', `#${a.neblina.getHexString()}`);
   }
+
+  neblina() { U.uNeblina.value.copy(this.luz.neblina).multiplyScalar(1 - 0.82 * U.uEscuro.value); corDoFundo(this.fundo); } // no escuro dos chefões até a neblina apaga
 
   desenhar(dist, tempo, brilhos, dt = 0) {
     const rol = dist % VOLTA; U.uRol.value = rol;
     this.abre = Math.min(1, this.abre + dt * 0.8); U.uFim.value = this.fim * (0.16 + 0.84 * (1 - (1 - this.abre) ** 2));
     if (this.muda > 0) { this.muda -= dt; this.clarear(this.muda <= 0 ? 1 : 1 - Math.exp(-dt * 1.8)); }
-    if (this.mundo) this.aberto(rol, tempo, brilhos); else this.masmorra(rol, tempo, brilhos);
+    this.neblina(); if (this.mundo) this.aberto(rol, tempo, brilhos); else this.masmorra(rol, tempo, brilhos);
     this.pilar.envia(); this.chama.envia(); for (const k in this.enf) this.enf[k].envia();
   }
 
@@ -194,9 +196,9 @@ export class Cenario {
       const z = k * PASSO_TOCHA + rol;
       for (const l of [-1, 1]) {
         this.pilar.poe(l * 6.35, 0, z, 1, l < 0 ? 0 : Math.PI);
-        const v = 0.9 + Math.sin(tempo * 13 + k * 3 + l) * 0.14;
-        this.chama.poe(l * 5.48, 3.02, z, 1, 0, tempo * 9 + k, 0, 0, c.r, c.g, c.b, v);
-        brilhos.poe(0, l * 5.45, 3.3, z, 2.5 * v, 0, 1, 0.42, c.r, c.g, c.b);
+        const ap = 1 - 0.94 * U.uEscuro.value, v = (0.9 + Math.sin(tempo * 13 + k * 3 + l) * 0.14) * (0.35 + 0.65 * ap); // no escuro do chefão a chama quase morre
+        this.chama.poe(l * 5.48, 3.02, z, 1, 0, tempo * 9 + k, 0, 0, c.r * ap, c.g * ap, c.b * ap, v);
+        brilhos.poe(0, l * 5.45, 3.3, z, 2.5 * v, 0, 1, 0.42 * ap, c.r, c.g, c.b);
       }
     }
     // enfeites espalhados junto das paredes, sempre nos mesmos lugares

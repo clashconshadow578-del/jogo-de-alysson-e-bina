@@ -154,3 +154,5 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
 }
 @media (max-height: 760px) and (orientation: portrait) { .lojinha .carta { padding-block: 7px 11px; } .lojinha .carta .foto, .lojinha .carta .medalha { width: 52px; height: 52px; } .lojinha footer .botao { min-height: 46px; } }
 @media (max-height: 560px) and (orientation: landscape) { .lojinha { gap: 7px; } .lojinha .carta { padding: 6px 8px 9px; gap: 3px; } .lojinha .carta .linha { font-size: 15px; line-height: 1.12; } .lojinha .carta small { font-size: 14px; } .lojinha .custa { font-size: 18px; } .lojinha footer .botao { min-height: 42px; } }
+.deboche { font: 800 27px/1.05 var(--titulo); color: #ff8290; text-align: center; text-shadow: 0 0 16px rgb(232 51 74 / .7); margin: 2px 0 8px; }
+.motivo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-size: 17px; line-height: 1.25; text-align: left; } .motivo .ic { flex: none; font-size: 22px; color: var(--sangue); } .motivo b { color: #ffd98a; }

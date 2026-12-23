@@ -11,7 +11,7 @@ export default {
         acertar(s, i, dano, w, f) { if (s.eid[i] !== s.radar) return dano; s.fx.magia('estrela_cabeca', s.ex[i], s.ez[i]); return dano * (1 + 0.2 * f); } },
     },
     corpo: {
-      nome: 'Macacão Espacial', stats: [['vida', 20], ['arm', 1], ['dano', 0.05]],
+      nome: 'Macacão Espacial', stats: [['vida', 0.20], ['arm', 1], ['dano', 0.05]],
       mod: { nome: 'Campo de Força', desc: (f) => `Desmancha magia inimiga que chega perto, uma a cada ${pct(2.4 - 0.4 * f)} segundos`,
         sempre(s, dt, f) {
           if ((s.relogio.campo = (s.relogio.campo || 0) - dt) > 0) return;

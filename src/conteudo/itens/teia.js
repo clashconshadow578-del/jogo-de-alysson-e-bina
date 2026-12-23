@@ -10,7 +10,7 @@ export default {
         acertar(s, i, dano, w, f) { if (s.ehp[i] < s.emax[i]) return dano; s.fx.magia('teia_cabeca', s.ex[i], s.ez[i]); return dano * (1 + 0.25 * f); } },
     },
     corpo: {
-      nome: 'Colete de Teia', stats: [['regen', 0.25], ['vida', 10], ['crit', 0.015]],
+      nome: 'Colete de Teia', stats: [['regen', 0.25], ['vida', 0.10], ['crit', 0.015]],
       mod: { nome: 'Casulo', desc: (f) => `Levou um golpe? Uma teia gigante gruda quem está perto por ${pct(1 + 0.5 * f)} segundos`,
         apanhar(s, d, f) { s.fx.magia('teia_corpo', s.x, -4); emVolta(s, s.x, -4, 9, (i) => { s.elento[i] = Math.max(s.elento[i], 1 + 0.5 * f); s.ekz[i] -= 5; }); return d; } },
     },

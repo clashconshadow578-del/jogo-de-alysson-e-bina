@@ -30,7 +30,7 @@ export function diretor(s, dt) {
   } else if (s.modo === 'limpando') {
     s.pausaFase -= dt;
     if (atoDe(s).chefe) { if (s.pausaFase <= 0 || (s.n === 0 && s.pausaFase < 7)) entrarChefe(s); }
-    else if (s.pausaFase <= 0 || s.n === 0) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.fx.atoVencido(s.ato); }
+    else if (s.n === 0 || (s.pausaFase <= 0 && !temElite(s))) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.fx.atoVencido(s.ato); }
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
       const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { s.fase++; s.ato = 1; } else s.ato++;
@@ -47,6 +47,8 @@ function entrarCapanga(s) {
   s.ehp[i] = s.emax[i] *= CAPANGA.hp(s.ato); s.er[i] *= CAPANGA.escala; s.eesc[i] *= CAPANGA.escala; s.fx.capanga(t);
 }
 
+// o ato só acaba com o capanga (e qualquer outro elite) no chão
+const temElite = (s) => { for (let i = 0; i < s.n; i++) if (s.eelite[i] && s.ehp[i] > 0) return true; return false; };
 // o capanga que está barrando o fim do ato (índice dele), ou -1
 export const capangaDe = (s) => { if (s.modo === 'limpando' && !atoDe(s).chefe) for (let i = 0; i < s.n; i++) if (s.eelite[i] === 2 && s.ehp[i] > 0) return i; return -1; };
 

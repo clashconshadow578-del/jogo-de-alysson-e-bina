@@ -7,6 +7,7 @@ import { MAGIAS, PAUSA, RELIQUIA } from './magias.js';
 import { ARCO, COR_RUNA } from './arsenal.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
+import { GOLPES } from './golpes.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
@@ -33,6 +34,7 @@ export class Efeitos {
     this.t = 0; this.ultima = {};
     this.fant = new Fila(80, ['x', 'z', 'k', 'e', 'f']);
     this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
+    this.falando = 0; this.cadaver = null; // o chefão: quanto falta da fala, e o que sobrou dele depois de morto
   }
 
   faiscas(x, y, z, h, q, f = 4, s = 0.35, T = 0.45) {
@@ -102,14 +104,11 @@ export class Efeitos {
   disparo(tipo, x) { if (tipo === 6) return; this.recuo = 1; this.fa.novo({ x: x + 0.1, y: 1.3, z: -1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: 1, g: 0.75, b: 0.4, s: tipo === 2 ? 1.9 : 1.1, k: 0, a: 0, va: 0, G: 0, at: 0 }); if (tipo === 7) this.solta(F.bolha, x, 1.4, -0.8, '#a8f0ff', 3, { v: 1.4, s: 0.3, g: -2, T: 0.7 }); if (tipo === 8) this.solta(F.pena, x, 1.2, -0.6, '#ffffff', 5, { v: 2.4, s: 0.42, g: 1.5, gira: 2, T: 0.9 }); }
   contato(x, z) { this.cacos(x, 0.9, z, '#ffd0d8', 4, 4); this.faiscas(x, 1, z, '#ff4f6c', 5, 4, 0.5, 0.3); }
   mimo(p) { const { cor: c, aviso } = MIMOS[p.g]; this.anel(p.x, 0, p.g === 'rosario' ? 18 : 5, c, 0.7); this.faiscas(p.x, 1, 0, c, 44, 7, 0.6, 0.9); clarao(p.x, 2, p.g === 'rosario' ? -6 : 0, c, p.g === 'rosario' ? 26 : 9, 0.7); this.texto(aviso, this.hx * 0.5, 3.6, 0, 0.95, c, 1.3); if (p.g === 'rosario') this.tremer(0.9); }
-  dor(d) { this.texto('-' + num(d), this.hx, 2.7, 0.3, 1, '#ff4f5e', 0.8); this.tremer(0.28 + Math.min(0.5, d / 60)); }
+  dor(d, parte = 0.1) { this.texto('-' + num(d), this.hx, 2.7, 0.3, 1, '#ff4f5e', 0.8); this.tremer(0.28 + Math.min(0.6, parte)); }
   bloqueio() { this.anel(this.hx, 0, 2.4, '#cfe8ff', 0.3, 1); this.texto('BLOQUEOU', this.hx, 2.8, 0, 0.8, '#cfe8ff'); }
   fenix() { this.anel(this.hx, 0, 12, '#ff9a3c', 0.8); this.faiscas(this.hx, 1, 0, '#ff9a3c', 80, 9, 0.9, 1.1); this.tremer(1); clarao(this.hx, 2, 0, '#ff9a3c', 14, 1); }
   fim() { this.cacos(this.hx, 1, 0, '#ff7d98', 26, 6, 0.34); this.faiscas(this.hx, 1.2, 0, '#ff8fc0', 50, 6, 0.6, 1.2); this.tremer(0.9); }
   nivel() { this.anel(this.hx, 0, 4.5, '#ff8fd0', 0.55); this.faiscas(this.hx, 1, 0, '#ffb0e0', 30, 5, 0.5, 0.8); }
-  chefeChegou() { this.tremer(1); this.anel(0, -21, 12, '#ffffff', 0.7); for (let i = -4; i <= 4; i++) this.cacos(i * 1.1, 0.2, -19, '#8a7d90', 4, 6, 0.4); }
-  furia() { this.tremer(0.8); clarao(0, 4, -18, '#ff2a3c', 16, 1.2); this.anel(0, -21, 14, '#ff2a3c', 0.8); }
-  chefeMorto(b) { this.parada = 0.5; this.tremer(1.1); clarao(b.x, 3, b.z, '#ffe0a0', 26, 1.4); this.anel(b.x, b.z, 16, '#ffd23c', 0.9); this.anel(b.x, b.z, 9, '#ffffff', 0.6); this.cacos(b.x, 2.5, b.z, '#ffd9a0', 70, 11, 0.7); this.faiscas(b.x, 2.5, b.z, '#ffb03c', 110, 11, 1, 1.4); }
   perigo(p) { this.faiscas(p.x, 0.3, -0.6, '#ff5a3c', 12, 6, 0.7, 0.4); this.cacos(p.x, 0.1, -0.8, '#8a7d90', 7, 6, 0.32); this.tremer(0.35); clarao(p.x, 1, -1, '#ff4a2a', 8, 0.25); }
   grito(x, longe, abre, evo) {
     for (let k = 0; k < 6; k++) { const c = cor(['#ff5a8a', '#ffe14d', '#7cf0ff'][k % 3]), T = 0.55, d = longe / T; this.gr.novo({ x, y: 1.1 - k * 0.02, z: -0.5, vx: 0, vy: 0, vz: -d, t: T, T, r: c[0], g: c[1], b: c[2], s0: 2.2, s1: 3 + longe * abre * 1.7, k: F.onda, a: 0, va: 0, la: 1, p: 0, at: k * 0.06, q: 0 }); }
@@ -139,6 +138,7 @@ export class Efeitos {
   portalSubiu(p) { this.anel(p.x, p.z, 2, '#ffffff', 0.2, 1.4); }
   portal(p) { const c = p.v > 0 ? JOIAS[p.g]?.cor || '#4fe08a' : '#ff4a5e'; this.anel(p.x, 0, 4, c, 0.5); this.faiscas(p.x, 1.4, 0, c, 34, 5, 0.6, 0.6); clarao(p.x, 1.5, 0, c, 9, 0.4); }
   quebrou(p) {
+    if (p.t === 'alvo') return this.alvoCaiu(p);
     const c = { bau: '#b5713f', barricada: '#8a5c38', barril: '#d8322f', idolo: '#ffc93c' }[p.t];
     this.cacos(p.x, 0.8, p.z, c, 18, 6, 0.42); if (p.t === 'bau') { this.faiscas(p.x, 1, p.z, '#ffd23c', 40, 7, 0.6, 0.8); clarao(p.x, 2, p.z, '#ffd23c', 12, 0.6); this.anel(p.x, p.z, 4, '#ffd23c', 0.5); }
     if (p.t === 'idolo' && p.hp <= 0) this.texto('OURO ×2', p.x, 2.6, p.z, 1.3, '#ffd23c', 1.4);
@@ -149,7 +149,7 @@ export class Efeitos {
   // ---------- desenho ----------
   desenhar(dt, rola, L) { // rola = quanto o chão andou neste quadro; L = lotes da cena
     this.treme = Math.max(0, this.treme - dt * 2.2); this.recuo = Math.max(0, this.recuo - dt * 11);
-    const { fa, ca, nu, mo, an, ri, fant, gr } = this; this.t += dt;
+    const { fa, ca, nu, mo, an, ri, fant, gr } = this; this.t += dt; if (this.falando > 0) this.falando -= dt;
     for (let i = 0; i < fa.max; i++) {
       if (fa.t[i] <= 0) continue;
       if (fa.at[i] > 0) { fa.at[i] -= dt; fa.z[i] += rola; continue; }
@@ -211,3 +211,4 @@ export class Efeitos {
     }
   }
 }
+Object.assign(Efeitos.prototype, GOLPES);

@@ -11,7 +11,7 @@ export default {
         sempre(s, dt, f) { if (!s.n || !cada(s, 'nuvem_cabeca', dt, 3)) return; for (let k = 0; k < f; k++) { const i = Math.floor(s.rng() * s.n); if (s.ehp[i] <= 0 || s.ez[i] < -RITMO.vista) continue; s.fx.magia('nuvem_cabeca', s.ex[i], s.ez[i]); bater(s, i, 24); } } },
     },
     corpo: {
-      nome: 'Robe de Nuvem', stats: [['vida', 14], ['ult', 0.07], ['regen', 0.2]],
+      nome: 'Robe de Nuvem', stats: [['vida', 0.14], ['ult', 0.07], ['regen', 0.2]],
       mod: { nome: 'Choque de Volta', desc: (f) => `Levou um golpe? O choque volta em ${2 + f} monstros`,
         apanhar(s, d, f) { s.fx.magia('nuvem_corpo', s.x, 0, s.x, 0); for (const i of proximos(s, 2 + f, 16)) { const [x, z] = lugar(s, i); s.fx.magia('nuvem_corpo', s.x, 0, x, z); bater(s, i, 20); } return d; } },
     },

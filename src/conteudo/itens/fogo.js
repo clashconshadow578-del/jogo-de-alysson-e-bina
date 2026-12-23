@@ -14,7 +14,7 @@ export default {
         } },
     },
     corpo: {
-      nome: 'Couraça de Escamas', stats: [['vida', 16], ['dano', 0.05], ['arm', 0.6]],
+      nome: 'Couraça de Escamas', stats: [['vida', 0.16], ['dano', 0.05], ['arm', 0.6]],
       mod: { nome: 'Pele de Brasa', desc: (f) => `Quem encosta queima: ${6 * f} de dano por segundo em volta dela`,
         sempre(s, dt, f) { if (!cada(s, 'fogo_corpo', dt, 0.5)) return; let q = 0; emVolta(s, s.x, -0.5, 3.4, (i) => { q++; bater(s, i, 3 * f); }); if (q) s.fx.magia('fogo_corpo', s.x, 0); } },
     },

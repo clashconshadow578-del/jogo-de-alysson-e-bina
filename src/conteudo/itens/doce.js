@@ -10,7 +10,7 @@ export default {
         sempre(s, dt, f) { if (!temAlvo(s) || !cada(s, 'doce_cabeca', dt, 5)) return; const l = proximos(s, 4, 26); if (!l.length) return; const [x, z] = lugar(s, l[l.length - 1]); s.fx.magia('doce_cabeca', x, z); s.bombas.push({ x, z, r: 2.6, d: 22 * f * forca(s), t: 0.45, w: MAGIA }); } },
     },
     corpo: {
-      nome: 'Vestido de Glacê', stats: [['vida', 18], ['regen', 0.25], ['sorte', 0.08]],
+      nome: 'Vestido de Glacê', stats: [['vida', 0.18], ['regen', 0.25], ['sorte', 0.08]],
       mod: { nome: 'Chão de Glacê', desc: (f) => `Uma poça de glacê de ${pct(3 + 0.6 * f)} metros deixa todo mundo lento em volta dela`,
         sempre(s, dt, f) { s.glace = 3 + 0.6 * f; if (!cada(s, 'doce_corpo', dt, 0.3)) return; let q = 0; emVolta(s, s.x, 0, s.glace, (i) => { q++; s.elento[i] = Math.max(s.elento[i], 0.5); }); if (q) s.fx.magia('doce_corpo', s.x, 0); } },
     },

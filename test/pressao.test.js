@@ -8,7 +8,7 @@ import { semente } from '../src/regras/util.js';
 import { novoSave, carregarSave, rebirth } from '../src/progresso/progresso.js';
 import { fecharPartida } from '../src/progresso/metas.js';
 import { RUNAS } from '../src/conteudo/runas/index.js';
-import { correr, calar, dar } from '../tools/ajuda-testes.js';
+import { correr, calar, dar, forte } from '../tools/ajuda-testes.js';
 import { ITENS } from '../src/conteudo/itens/index.js';
 import { RITMO } from '../src/conteudo/ritmo.js';
 import { PRESSAO } from '../src/conteudo/pressao.js';
@@ -44,7 +44,7 @@ test('itens lendários também respeitam a vista', () => {
 });
 
 test('perigo sobe com a horda morrendo longe, desce com ela perto e cai quando a Prilili apanha', () => {
-  const roda = (z, matando, forca = 40) => { const s = nova(); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; for (let q = 0; q < 40 * 20; q++) { s.proxOnda = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
+  const roda = (z, matando, forca = 40) => { const s = nova(forte(novoSave(), 200)); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; for (let q = 0; q < 40 * 20; q++) { s.proxOnda = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
   assert.ok(roda(-40, true) > 14); assert.ok(roda(-17, true) > 11); assert.equal(roda(-11, true), 10); assert.ok(roda(-3, true) < 5);
   assert.ok(roda(-40, true, 0) < 14, 'arma fraca que só vence por golpe de sorte para de subir o perigo');
   assert.equal(roda(-40, false), 10, 'horda só parada lá longe não conta');
@@ -55,7 +55,8 @@ test('perigo sobe com a horda morrendo longe, desce com ela perto e cai quando a
 test('perigo inicial: novato começa em zero, save forte antigo é estimado e a última partida é lembrada', () => {
   assert.equal(nova().perigo, 0);
   const antigo = FORTE(); delete antigo.perigo; const lido = carregarSave(JSON.stringify(antigo)); assert.equal(lido.perigo, -1); assert.ok(nova(lido).perigo > 5);
-  const v = novoSave(), s = nova(v); s.perigo = 20; fecharPartida(v, s); assert.equal(v.perigo, 20); assert.ok(Math.abs(nova(v).perigo - 20 * PRESSAO.comeca) < 1e-9);
+  const v = forte(novoSave()), s = nova(v); s.perigo = 20; fecharPartida(v, s); assert.equal(v.perigo, 20); assert.ok(Math.abs(nova(v).perigo - 20 * PRESSAO.comeca) < 1e-9);
+  const fraca = nova({ ...v, loja: {} }); const m = inimigo(fraca, 0, 0, -20, 0, 0); assert.ok(fraca.ehp[m] < fraca.S.vida * 0.5, 'pouca vida segura o perigo: monstro comum não pode começar já matando no toque');
   s.perigoAto1 = 8; fecharPartida(v, s); assert.equal(v.perigo, 8); assert.equal(carregarSave(JSON.stringify(v)).perigo, 8);
   v.moedas = 0; v.ganhasNaVida = 1e12; v.chefeNaVida = 9; const g = v.perigo; rebirth(v); assert.ok(v.perigo <= g);
 });

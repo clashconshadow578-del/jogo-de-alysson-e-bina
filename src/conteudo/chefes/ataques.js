@@ -6,6 +6,7 @@ import { tiro } from '../../regras/tiros.js';
 import { inimigo, tropa } from '../../regras/hordas.js';
 import { aviso } from '../../regras/perigos.js';
 import { clamp } from '../../regras/util.js';
+import { saltar, danoPesado } from '../../regras/chefe.js';
 
 const emSerie = (b, n, cada, fn) => { b.seq = { n, cada, t: 0, fn }; };
 const RAIAS = [-4, -2, 0, 2, 4]; // o corredor dividido em cinco faixas
@@ -74,8 +75,18 @@ export const ATAQUES = {
     emSerie(b, b.furia ? 7 : 5, 0.55, (k) => aviso(s, k % 3 ? clamp(s.x + (s.rng() * 2 - 1) * 2.5, -3.6, 3.6) : s.x, 1.45, dano * 1.6, 1.05));
     return 1.9;
   },
+  // ergue o braço e esmaga metade do corredor
+  garra(s, b, dano) {
+    emSerie(b, b.furia ? 3 : 2, 1.25, () => { b.ergue = 0.95; aviso(s, (s.x >= 0 ? 1 : -1) * 2.75, 2.1, dano * 1.7, 1.15); });
+    return 2;
+  },
+  // o corpo inteiro vem para cima: saia da frente dele
+  bote(s, b) {
+    const x = clamp(s.x, -2.6, 2.6); b.alvoX = x; b.abre = 1.1; saltar(b, 1.15, -8.5); aviso(s, x, 1.7, danoPesado(s), 1.15);
+    return 2.6;
+  },
   chamar(s, b) {
-    const q = 5 + s.fase * 2, [a, c] = tropa(s);
+    b.abre = 1.2; const q = 5 + Math.min(9, s.fase), [a, c] = tropa(s);
     for (let i = 0; i < q; i++) inimigo(s, s.rng() < 0.3 ? c : a, (s.rng() * 2 - 1) * PISTA, b.z - 2 - s.rng() * 5);
     return 3;
   },

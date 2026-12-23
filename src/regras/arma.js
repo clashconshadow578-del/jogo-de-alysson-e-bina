@@ -4,7 +4,7 @@ import { TRECOS, carestia } from '../conteudo/lojinha.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { bala, B } from './balas.js';
 
-const ZERO = { dano: 0, mdano: 0, cad: 0, mcad: 0, perf: 0, pares: 0, rajada: 0, foco: 0, coco: 0, eco: 0, tam: 0, boca: 0, ruido: 0, lateral: 0, peso: 0, vel: 0, vida: 0, mvida: 0, regen: 0, arm: 0, ult: 0, corpo: 0 };
+const ZERO = { dano: 0, mdano: 0, cad: 0, mcad: 0, perf: 0, pares: 0, rajada: 0, foco: 0, coco: 0, eco: 0, tam: 0, boca: 0, ruido: 0, lateral: 0, peso: 0, vel: 0, xvida: 1, regen: 0, arm: 0, ult: 0, corpo: 0 };
 const PARES = 4, RAJADA = 4; // passou disso, cano e bala a mais viram força nos que já existem
 
 // peso de n cópias da mesma runa: a primeira pesa inteira, as outras pela metade
@@ -13,17 +13,17 @@ export const pesoDe = (def, n, joia) => (joia && def.joia.leve ? 0 : (def.peso |
 export function somarRunas(s) {
   const R = { ...ZERO };
   for (const { def, n, joia } of s.lista) {
-    for (const k in def.soma) R[k] += def.soma[k] * n;
-    if (joia) for (const k in def.joia.soma) R[k] += def.joia.soma[k];
+    for (const k in def.soma) if (k === 'mvida') R.xvida *= (1 + def.soma.mvida) ** n; else R[k] += def.soma[k] * n; // vida é a única que multiplica a cada cópia
+    if (joia) for (const k in def.joia.soma) if (k === 'mvida') R.xvida *= 1 + def.joia.soma.mvida; else R[k] += def.joia.soma[k];
     R.peso += pesoDe(def, n, joia);
   }
-  for (const id in s.trecos) for (const k in TRECOS[id].soma) R[k] += TRECOS[id].soma[k] * s.trecos[id];
+  for (const id in s.trecos) for (const k in TRECOS[id].soma) if (k === 'mvida') R.xvida *= (1 + TRECOS[id].soma.mvida) ** s.trecos[id]; else R[k] += TRECOS[id].soma[k] * s.trecos[id];
   return R;
 }
 
 export function montarArma(s, R) {
   const { runas: r, S } = s, p = R.peso / ARMA.peso, pares = R.pares + S.proj;
-  const flat = ARMA.dano + R.dano + (r.casca ? S.arm * 0.6 * r.casca.n : 0) + (r.fermento?.joia ? S.vida / 30 : 0);
+  const flat = ARMA.dano + R.dano + (r.casca ? S.arm * 0.3 * r.casca.n : 0);
   s.A = {
     flat, mult: 1 + R.mdano, cad: R.cad, mcad: 1 + R.mcad, peso: R.peso, freio: p >= 0 ? 1 + p : 1 / (1 - p),
     perf: R.perf + S.perf, pares: Math.min(PARES, pares), rajada: Math.min(RAJADA, R.rajada),
@@ -37,7 +37,7 @@ export function montarArma(s, R) {
 
 export function multHeroi(s) {
   const falta = 1 - Math.max(0, Math.min(1, s.vida / s.S.vida));
-  return s.S.dano * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
+  return s.S.dano * (s.runas.fermento?.joia ? 1.2 ** Math.max(0, Math.log2(s.S.vida / 100)) : 1) * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
 }
 // cadência que não vem das runas: loja, itens, especial, açúcar
 export const multCad = (s) => s.S.cad * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));

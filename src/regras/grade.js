@@ -25,7 +25,7 @@ export function maisPerto(s, x, z, alcance, fora = null) {
     if (d < m && !(fora && fora.includes(i))) { m = d; k = i; }
   }
   const b = s.chefe;
-  if (b && !b.entrando && !(fora && fora.includes(CHEFE))) {
+  if (b && !b.entrando && !b.some && !b.escudo && !(fora && fora.includes(CHEFE))) {
     const d = Math.max(0, Math.hypot(b.x - x, b.z - z) - b.r);
     if (d * d < m) k = CHEFE;
   }

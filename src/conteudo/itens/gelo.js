@@ -10,7 +10,7 @@ export default {
         sempre(s, dt, f) { if (!temAlvo(s) || !cada(s, 'gelo_cabeca', dt, 3)) return; s.fx.magia('gelo_cabeca', s.x, 0); for (let k = 0; k <= f; k++) { const a = (k / f - 0.5) * 2.6; bala(s, B.lasca, s.x + Math.sin(a), -0.3, Math.sin(a) * 9, -Math.cos(a) * 9, 9 * forca(s), 0.4, 0, 3, MAGIA); } } },
     },
     corpo: {
-      nome: 'Cachecol do Resfriado', stats: [['vida', 14], ['regen', 0.2], ['arm', 0.6]],
+      nome: 'Cachecol do Resfriado', stats: [['vida', 0.14], ['regen', 0.2], ['arm', 0.6]],
       mod: { nome: 'Atchim!', desc: (f) => `A cada 7 segundos ela espirra uma nevasca de força ${f}`,
         sempre(s, dt, f) { if (!s.n || !cada(s, 'gelo_corpo', dt, 7)) return; s.fx.magia('gelo_corpo', s.x, 0); for (let i = 0, n = s.n; i < n; i++) if (s.ehp[i] > 0 && s.ez[i] > -15 && s.ez[i] < 1 && Math.abs(s.ex[i] - s.x) < 1.2 - s.ez[i] * 0.4) { s.elento[i] = 2.2; s.ekz[i] -= s.eelite[i] ? 4 : 12; bater(s, i, 14 * f); } } },
     },

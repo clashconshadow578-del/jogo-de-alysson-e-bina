@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
 import { pegarReliquia, proximaReliquia, sortearReliquias } from '../src/regras/premios.js';
 import { danoTiro, cadencia } from '../src/regras/arma.js';
-import { correr, calar, dar, semTela } from '../tools/ajuda-testes.js';
+import { correr, calar, dar, semTela, vencerChefe } from '../tools/ajuda-testes.js';
 import { usarPoder } from '../src/regras/ataque.js';
 import { inimigo } from '../src/regras/hordas.js';
 import { ferir, apanhar } from '../src/regras/dano.js';
@@ -63,15 +63,15 @@ test('todo chefão entra, ataca, morre e a próxima fase começa', () => {
   CHEFES.forEach((c, i) => {
     const s = nova({}, i + 3); s.fase = i + 1; s.ato = 5; s.modo = 'limpando'; s.pausaFase = 0; rodar(s, 0.1);
     assert.equal(s.chefe.d.id, c.id);
-    for (let q = 0; q < 60 * 14; q++) { s.vida = s.S.vida = 1e9; s.chefe.hp = s.chefe.max * (q > 420 ? 0.3 : 0.9); passo(s, 1 / 60); }
-    assert.ok(s.chefe.ataque >= 3, `${c.id} atacou`); assert.ok(s.chefe.furia);
-    ferir(s, -1, 1e30, 0); assert.equal(s.modo, 'vitoria'); assert.equal(s.reliquiasPend >= 1, true); assert.equal(s.save.chefeNaVida, i + 1);
+    for (let q = 0; q < 60 * 12; q++) { s.vida = s.S.vida = 1e9; s.chefe.hp = s.chefe.max * 0.9; passo(s, 1 / 60); }
+    assert.ok(s.chefe.ataque >= 2, `${c.id} atacou`); assert.equal(s.chefe.etapa, 1);
+    assert.deepEqual(vencerChefe(s, passo, ferir), [1, 2, 3], `${c.id} pulou etapa`); assert.equal(s.modo, 'vitoria'); assert.equal(s.reliquiasPend >= 1, true); assert.equal(s.save.chefeNaVida, i + 1);
     rodar(s, 3.2); assert.equal(s.fase, i + 2); assert.equal(s.modo, 'runas'); assert.ok(s.escolha); semTela(s); s.escolha.pressa = true; rodar(s, 3); assert.equal(s.modo, 'corrida'); assert.ok(s.lista.length >= 1);
   });
 });
 
 test('golpes no chão sempre deixam um lugar seguro alcançável', () => {
-  for (const id of ['pancada', 'ferrao', 'chuva', 'mare', 'raios', 'tentaculos', 'olhar', 'quicar']) for (let sd = 1; sd <= 60; sd++) {
+  for (const id of ['pancada', 'ferrao', 'chuva', 'mare', 'raios', 'tentaculos', 'olhar', 'quicar', 'garra', 'bote']) for (let sd = 1; sd <= 60; sd++) {
     const s = nova({}, sd); const b = { x: 0, z: -21, r: 2.5, furia: true, seq: null }; s.x = (s.rng() * 2 - 1) * 4;
     ATAQUES[id](s, b, 10, -18); if (b.seq) b.seq.fn(0);
     let livre = false; const alcance = s.perigos[0].T * 15;
@@ -93,7 +93,7 @@ test('portal sobe enquanto leva tiro, sem limite, e conta tudo ao atravessar', (
 });
 
 test('cada tiro conta um, o que falta bate com o que aparece, e dano e cadência sobem de 0,3 em 0,3', () => {
-  for (const g of ['dano', 'cad', 'ult']) {
+  for (const g of ['dano', 'cad', 'ult', 'vida']) {
     const s = nova(), p = portal(g, 2.4); let q = p.falta; assert.ok(q > 1);
     for (let n = 1; n < 8; n++) { for (; q > 1; q--) { carregarPortal(s, p); assert.equal(p.falta, q - 1); assert.equal(p.sobe, n - 1); } carregarPortal(s, p); assert.equal(p.sobe, n); assert.ok(Math.abs(p.v - 2.4 - 0.3 * n) < 1e-6); q = p.falta; }
     const antes = s.S[g]; passarPortal(s, p); assert.ok(s.S[g] > antes);
@@ -101,7 +101,7 @@ test('cada tiro conta um, o que falta bate com o que aparece, e dano e cadência
   const s = nova(), m = portal('dano', -0.3); for (let i = m.falta; i > 0; i--) carregarPortal(s, m); assert.equal(m.v, 0.3); // de negativo vai para positivo
   for (const g in RITMO.portal) for (let n = 0; n < 200; n++) assert.ok(RITMO.portal[g].tiros(n + 1) >= RITMO.portal[g].tiros(n));
   const tipos = new Set(), b = nova(); for (let i = 0; i < 900; i++) { b.proxOnda = 1e9; b.nObjeto = 0; b.proxObjeto = 0; b.ft = 1; b.objetos.length = 0; passo(b, 1 / 60); for (const o of b.objetos) { tipos.add(o.g); if (o.g === 'dano' && o.v > 0) assert.ok(o.v < 4); } }
-  assert.deepEqual([...tipos].sort(), ['arm', 'cad', 'cura', 'dano', 'regen', 'ult']);
+  assert.deepEqual([...tipos].sort(), ['arm', 'cad', 'cura', 'dano', 'regen', 'ult', 'vida']);
 });
 
 test('não dá para passar entre os dois portais sem pegar nenhum', () => {

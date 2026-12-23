@@ -9,7 +9,8 @@
 // estrela = precisa comprar no rebirth   secreta = precisa ser descoberta (ver conteudo/segredos.js)
 import { porrada, pressa, furar, boca, rajada, foco, balao, onda, soluco, trambolho } from './canos.js';
 import { coquinho, brasa, catapora, cutucao, eco } from './temperos.js';
-import { chilique, cotovelo, fermento, troco, sangue, casca, surto } from './drama.js';
+import { chilique, cotovelo, fermento, troco, sangue, casca, surto, testada } from './drama.js';
+export { CORPO } from './drama.js';
 import escopeta from './escopeta.js';
 import bazuca from './bazuca.js';
 import serras from './serras.js';
@@ -29,7 +30,7 @@ import buraco from './buraco.js';
 const LISTA = [
   porrada, pressa, furar, escopeta, rajada, boca, foco, coquinho, brasa, catapora, cutucao, eco, balao, onda, soluco, trambolho,
   chilique, cotovelo, fermento, troco, sangue, casca, surto,
-  bazuca, serras, drone, gelo, bolhas, galinha, estrelas, raio, laser, bumerangue, chinelo, grito, arcoiris, buraco,
+  bazuca, serras, drone, gelo, bolhas, galinha, estrelas, raio, laser, bumerangue, chinelo, grito, arcoiris, buraco, testada,
 ];
 export const RUNAS = Object.fromEntries(LISTA.map((r, i) => [r.id, { ...r, idx: i + 1 }]));
 export const runaPorNumero = (k) => LISTA[k - 1]?.id;

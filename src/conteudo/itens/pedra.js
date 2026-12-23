@@ -6,12 +6,12 @@ export default {
   id: 'pedra', chefe: 'golem',
   itens: {
     cabeca: {
-      nome: 'Elmo de Pedra', stats: [['arm', 0.8], ['vida', 10], ['ouro', 0.06]],
+      nome: 'Elmo de Pedra', stats: [['arm', 0.8], ['vida', 0.10], ['ouro', 0.06]],
       mod: { nome: 'Cabeça Dura', desc: (f) => `Nenhum golpe tira mais de ${30 - 4 * f}% da vida de uma vez`,
         apanhar(s, d, f) { const max = s.S.vida * (0.3 - 0.04 * f); if (d <= max) return d; s.fx.magia('pedra_cabeca', s.x, 0); return max; } },
     },
     corpo: {
-      nome: 'Peitoral de Pedra', stats: [['arm', 1.2], ['vida', 14], ['tam', 0.04]],
+      nome: 'Peitoral de Pedra', stats: [['arm', 1.2], ['vida', 0.14], ['tam', 0.04]],
       mod: { nome: 'Espinhos de Rocha', desc: (f) => `Levou um golpe? Pedras de força ${f} brotam do chão na frente dela`,
         apanhar(s, d, f) { s.fx.magia('pedra_corpo', s.x, -4); emVolta(s, s.x, -4.5, 5.5, (i) => { s.ekz[i] -= s.eelite[i] ? 4 : 11; bater(s, i, 22 * f); }); return d; } },
     },
