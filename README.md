@@ -2,24 +2,26 @@
 
 Um jogo de Alysson e Bina. Runner de tiro roguelike em 3D para navegador, no celular ou no PC.
 
-A Prilili corre pelos mapas e atira sozinha. Você só desvia, escolhe o portal e tenta não morrer.
+A Prilili corre pelos mapas e atira sozinha. Você desvia, escolhe a faixa e monta uma arma que começa pistolinha e termina Fim do Mundo Portátil.
 
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
-- **Cartas** a cada nível: armas, livros e raridades, do comum ao lendário.
-- **Evolução de armas**: arma no nível 7 mais o livro certo vira uma versão absurda. São 16 receitas; a carta avisa qual livro combina, e cada evolução tem o seu visual.
+- **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 37, e a mesma runa soma quantas vezes você pegar.
+- **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.
+- **Joias comuns** a cada nível, em cinco cores: dano, cadência, armadura, vida por segundo e especial.
+- **Joias únicas**: cada runa tem uma, que muda o jeito dela funcionar e o visual da peça.
+- **Lojinha** entre atos, paga com cristais que só valem naquela partida.
 - **Baús** com roleta de 1, 3 ou 5 prêmios, e presentes que caem no chão: frango cura, relógio congela, rosário limpa a tela.
 - **10 mapas de 5 atos**: catacumba, praia, caverna de cogumelos, reino das nuvens, fornalha, fundo do mar, ruínas, terra dos doces, cripta gelada e espaço. A luz muda a cada ato, quatro capangas fecham os atos e o chefão espera no quinto. Depois do décimo a jornada não acaba mais, só piora.
 - **Perigo**: se a horda morre longe demais, ela fica mais brava, mais rápida e mais cheia, e paga mais moedas. Se ela chega perto ou machuca a Prilili, acalma. O número ao lado da chama, no alto da tela, mostra o nível.
 - **Ninguém morre escondido**: as armas só alcançam quem já apareceu na tela.
 - **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
-- **Armas e itens secretos**: quatro armas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.
+- **Runas e itens secretos**: quatro runas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.
 - **Mutações**: do mapa 2 em diante os monstros vêm gigantes, turbinados, cascudos, cuspidores, regenerantes ou com duas cabeças.
-- **Fadinhas que se fundem**: no máximo 10 em campo. As extras carregam uma fusão que deixa todas mais fortes, e o preço sobe a cada 2 fusões.
 - **Portais sem limite**: enquanto leva tiro, o número não para de subir, e o portal mostra quantos tiros faltam para a próxima subida.
 - **Itens de chefão** para vestir na Prilili: 44 peças (cabeça, corpo, asas e mão), cinco raridades, e cada peça com o seu efeito, a sua magia e a sua aura. Ficam para sempre, e repetido sobe o nível da peça.
 - **Relíquias** com efeitos únicos ao derrotar chefões. Cada relíquia de chefão tem 30% de chance de ir com você para a próxima partida.
-- **Rebirth** a partir do terceiro chefão: zera moedas e upgrades em troca de estrelas, armas novas e bônus para sempre.
+- **Rebirth** a partir do terceiro chefão: zera moedas e upgrades em troca de estrelas, runas novas e bônus para sempre.
 - **Progresso sem fim**: metas que sempre têm uma próxima, upgrades sem nível máximo e a Constelação, que multiplica dano e moedas.
 - **Caos**: dificuldade extra que paga mais moedas, liberada depois do rebirth.
 
@@ -33,7 +35,9 @@ Voz, música e efeitos são gerados por código. A voz da Prilili é uma imitaç
 |---|---|---|
 | Andar | arrastar o dedo | mouse, ou A / D, ou setas |
 | Poder especial | botão da estrela | espaço |
-| Escolher carta | tocar | clicar, ou 1 / 2 / 3 |
+| Escolher runa | correr para a faixa, ou tocar nela | correr para a faixa, ou 1 a 5 |
+| Pegar logo a runa | botão "É essa!" | Enter |
+| Sortear outras runas | botão do dado | R |
 | Pausar | botão de pausa | P ou Esc |
 
 ## Rodar no computador
@@ -58,7 +62,7 @@ Outros comandos: `npm test` (testes das regras), `npm run bot` (um robô joga v�
 
 ## Onde mexer
 
-Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Resumo: para criar arma, monstro, chefão, relíquia ou upgrade, quase sempre basta mexer em `src/conteudo/`.
+Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Resumo: para criar runa, monstro, chefão, relíquia ou upgrade, quase sempre basta mexer em `src/conteudo/`.
 
 ## Créditos
 

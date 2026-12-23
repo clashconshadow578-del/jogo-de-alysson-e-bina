@@ -4,11 +4,11 @@ A ideia é uma só: **cada coisa mora em um lugar**. Mudar o preço de um upgrad
 
 ```
 src/
-  conteudo/    O QUE existe no jogo: armas, monstros, chefões, cartas, preços, mapas
-  regras/      COMO o jogo funciona: andar, atirar, dano, hordas, cartas (sem 3D e sem tela)
+  conteudo/    O QUE existe no jogo: runas, joias, monstros, chefões, preços, mapas
+  regras/      COMO o jogo funciona: andar, atirar, dano, hordas, portões, lojinha (sem 3D e sem tela)
   progresso/   O que fica salvo: moedas, loja, rebirth
   visual/      O 3D: modelos, luz, cenário, efeitos (mundos/ = chão, céu e enfeites dos mapas abertos)
-  telas/       Menu, loja, cartas, barra de vida, fim de jogo
+  telas/       Menu, loja, portão, lojinha, barra de vida, fim de jogo
   estilo/      Cores, letras e tamanhos das telas (CSS)
   som/         Efeitos, música, ambiente e voz, gerados por código (gravacoes/ = áudios seus)
   controle/    Toque, mouse e teclado
@@ -28,19 +28,23 @@ test/          Testes automáticos
 | Até onde as armas alcançam (`vista`) e empurram (`empurra`) | `src/conteudo/ritmo.js` |
 | O que acontece em cada um dos 5 atos, e o capanga | `src/conteudo/atos.js` |
 | Monstros de um mapa e o nome dos atos | `src/conteudo/fases.js` |
-| Como descobrir cada arma secreta | `src/conteudo/segredos.js` |
-| Força de uma arma | `src/conteudo/armas/<arma>.js` |
+| Como descobrir cada runa secreta | `src/conteudo/segredos.js` |
+| Arma do começo (dano, cadência, peso) e os nomes que ela ganha | `src/conteudo/arma.js` |
+| Força, peso e efeito de uma runa, e a joia única dela | `src/conteudo/runas/` |
+| Joias comuns | `src/conteudo/joias.js` |
+| Preços e trecos da lojinha | `src/conteudo/lojinha.js` |
+| Quantas runas aparecem, tempo e velocidade do portão | `src/regras/runas.js` |
+| Conta de dano, cadência e peso | `src/regras/arma.js` |
+| Fogo, catapora e eco | `src/regras/estados.js` |
 | Vida, velocidade ou dano de um monstro | `src/conteudo/inimigos/<monstro>.js` |
 | Vida e ataques de um chefão | `src/conteudo/chefes/<chefao>.js` |
 | Livros (passivas da partida) | `src/conteudo/livros.js` |
 | Chance e força das raridades | `src/conteudo/raridades.js` |
 | Relíquias e a chance de guardar uma | `src/conteudo/reliquias.js` |
 | Quanto tiro o portal pede para subir | `src/conteudo/ritmo.js` (`portal`) |
-| Evolução de uma arma (receita e efeito) | `src/conteudo/armas/<arma>.js` (`evolui`) |
 | Itens de chefão e as modificações | `src/conteudo/itens/<conjunto>.js` |
 | Chance de item raro | `src/conteudo/itens/index.js` |
 | Mutações e a chance de aparecerem | `src/conteudo/mutacoes.js` |
-| Fadinhas: quantas cabem, preço e força da fusão | `src/conteudo/fadas.js` |
 | Presentes do chão (frango, relógio, rosário) | `src/conteudo/mimos.js` |
 | Chance de 3 ou 5 prêmios no baú | `src/regras/bau.js` |
 | Metas e o bônus de cada uma | `src/conteudo/metas.js` |
@@ -49,9 +53,9 @@ test/          Testes automáticos
 | Cor e luz de um mapa, e de cada ato | `src/visual/temas.js` |
 | Chão, céu e enfeites de um mapa aberto | `src/visual/mundos/` |
 | Aura de cada peça e de cada raridade | `src/visual/auras.js` |
-| Visual das armas e das balas | `src/visual/arsenal.js` |
+| Onde cada peça encaixa na arma, cores e balas | `src/visual/arsenal.js` |
+| Modelo 3D das runas e do corpo da arma | `src/visual/modelos/runas.js` e `canos.js` |
 | Magia que cada peça solta | `src/visual/magias.js` |
-| Visual de cada evolução das fadinhas | `src/conteudo/formas.js` |
 | Cores e tamanhos das telas | `src/estilo/` |
 | Roupas da Prilili em 3D | `src/visual/modelos/itens.js` |
 | Um som | `src/som/som.js` |
@@ -65,9 +69,9 @@ Depois de mexer em dificuldade, rode `npm run bot`: ele joga três campanhas por
 
 ## Criar coisas novas
 
-**Arma.** Copie um arquivo de `src/conteudo/armas/`, mude os números e coloque na lista do `index.js` da mesma pasta. Ela já aparece nas cartas. O ícone fica em `src/telas/icones.js`, com o mesmo `id`.
+**Runa.** Runa que só soma números é um bloco em `src/conteudo/runas/canos.js`, `temperos.js` ou `drama.js`: o que ela soma fica em `soma`, e o peso em `peso`. Runa que dispara algo próprio tem um arquivo só dela (copie `bazuca.js`) e entra no **fim** da lista do `index.js`. Ela pode agir em cinco momentos: `tiro` (a cada `cada` tiros), `sempre`, `acertar`, `matar` e `apanhar`.
 
-Toda arma precisa do campo `evolui`: o livro que combina (`com`), o nome novo e o que muda. Efeito especial da versão evoluída fica no próprio `atirar`, olhando `w.evo`.
+Toda runa precisa de `joia`, a joia única: nome, descrição e o que muda. Falta então o visual: o modelo normal e o da joia em `src/visual/modelos/canos.js`, a cor em `COR_RUNA` no `src/visual/arsenal.js` e o ícone em `src/telas/icones.js`, sempre com o mesmo `id`.
 
 **Conjunto de itens.** Copie um arquivo de `src/conteudo/itens/`, coloque na lista do `index.js` e desenhe as 4 peças em `src/visual/modelos/itens.js`. A modificação pode reagir a três momentos: `acertar`, `matar` e `sempre`.
 
@@ -81,9 +85,9 @@ Toda arma precisa do campo `evolui`: o livro que combina (`com`), o nome novo e 
 
 **Mapa.** Uma linha em `src/conteudo/fases.js` (monstros e 5 nomes de ato), uma em `src/visual/temas.js` e uma trilha em `src/som/trilhas.js`, com o mesmo `id`. Se for a céu aberto, também um bloco em `src/visual/mundos/index.js`.
 
-**Arma secreta.** Uma arma comum com `secreta: true` e a condição em `src/conteudo/segredos.js`. Ela aparece sozinha no Álbum.
+**Runa secreta.** Uma runa comum com `secreta: true` e a condição em `src/conteudo/segredos.js`. Ela aparece sozinha no Álbum.
 
-`npm test` avisa se faltar modelo, tema de mapa ou ícone. Para ver tudo em 3D lado a lado, rode `npm run dev` e abra `/tools/galeria.html`.
+`npm test` avisa se faltar modelo, cor, tema de mapa ou ícone. Para ver tudo em 3D lado a lado, rode `npm run dev` e abra `/tools/galeria.html`.
 
 ## Como as partes conversam
 
