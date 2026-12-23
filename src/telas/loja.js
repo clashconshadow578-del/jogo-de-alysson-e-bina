@@ -8,6 +8,8 @@ import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
 import { custo, comprar, podeRebirth, estrelasDoRebirth, rebirth } from '../progresso/progresso.js';
 import { bonusMetas } from '../progresso/metas.js';
+import { ARMAS } from '../conteudo/armas/index.js';
+import { lojaDeArmas } from './arsenal.js';
 import { novaPartida } from '../regras/partida.js';
 import { danoTiro, cadencia } from '../regras/arma.js';
 
@@ -33,13 +35,13 @@ function manterRolagem(monta) { // recria a tela sem perder o lugar nem o foco
 export function telaLoja({ save, salvar, som, voltar, jogar }) {
   const monta = () => mostrar(h('section', { class: 'tela lista' },
     h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, 'Upgrades'), carteira(save)),
-    h('p', { class: 'resumo' }, 'Sua pistolinha começa com ', h('b', {}, `${dpsInicial(save).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de dano por segundo`)),
+    h('p', { class: 'resumo' }, `${ARMAS[save.arma].nome}: a partida começa com `, h('b', {}, `${dpsInicial(save).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de dano por segundo`)),
     h('div', { class: 'rolar' }, itens(save, LOJA, 'loja', 'ouro', (id) => { if (comprar(save, 'loja', id)) { som('compra'); salvar(); manterRolagem(monta); } })),
     h('footer', {}, h('button', { class: 'botao jogar', onclick: jogar }, 'Jogar'))));
   monta();
 }
 
-export function telaRebirth({ save, salvar, som, voltar }) {
+export function telaRebirth({ save, salvar, som, voltar, mudou, aba = 'poderes' }) {
   let certeza = false;
   const monta = () => {
     const pode = podeRebirth(save), g = estrelasDoRebirth(save);
@@ -51,7 +53,9 @@ export function telaRebirth({ save, salvar, som, voltar }) {
           pode ? h('button', { class: 'botao jogar', onclick: (e) => { if (!certeza) { certeza = true; e.currentTarget.textContent = 'Confirmar: zerar e renascer'; return; } certeza = false; rebirth(save); som('rebirth'); salvar(); monta(); } }, `Renascer e ganhar ${g} ${g === 1 ? 'estrela' : 'estrelas'}`)
             : h('p', { class: 'falta' }, ic('algoz'), `Vença ${CHEFES[REBIRTH.faseMin - 1].nome}, o chefão da fase ${REBIRTH.faseMin}, para liberar.`),
           h('small', {}, `Rebirths feitos: ${save.rebirths}`)),
-        itens(save, ARVORE, 'arvore', 'estrelas', (id) => { if (comprar(save, 'arvore', id)) { som('compra'); salvar(); manterRolagem(monta); } }))));
+        h('div', { class: 'abas duas', role: 'tablist' }, [['poderes', 'estrela', 'Poderes'], ['armas', 'dano', 'Armas exclusivas']].map(([id, icone, nome]) => h('button', { role: 'tab', 'data-id': `aba-${id}`, 'aria-selected': String(id === aba), onclick: () => { aba = id; som('toque'); manterRolagem(monta); } }, ic(icone), h('span', {}, nome)))),
+        aba === 'armas' ? lojaDeArmas({ save, som, salvar, mudou, refaz: () => manterRolagem(monta) })
+          : itens(save, ARVORE, 'arvore', 'estrelas', (id) => { if (comprar(save, 'arvore', id)) { som('compra'); salvar(); manterRolagem(monta); } }))));
   };
   monta();
 }

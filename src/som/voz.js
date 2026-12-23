@@ -32,6 +32,8 @@ const MOMENTOS = {
   fim: { fala: [['ñi li li', 'ñi... li... li...', 0]], tom: 560, cai: 0.42, ar: 0.5, ritmo: 0.55, passa: 1 },
 };
 
+let corpo = 1; // tamanho de quem fala: 1 = Prilili, menos = mais grave (ver voz em conteudo/heroinas.js)
+export const timbre = (v = 1) => { corpo = v; };
 let ligada = true, livre = 0, legenda = null, ocio = 9;
 const ultima = {}, prontos = {};
 export const voz = (on) => { ligada = on; };
@@ -63,7 +65,7 @@ function balbucia(a, texto, { tom = 560, ar = 0.32, ritmo = 1, forca = 1, cai = 
       else if (SOPRO[c]) { vai(g.boca.gain, 0, t + 0.012); sopro(a, t, 0.12, 0.13 * forca, SOPRO[c], 1.6); t += 0.1; g.boca.gain.setValueAtTime(0, t); }
     }
     for (const v of vogais || 'i') {
-      const d = base * (fimPalavra ? 1.45 : 0.9); VOGAL[v].forEach((f, i) => { const q = (i ? f : Math.max(f, alto)) * rnd(0.97, 1.04); vai(g.F[i].frequency, q, t + 0.03); vai(g.F[i].frequency, q, t + d); }); // chega e segura
+      const d = base * (fimPalavra ? 1.45 : 0.9); VOGAL[v].forEach((f0, i) => { const f = f0 * corpo ** 0.4, q = (i ? f : Math.max(f, alto)) * rnd(0.97, 1.04); vai(g.F[i].frequency, q, t + 0.03); vai(g.F[i].frequency, q, t + d); }); // chega e segura
       vai(g.pulso.frequency, alto, t + 0.03); vai(g.boca.gain, vol, t + 0.026); vai(g.pulso.frequency, alto * (fimPalavra ? 1.16 : 1.02), t + d); vai(g.boca.gain, vol * (fimPalavra ? 0.5 : 0.8), t + d); t += d;
     }
   }
@@ -94,7 +96,7 @@ export function dizer(id) {
   ultima[id] = agora; ocio = rnd(13, 24); const [silabas, texto, risos] = sorteia(m.fala); if (texto) legenda?.(texto);
   if (!ligada || !soando() || gravada(a, id)) return;
   let fim = 0;
-  for (let k = 0; k < (m.coro || 1); k++) { const o = { ...m, tom: (m.tom || 560) * rnd(0.96, 1.05) * (1 + k * 0.17), forca: (m.forca || 1) / (m.coro ? 1.9 : 1), quando: k * 0.07 }; const d = balbucia(a, silabas, o); fim = Math.max(fim, ri(a, risos ? risos + Math.floor(rnd(-1, 2)) : 0, { ...o, quando: d })); fim = Math.max(fim, d); }
+  for (let k = 0; k < (m.coro || 1); k++) { const o = { ...m, tom: (m.tom || 560) * corpo * rnd(0.96, 1.05) * (1 + k * 0.17), forca: (m.forca || 1) / (m.coro ? 1.9 : 1), quando: k * 0.07 }; const d = balbucia(a, silabas, o); fim = Math.max(fim, ri(a, risos ? risos + Math.floor(rnd(-1, 2)) : 0, { ...o, quando: d })); fim = Math.max(fim, d); }
   livre = agora + fim;
 }
 // Sozinha ela cochicha de tempos em tempos; quase sem vida, choraminga.

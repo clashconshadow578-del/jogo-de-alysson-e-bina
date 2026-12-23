@@ -1,11 +1,13 @@
 // Tela inicial.
 import { h, mostrar } from './dom.js';
-import { ic } from './icones.js';
+import { ic, foto } from './icones.js';
 import { num } from './formato.js';
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { podeRebirth } from '../progresso/progresso.js';
+import { HEROINAS } from '../conteudo/heroinas.js';
+import { ARMAS } from '../conteudo/armas/index.js';
 
 export const carteira = (s) => h('div', { class: 'carteira' }, h('span', { class: 'ouro' }, ic('ouro'), num(s.moedas)), s.rebirths || s.estrelas ? h('span', { class: 'estrelas' }, ic('estrela'), num(s.estrelas)) : null);
 
@@ -18,6 +20,8 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
     h('button', { class: 'redondo album', 'aria-label': 'Álbum de segredos', onclick: () => ir('album') }, ic('segredo')),
     h('header', {}, h('h1', {}, h('span', {}, 'Prilili'), h('small', {}, 'na Masmorra')), h('p', {}, 'Um jogo de Alysson e Bina')),
     h('div', { class: 'painel' },
+      h('div', { class: 'quem' }, [['heroinas', 'Personagem', HEROINAS[save.heroina].nome, foto('heroina', save.heroina, 0, 0, 'cabeca')], ['armas', 'Arma', ARMAS[save.arma].nome, foto('arma', save.arma, 0, 0, 'dano')]].map(([onde, rotulo, nome, f]) =>
+        h('button', { onclick: () => ir(onde), 'aria-label': `Trocar ${rotulo.toLowerCase()}. Agora: ${nome}` }, f, h('span', {}, h('small', {}, rotulo), h('strong', {}, nome)), ic('trocar')))),
       h('div', { class: 'bencaos', role: 'radiogroup', 'aria-label': 'Bênção da partida' }, Object.values(BENCAOS).map((b) =>
         h('button', { role: 'radio', 'aria-checked': String(save.bencao === b.id), class: `bencao ${b.id}`, onclick: () => { save.bencao = b.id; salvar(); refaz(); } },
           h('strong', {}, `Bênção de ${b.nome}`), h('span', {}, b.passiva), h('span', { class: 'pd' }, ic('ult'), b.poder), h('small', {}, b.poderDesc)))),

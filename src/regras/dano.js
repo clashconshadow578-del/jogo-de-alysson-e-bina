@@ -65,7 +65,7 @@ export function matar(s, i) {
   s.ultMorte = s.t;
   s.fx.morte(tipo, x, z, elite, s.eesc[i]);
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
-  for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
+  s.venenoSolto = s.eveneno[i]; for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
   for (const r of s.rMatar) r.def.matar(s, x, z, r);
   if (mut) s.conta.mutantes++;
   if (elite === 2) { if (atoDe(s).bau) s.bausPend++; else for (let k = 0; k < 6; k++) moeda(s, x + (s.rng() - 0.5) * 3, z + (s.rng() - 0.5) * 2, CAPANGA.moedas * s.fase / 6); } else if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);

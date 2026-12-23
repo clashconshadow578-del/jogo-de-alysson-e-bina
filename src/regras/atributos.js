@@ -7,6 +7,9 @@ import { REBIRTH, CAOS } from '../conteudo/rebirth.js';
 import { ITENS, statsDoItem, forcaDoItem, conjuntoCompleto } from '../conteudo/itens/index.js';
 import { JOIAS } from '../conteudo/joias.js';
 import { somarRunas, montarArma } from './arma.js';
+import { HEROINAS } from '../conteudo/heroinas.js';
+import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
+import { ARMA_W, HEROI_W } from './armas.js';
 
 export function recalcular(s) {
   const S = { dano: 0, cad: 0, crit: 0.03, critD: 1, proj: 0, tam: 0, perf: 0, vida: 1, regen: 0, arm: 0, sorte: 0, ouro: 0, xp: 0, joiaIni: 0, trocas: 1, ult: 0 };
@@ -31,6 +34,8 @@ export function recalcular(s) {
     for (const [k, v] of statsDoItem(id, rar, s.save.itemNivel[id])) if (k in item) item[k] += v; else S[k] += v;
     lista.push({ mod: ITENS[id].mod, f: forcaDoItem(rar) + extra });
   }
+  const hero = HEROINAS[s.heroina], arma = ARMAS[s.arma].skill, fa = forcaDaSkill(s.arma === 'pistolinha' ? 1 : s.save.armas[s.arma]); soma(hero.bonus); lista.push({ mod: hero.skill, f: 1 }); if (arma) lista.push({ mod: arma, f: fa }); // a personagem e a arma escolhida
+  s.vaza = s.arma === 'ferrao' ? ARMA_W : s.heroina === 'belladonna' ? HEROI_W : 0;
   s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre); s.modApanhar = lista.filter((m) => m.mod.apanhar);
   const a = s.save.arvore, rb = s.save.rebirths, eterno = s.bonusMetas * 1.1 ** (a.constelacao || 0);
   S.dano = Math.max(0.2, 1 + S.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano * eterno;

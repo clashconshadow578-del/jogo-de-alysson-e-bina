@@ -18,6 +18,7 @@ export function atacar(s, dt) {
   for (let salvas = 0; s.cd <= 0 && salvas < 3; salvas++) {
     s.cd += 1; disparar(s, pac);
     for (const r of s.rTiro) { if ((r.conta += pac) < r.def.cada) continue; r.conta = r.conta >= 2 * r.def.cada ? 0 : r.conta - r.def.cada; r.def.tiro(s, r, contexto(s, r, cad)); }
+    const k = s.A.skill; if (k?.tiro && (s.skillN += pac) >= k.cada) { s.skillN = s.skillN >= 2 * k.cada ? 0 : s.skillN - k.cada; k.tiro(s, s.A.f); }
   }
   if (s.cd < 0) s.cd = 0;
   if (s.ultAtivo > 0) BENCAOS[s.bencao].durante?.(s, dt);

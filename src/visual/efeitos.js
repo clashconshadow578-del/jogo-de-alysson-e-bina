@@ -8,6 +8,7 @@ import { ARCO, COR_RUNA } from './arsenal.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
 import { GOLPES } from './golpes.js';
+import { CARA, SKILL, SKILL_HEROI, PAUSA_ARMA } from './armas.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
@@ -34,6 +35,7 @@ export class Efeitos {
     this.t = 0; this.ultima = {};
     this.fant = new Fila(80, ['x', 'z', 'k', 'e', 'f']);
     this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
+    this.boca = { x: 0, y: 1.2, z: -1.2 }; // a ponta do cano (ver Arsenal.empunhar)
     this.falando = 0; this.cadaver = null; // o chefão: quanto falta da fala, e o que sobrou dele depois de morto
   }
 
@@ -51,6 +53,12 @@ export class Efeitos {
     const c = cor(h); this.gr.novo({ x: preso ? x - this.hx : x, y, z, vx, vy, vz, t: T, T, r: c[0], g: c[1], b: c[2], s0, s1, k, a: rot, va: gira, la: larg, p: preso, at: atraso, q: rapido });
   }
   raioCeu(x, z, h) { const c = cor(h); this.ri.novo({ x: x + rnd(-1.5, 1.5), z, x2: x, z2: z, t: 0.2, T: 0.2, r: c[0], g: c[1], b: c[2], ceu: 1 }); }
+  freio(id, T) { if (this.t - (this.ultima[id] || 0) < T) return true; this.ultima[id] = this.t; }
+  arma(id, x, z, ...a) { if (z > -48 && !(PAUSA_ARMA[id] && this.freio('arma ' + id, PAUSA_ARMA[id]))) SKILL[id](this, x, z, ...a); }
+  heroi(id, x, z, ...a) { if (z > -48 && !(id === 'belladonna' && this.freio(id, 0.1))) SKILL_HEROI[id]?.(this, x, z, ...a); }
+  ergueCauda(x, z) { this.grande(F.gota, x, 3.2, z, 0.4, 1.6, '#9aff3c', 0.7, { rot: Math.PI }); this.grande(F.anel, x, 0.1, z, 1, 4, '#9aff3c', 0.6); }
+  ferroada(px, ex, ez) { const d = Math.hypot(px - ex, ez); for (const [l, c] of [[0.5, '#5aa81c'], [0.16, '#e8ff9a']]) this.grande(F.risco, (px + ex) / 2, 1.6, ez / 2, d * 1.1, d * 1.1, c, 0.3, { rot: Math.atan2(px - ex, -ez), larg: l / d }); this.solta(F.gota, px, 0.5, 0, '#9aff3c', 12, { v: 5, s: 0.5 }); this.grande(F.poca, px, 0.07, 0, 0.6, 2.6, '#4a9a1a', 0.7, { rapido: 1 }); this.tremer(0.35); }
+  escorpiaoCaiu(x, z) { this.cacos(x, 0.8, z, '#a8541c', 22, 8, 0.4); this.solta(F.gota, x, 1, z, '#9aff3c', 18, { v: 7, s: 0.6, T: 0.9 }); this.grande(F.caveira, x, 1.4, z, 1, 3, '#9aff3c', 0.9, { vy: 1.4 }); this.anel(x, z, 6, '#ffc93c', 0.5); clarao(x, 2, z, '#9aff3c', 9, 0.5); this.tremer(0.5); }
   magia(id, ...a) { if (PAUSA[id]) { if (this.t - (this.ultima[id] || 0) < PAUSA[id]) return; this.ultima[id] = this.t; } if (a[1] > -48) MAGIAS[id](this, ...a); }
   reliquia(id, x, z) { const [f, c] = RELIQUIA[id]; this.solta(F[f], x, 1, z, c, 3, { v: 1.6, s: 0.5, g: -2, T: 0.8 }); this.grande(F[f], x, 1.4, z, 0.3, 1, c, 0.6, { vy: 1.4 }); }
   cacos(x, y, z, h, q, f = 4, s = 0.28) {
@@ -101,7 +109,11 @@ export class Efeitos {
   }
   nevasca(x, z, r, evo) { if (evo) { this.grande(F.circulo, x, 0.1, z, r * 0.6, r * 2, '#5cc8ff', 0.9, { gira: 2, rapido: 1 }); for (let k = 0; k < 12; k++) { const a = k * 0.5236; this.grande(F.cristal, x + Math.cos(a) * r * 0.8, 1, z + Math.sin(a) * r * 0.8, 0.6, 2.6, '#c8f4ff', 0.7, { rapido: 1 }); } } this.solta(F.floco, x, 1, z, '#dff8ff', evo ? 34 : 18, { v: r * 1.2, s: evo ? 0.8 : 0.6, gira: 3, T: 0.8, g: 3 }); this.anel(x, z, r, '#5cc8ff', 0.5); this.anel(x, z, r * 0.6, '#7fb8ff', 0.35); this.faiscas(x, 0.8, z, '#bff2ff', 26, r * 1.5, 0.45, 0.6); clarao(x, 1.5, z, '#8fdcff', 5, 0.35); }
   raio(x, z, x2, z2, h = '#9e80ff') { const c = cor(h); this.ri.novo({ x, z, x2, z2, t: 0.16, T: 0.16, r: c[0], g: c[1], b: c[2], ceu: 0 }); this.faiscas(x2, 1.1, z2, '#b9a4ff', 4, 4, 0.5, 0.25); clarao(x2, 1.4, z2, '#9a7cff', 4, 0.15); }
-  disparo(tipo, x) { if (tipo === 6) return; this.recuo = 1; this.fa.novo({ x: x + 0.1, y: 1.3, z: -1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: 1, g: 0.75, b: 0.4, s: tipo === 2 ? 1.9 : 1.1, k: 0, a: 0, va: 0, G: 0, at: 0 }); if (tipo === 7) this.solta(F.bolha, x, 1.4, -0.8, '#a8f0ff', 3, { v: 1.4, s: 0.3, g: -2, T: 0.7 }); if (tipo === 8) this.solta(F.pena, x, 1.2, -0.6, '#ffffff', 5, { v: 2.4, s: 0.42, g: 1.5, gira: 2, T: 0.9 }); }
+  disparo(tipo, x, arma) { // clarão na ponta do cano, da cor da arma
+    if (tipo === 6) return; const m = this.boca, c = cor((CARA[arma] || CARA.pistolinha).cores[tipo ? 1 : 0]); this.recuo = 1; x = m.x;
+    this.fa.novo({ x, y: m.y, z: m.z - 0.1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: c[0], g: c[1], b: c[2], s: tipo === 2 ? 2 : 1.3, k: 0, a: 0, va: 0, G: 0, at: 0 }); this.fa.novo({ x, y: m.y, z: m.z - 0.1, vx: 0, vy: 0, vz: -2, t: 0.06, T: 0.06, r: 1, g: 0.95, b: 0.8, s: 0.95, k: F.brilho, a: rnd(0, 3), va: 0, G: 0, at: 0 });
+    if (tipo === 7) this.solta(F.bolha, x, m.y, m.z, '#a8f0ff', 3, { v: 1.4, s: 0.3, g: -2, T: 0.7 }); if (tipo === 8) this.solta(F.pena, x, m.y, m.z, '#ffffff', 5, { v: 2.4, s: 0.42, g: 1.5, gira: 2, T: 0.9 });
+  }
   contato(x, z) { this.cacos(x, 0.9, z, '#ffd0d8', 4, 4); this.faiscas(x, 1, z, '#ff4f6c', 5, 4, 0.5, 0.3); }
   mimo(p) { const { cor: c, aviso } = MIMOS[p.g]; this.anel(p.x, 0, p.g === 'rosario' ? 18 : 5, c, 0.7); this.faiscas(p.x, 1, 0, c, 44, 7, 0.6, 0.9); clarao(p.x, 2, p.g === 'rosario' ? -6 : 0, c, p.g === 'rosario' ? 26 : 9, 0.7); this.texto(aviso, this.hx * 0.5, 3.6, 0, 0.95, c, 1.3); if (p.g === 'rosario') this.tremer(0.9); }
   dor(d, parte = 0.1) { this.texto('-' + num(d), this.hx, 2.7, 0.3, 1, '#ff4f5e', 0.8); this.tremer(0.28 + Math.min(0.6, parte)); }

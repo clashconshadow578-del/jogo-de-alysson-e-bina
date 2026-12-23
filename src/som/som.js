@@ -107,6 +107,36 @@ const SONS = {
   grito: [0.2, () => { nota('sawtooth', 700, 1250, 0.16, 0.1); nota('sawtooth', 1250, 520, 0.3, 0.1, 0.15); ruido(0.45, 0.12, 1200, 3200, 'bandpass'); }],
   buraco: [0.3, () => { nota('sine', 240, 32, 1.1, 0.24); ruido(1, 0.14, 3800, 90, 'bandpass'); }],
   segredo: [0.3, () => { [784, 831, 988, 1175, 1319, 1568, 1976, 2349].forEach((f, i) => { nota('triangle', f, f, 0.5, 0.08, i * 0.09); nota('sine', f * 2, f * 2, 0.3, 0.02, i * 0.09 + 0.03); }); }],
+  // o tiro de cada arma inicial (a Pistolinha usa 'tiro')
+  t_estilingue: [0.08, () => { nota('triangle', rnd(240), 720, 0.05, 0.11); nota('sine', 900, 300, 0.09, 0.05, 0.04); }],
+  t_regador: [0.07, () => { ruido(0.06, 0.05, rnd(5200), 2600, 'bandpass'); nota('sine', rnd(1900), 2500, 0.05, 0.016); }],
+  t_varinha: [0.07, () => { nota('triangle', rnd(1320), 1980, 0.1, 0.04); nota('sine', rnd(2640), 3300, 0.12, 0.016, 0.03); }],
+  t_secador: [0.09, () => { ruido(0.12, 0.09, 900, 2200, 'bandpass'); nota('sawtooth', 180, 210, 0.09, 0.016); }],
+  t_microfone: [0.1, () => { nota('sawtooth', rnd(700), 980, 0.14, 0.035); nota('sawtooth', rnd(705), 990, 0.14, 0.03); }],
+  t_guardachuva: [0.07, () => { ruido(0.05, 0.09, 1800, 500, 'bandpass'); nota('sine', rnd(900), 1700, 0.07, 0.04); }],
+  t_pipoqueira: [0.07, () => { nota('sine', rnd(420), 130, 0.09, 0.12); ruido(0.04, 0.1, 3800, 900); }],
+  t_sapo: [0.09, () => { for (let i = 0; i < 3; i++) nota('sawtooth', rnd(150) + i * 26, 110, 0.03, 0.07, i * 0.028); }],
+  t_femur: [0.08, () => { ruido(0.12, 0.09, 700, 2100, 'bandpass'); nota('square', rnd(980), 760, 0.03, 0.04); }],
+  t_pinca: [0.09, () => { nota('square', rnd(1250), 640, 0.03, 0.06); nota('square', 1700, 800, 0.03, 0.05, 0.05); }],
+  t_teia: [0.07, () => { ruido(0.09, 0.07, 6800, 2600, 'highpass'); nota('sawtooth', rnd(1300), 2300, 0.06, 0.014); }],
+  t_nuvem: [0.07, () => { nota('sawtooth', rnd(2100), 380, 0.07, 0.032); ruido(0.05, 0.06, 7000, 3000, 'highpass'); }],
+  t_bafo: [0.07, () => { ruido(0.16, 0.13, 420, 1700, 'bandpass'); nota('sine', 120, 70, 0.1, 0.05); }],
+  t_tentaculo: [0.09, () => { nota('sine', rnd(300), 110, 0.13, 0.11); ruido(0.1, 0.08, 900, 260); }],
+  t_punho: [0.12, () => { nota('sine', 130, 34, 0.3, 0.28); ruido(0.2, 0.17, 600, 90); }],
+  t_colher: [0.09, () => { nota('sine', rnd(200), 480, 0.09, 0.1); nota('sine', 480, 190, 0.09, 0.06, 0.08); }],
+  t_cajado: [0.08, () => { nota('sine', rnd(1760), 1320, 0.18, 0.034); nota('triangle', rnd(880), 660, 0.14, 0.035); }],
+  t_olho: [0.06, () => { nota('sawtooth', rnd(1500), 1180, 0.06, 0.018); nota('sine', 760, 700, 0.06, 0.03); }],
+  t_ferrao: [0.08, () => { nota('square', rnd(520), 1500, 0.045, 0.035); ruido(0.09, 0.06, 5200, 1700, 'bandpass', 0.03); }],
+  // skills
+  agudo: [0.3, () => { nota('sawtooth', 880, 1760, 0.18, 0.07); nota('sawtooth', 1760, 1740, 0.45, 0.07, 0.17); nota('sawtooth', 1772, 1748, 0.45, 0.05, 0.17); }],
+  chicote: [0.2, () => { ruido(0.16, 0.16, 500, 5200, 'bandpass'); nota('sine', 190, 46, 0.3, 0.3, 0.14); ruido(0.16, 0.24, 1500, 200, 'lowpass', 0.14); }],
+  terremoto: [0.2, () => { nota('sine', 90, 22, 0.6, 0.45); ruido(0.5, 0.28, 520, 50); for (let i = 0; i < 4; i++) ruido(0.08, 0.14, rnd(1500), 260, 'bandpass', 0.05 + i * 0.06); }],
+  linguada: [0.2, () => { nota('sine', 240, 1300, 0.08, 0.1); nota('sine', 1300, 200, 0.1, 0.1, 0.09); ruido(0.06, 0.18, 2200, 700, 'bandpass', 0.2); }],
+  estourou: [0.06, () => { for (let i = 0; i < 3; i++) { ruido(0.025, 0.14, rnd(3000), 1200, 'bandpass', i * 0.035); nota('sine', rnd(700), 300, 0.03, 0.05, i * 0.035); } }],
+  aplausos: [0.5, () => { for (let i = 0; i < 26; i++) ruido(0.03, 0.05 + Math.random() * 0.06, rnd(2200), 1400, 'bandpass', Math.random() * 0.9); [523, 659, 784, 1047].forEach((f, i) => nota('square', f, f, 0.14, 0.04, i * 0.09)); }],
+  refrao: [0.4, () => { [659, 784, 988, 1175, 988, 1319].forEach((f, i) => { nota('sawtooth', f, f, 0.17, 0.03, i * 0.12); nota('triangle', f / 2, f / 2, 0.17, 0.06, i * 0.12); }); }],
+  vinil: [0.2, () => { ruido(0.3, 0.09, 700, 3400, 'bandpass'); [330, 262, 349].forEach((f, i) => nota('square', f, f * 0.97, 0.08, 0.035, i * 0.07)); }],
+  peconha: [0.2, () => { nota('square', 420, 1900, 0.06, 0.06); for (let i = 0; i < 4; i++) nota('sine', rnd(340), 200, 0.07, 0.07, 0.07 + i * 0.05); }],
   // monstros
   ladrao: [0.5, () => { [330, 311, 330, 262].forEach((f, i) => nota('square', f, f, 0.1, 0.06, i * 0.13)); }],
   fugiu: [0.5, () => nota('square', 900, 150, 0.6, 0.07)],
@@ -139,9 +169,16 @@ export function tocar(id) {
 
 // Que som cada aviso das regras faz
 const DISPARO = ['tiro', 'escopeta', 'bazuca', 'vagalume', 'bumerangue', 'laser', , 'bolhas', 'galinha', 'arco']; // na ordem do número que a regra manda em fx.disparo
+// a = o aviso extra que a skill manda (ver conteudo/armas/)
+const SOM_SKILL = {
+  estilingue: () => 'cutucao', regador: () => 'm_estrela', varinha: () => 'm_segredo', secador: () => 'm_concha', microfone: () => 'agudo', guardachuva: (raio) => (raio ? 'raio' : 'casca'), pipoqueira: () => 'estourou', sapo: () => 'linguada',
+  femur: () => 'ossos', pinca: (corta) => (corta ? 'trombou' : 'golpe'), teia: () => 'm_teia', nuvem: () => 'raio', bafo: () => 'labareda', tentaculo: () => 'chicote', punho: () => 'terremoto', colher: () => 'tinta', cajado: (total) => (total ? 'sinoMorto' : null), olho: (n) => (n >= 25 ? 'viu' : null), ferrao: (solto) => (solto ? 'catapora' : 'peconha'),
+};
+const SOM_HEROI = { priki: () => 'vinil', miss: () => 'aplausos', lilika: () => 'raiva', belladonna: () => 'catapora', tempestade: () => 'raio', kiki: () => 'errou', blili: (abre) => (abre ? 'refrao' : null), nikki: () => 'trombou' };
 export const somFx = {
   acerto: () => tocar('acerto'), casca: () => tocar('casca'), morte: () => tocar('morte'), explosao: () => tocar('explosao'), nevasca: () => tocar('gelo'), raio: () => tocar('raio'),
-  disparo: (k) => tocar(DISPARO[k]), estrela: () => tocar('estrela'), grito: () => tocar('grito'), buraco: () => tocar('buraco'), magia: (id) => tocar(`m_${id.split('_')[0]}`),
+  disparo: (k, x, arma) => tocar(!k && SONS['t_' + arma] ? 't_' + arma : DISPARO[k]), arma: (id, x, z, a) => tocar(SOM_SKILL[id]?.(a)), heroi: (id, x, z, a) => tocar(SOM_HEROI[id]?.(a)),
+  escorpiao: () => tocar('perigoso'), ergueCauda: () => tocar('pavio'), ferroada: () => tocar('peconha'), escorpiaoCaiu: () => tocar('segredo'), estrela: () => tocar('estrela'), grito: () => tocar('grito'), buraco: () => tocar('buraco'), magia: (id) => tocar(`m_${id.split('_')[0]}`),
   ladrao: () => tocar('ladrao'), ladraoFugiu: () => tocar('fugiu'), ladraoCaiu: () => tocar('segredo'), segredo: () => tocar('segredo'), levantou: () => tocar('ossos'), espirro: () => tocar('espirro'), arremesso: () => tocar('arremesso'), acendeu: () => tocar('pavio'),
   porrada: () => tocar('pancada'), acordou: () => tocar('pedra'), escudou: () => tocar('casca'), totem: () => tocar('totem'), prendeu: () => tocar('enrola'), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('bote'), etapaChefe: () => tocar('rachou'), passoChefe: () => tocar('passo'), unica: () => tocar('agouro'), exposto: () => tocar('fraco'), escudoChefe: () => tocar('ferro'), bote: () => tocar('bote'), chegando: () => tocar('agouro'),

@@ -11,6 +11,10 @@ import { ITENS } from '../conteudo/itens/index.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { MODELOS_CHEFES, AURA_CHEFE } from './modelos/chefes.js';
 import { MODELOS_MIMOS } from './modelos/mimos.js';
+import { modeloArma } from './modelos/armas.js';
+import { modeloHeroina, modeloAsas, enfeite } from './modelos/heroinas.js';
+import { CARA } from './armas.js';
+import { ARMAS } from '../conteudo/armas/index.js';
 
 const LUZ = { uAmb: '#8f86a6', uSol: '#fff0e2', uTocha: '#000000' }, SOMBRIO = { uAmb: '#6a5f86', uSol: '#c9b6b0', uTocha: '#000000' }; // chefão sai na penumbra
 const PE = { chinelo: 1.15, serras: 1.05, bumerangue: 0.9 }; // peças chatas ficam de pé na foto
@@ -18,6 +22,8 @@ const deitada = (g, a) => (a ? g.clone().rotateX(a) : g);
 // cada tipo devolve [malhas, giro, duas cores da aura]
 const TIPO = {
   runa: (id, joia) => [[[deitada(modeloRuna(id, !!joia), PE[id]), material({ dois: true })]], 0.6, COR_RUNA[id]],
+  arma: (id) => { const { cores: [a, b], forma } = CARA[id]; return [[[id === 'pistolinha' ? modeloCorpo(0) : modeloArma(id), material({ dois: true, ...(forma !== undefined && { encanto: { forma, forca: ARMAS[id].de ? 0.45 : 0.2, tam: 2, vel: 1, a, b } }) })]], 0.95, [a, b]]; },
+  heroina: (id) => [[[modeloHeroina(id), material({ dois: true })], [enfeite(id), material({ dois: true })], [modeloAsas(id), material({ alfa: 0.55, dois: true })]], 0.38],
   corpo: (k) => [[[modeloCorpo(+k), material({ dois: true })]], 1.1],
   peca: (id, rar) => { const it = ITENS[id], enc = encantoDe(id, rar), a = AURAS[id]; return [[[peca(it.espaco, it.conjunto.id, rar), material({ dois: true, encanto: enc })]], it.espaco === 'asas' ? 0.25 : it.espaco === 'mao' ? 1.1 : 0.45, [a[2], a[3]]]; },
   monstro: (id) => [[[MODELOS_INIMIGOS[id](), material()]], 0.4],

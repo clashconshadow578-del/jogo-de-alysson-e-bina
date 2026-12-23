@@ -2,7 +2,6 @@
 // Cada desenho recebe (m, cor da raridade, raridade de 0 a 4): quanto mais raro, mais enfeite e mais brilho.
 import { Modelo, bola, caixa, cone, tubo, rosca, folha, pedra, cristal } from '../construtor.js';
 import { P } from '../lote.js';
-import { laco, pistolinha } from './prilili.js';
 import { CAB, DEITA, asa, PUNHO, luz, liga, aponta, gema, espinhos, cano, cabo } from './pecas.js';
 import { ROUPAS } from './roupas.js';
 
@@ -129,13 +128,9 @@ const fogo = {
 };
 
 export const PECAS = { osso, teia, pedra: pedras, gelo, fogo, ...ROUPAS };
-const PADRAO = { cabeca: laco, mao: pistolinha }; // sem item: laço rosa e pistolinha
 
-// Malha pronta de uma peça. Sem item devolve a de sempre (ou nada, se o espaço nasce vazio).
+// Malha pronta de uma peça. Sem item não há peça: a cabeça fica com o enfeite da personagem (ver heroinas.js).
 export function peca(espaco, conjunto, rar) {
-  const m = new Modelo();
-  if (conjunto) PECAS[conjunto][espaco](m, COR_RARIDADE[rar], rar);
-  else if (PADRAO[espaco]) PADRAO[espaco](m);
-  else return null;
-  return m.geo();
+  if (!conjunto) return null; const m = new Modelo();
+  PECAS[conjunto][espaco](m, COR_RARIDADE[rar], rar); return m.geo();
 }

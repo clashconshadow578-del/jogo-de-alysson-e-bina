@@ -9,6 +9,9 @@ import { usarPoder } from '../src/regras/ataque.js';
 import { semente } from '../src/regras/util.js';
 import { novoSave, comprar, custo, ganharMoedas, podeRebirth, estrelasDoRebirth, rebirth, guardarReliquias } from '../src/progresso/progresso.js';
 import { receberItem, equipar } from '../src/progresso/itens.js';
+import { receberArma, escolherArma, comprarArma, nivelDaArma, heroinaLivre, escolherHeroina } from '../src/progresso/arsenal.js';
+import { trocarArma } from '../src/regras/armas.js';
+import { ARMAS } from '../src/conteudo/armas/index.js';
 import { abrirBau } from '../src/regras/bau.js';
 import { fecharPartida, bonusMetas, totalMetas } from '../src/progresso/metas.js';
 import { recalcular } from '../src/regras/atributos.js';
@@ -63,6 +66,7 @@ export function partida(save, rng, limite = 4500, prazo = Infinity, espia = null
     while (s.bausPend > 0) abrirBau(s);
     while (s.segredosPend.length) { const id = s.segredosPend.pop(); save.segredos[id] = 1; (s.achou ||= []).push(`${id} na fase ${s.fase}`); }
     while (s.reliquiasPend > 0) { const r = proximaReliquia(s); pegarReliquia(s, r.ids[0], r.doChefe); }
+    while (s.armasPend.length) { const id = s.armasPend.pop(), r = receberArma(save, id); (s.achou ||= []).push(`${ARMAS[id].nome} no mapa ${s.fase}`); if (gostaDaArma(id) > gostaDaArma(s.arma)) { escolherArma(save, id); trocarArma(s, id); } else if (r.nivel > 1 && s.arma === id) recalcular(s); }
     while (s.itensPend.length) { // veste sempre o mais raro
       const it = s.itensPend.pop(), r = receberItem(save, it), agora = save.equip[ITENS[it.id].espaco];
       if (r.tipo !== 'repetido' && (!agora || it.rar >= save.itens[agora])) equipar(save, it.id);
@@ -92,7 +96,11 @@ function compras(s) {
   }
 }
 
+// ordem de força medida em test/armas.test.js (TABELA=1). SEM_ARMAS=1 joga só de Pistolinha, para comparar
+const FORCA = ['pistolinha', 'cajado', 'estilingue', 'varinha', 'sapo', 'pipoqueira', 'guardachuva', 'pinca', 'regador', 'nuvem', 'olho', 'femur', 'ferrao', 'teia', 'tentaculo', 'colher', 'secador', 'microfone', 'bafo', 'punho'];
+const SEM = process.env.SEM_ARMAS, gostaDaArma = (id) => (SEM ? 0 : FORCA.indexOf(id));
 export function gastar(save) {
+  if (!SEM) { for (const id of ['microfone', 'secador', 'regador', 'estilingue']) if (!nivelDaArma(save, id) && save.estrelas >= ARMAS[id].preco) { comprarArma(save, id); if (gostaDaArma(id) > gostaDaArma(save.arma)) escolherArma(save, id); break; } for (const h of ['tempestade', 'belladonna']) if (heroinaLivre(save, h)) { escolherHeroina(save, h); break; } }
   const peso = { dano: 1, cad: 1.1, vida: 1.3, joia: 1.6, ouro: 1.3, crit: 1.5, arm: 1.6, regen: 1.8, xp: 1.4, sorte: 1.9, troca: 5, ult: 2 };
   for (;;) {
     const l = Object.keys(LOJA).filter((k) => (save.loja[k] || 0) < LOJA[k].max).map((k) => [custo(LOJA[k], save.loja[k] || 0) * peso[k], k]).sort((a, b) => a[0] - b[0]);

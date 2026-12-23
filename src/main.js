@@ -29,13 +29,18 @@ import { ligarAudio, audio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima, agito } from './som/musica.js';
 import { vozChefeFx } from './som/vozchefe.js';
 import { ambiente, coracao } from './som/ambiente.js';
-import { vozFx, voz, dizer, aoFalar, distrair } from './som/voz.js';
+import { vozFx, voz, dizer, aoFalar, distrair, timbre } from './som/voz.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
 import { abrirBau } from './regras/bau.js';
 import { telaBau } from './telas/bau.js';
 import { telaMetas } from './telas/metas.js';
 import { telaAlbum, telaSegredo } from './telas/album.js';
+import { telaVestiario, telaArmaCaiu } from './telas/arsenal.js';
+import { receberArma, escolherArma } from './progresso/arsenal.js';
+import { trocarArma } from './regras/armas.js';
+import { ARMAS } from './conteudo/armas/index.js';
+import { HEROINAS } from './conteudo/heroinas.js';
 import { fecharPartida, bonusMetas, niveisMetas } from './progresso/metas.js';
 import { RUNAS } from './conteudo/runas/index.js';
 import { nivelArma, nomeDaArma } from './conteudo/arma.js';
@@ -90,7 +95,8 @@ const telasFx = {
   joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), perigoSubiu: (n) => hud.faixa(`Perigo ${n}!`, `A horda ficou mais brava. +${Math.round((PRESSAO.moedas(n) - 1) * 100)}% de moedas`, 'mal'), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
   capanga: (t) => hud.faixa(`${INIMIGOS[t].nome} Capanga!`, 'Derrube para passar de ato', 'mal'), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
   ladrao: () => hud.faixa('Ladrão de Tesouro!', 'Derrube antes que ele fuja com o saco', 'segredo'), ladraoCaiu: () => vibrar([40, 30, 40]), ladraoFugiu: () => hud.faixa('Ele fugiu!', 'O tesouro foi junto', 'mal'),
-  segredo: () => { hud.faixa('Psst... Prilili!', 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
+  escorpiao: () => { hud.faixa('Escorpião Rei!', 'Derrube: a cauda dele pode cair', 'segredo'); vibrar([50, 40, 50]); },
+  segredo: () => { hud.faixa(`Psst... ${HEROINAS[s.heroina].nome}!`, 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
 };
 const ouvintes = [cena.fx, somFx, vozFx, vozChefeFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
@@ -98,7 +104,7 @@ const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for 
 aoFalar((txt) => { if (modo === 'jogo' && s) cena.fx.fala(txt); });
 
 // a arma troca de corpo conforme junta runas
-function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s))}!`, 'Sua arma cresceu', 'bom'); return true; }
+function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s), ARMAS[s.arma].nome)}!`, 'Sua arma cresceu', 'bom'); return true; }
 function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `${dadosFase(s).nome}, ato ${s.ato} de ${ATOS.length}`); }
 function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Mapa ${s.fase}, ato 1: ${f.ato}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
 
@@ -126,7 +132,11 @@ function poder() { if (modo === 'jogo' && usarPoder(s)) vibrar(60); }
 function abrirEscolha() {
   modo = 'escolha'; entrada.ativo = false;
   const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; if (novidade) { hud.faixa(novidade.nome, novidade.desc, 'segredo'); vibrar([40, 40, 90]); novidade = null; } else novaArma(); } };
-  if (s.itensPend.length) {
+  if (s.armasPend.length) {
+    const id = s.armasPend.shift(), res = receberArma(save, id); tocar('unica'); dizer('uau'); vibrar([40, 40, 40, 40, 160]);
+    if (s.arma === id) recalcular(s); guardarMoedas();
+    telaArmaCaiu({ id, res, usando: s.arma === id, aoSeguir: () => { tocar('carta'); voltar(); }, aoUsar: () => { escolherArma(save, id); trocarArma(s, id); salvar(); tocar('runa'); voltar(); } });
+  } else if (s.itensPend.length) {
     const item = s.itensPend.shift(), res = receberItem(save, item);
     tocar('item'); dizer(ITENS[item.id].conjunto.secreto || save.itens[item.id] > 2 ? 'uau' : 'item');
     const seguir = () => { recalcular(s); cena.vestir(save); guardarMoedas(); tocar('carta'); voltar(); };
@@ -144,21 +154,23 @@ function abrirEscolha() {
     abrirLojinha(s); guardarMoedas(); tocar('lojinha'); telaLojinha({ s, som: tocar, aoMudar: () => { hud.itens(s); hud.atualizar(s, 0); }, aoSair: () => { tocar('carta'); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.reliquiasPend > 0 || s.lojaPend) { abrirEscolha(); return true; } return false; };
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.armasPend.length || s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.reliquiasPend > 0 || s.lojaPend) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
   if (onde === 'jogar') return jogar();
   modo = 'menu'; s = null; hud.ver(false); clima('menu'); ambiente('menu'); cena.cenario.trocar('catacumba');
-  const voltar = () => ir('menu'), base = { save, salvar, som: tocar, voltar };
+  const voltar = () => ir('menu'), vestir = () => { trocarRoupa(); dizer('vestiu'); }, base = { save, salvar, som: tocar, voltar, mudou: vestir };
   if (onde === 'loja') telaLoja({ ...base, jogar });
   else if (onde === 'rebirth') telaRebirth(base);
   else if (onde === 'metas') telaMetas(base);
   else if (onde === 'album') telaAlbum(base);
-  else if (onde === 'itens') telaArmario({ ...base, mudou: () => { cena.vestir(save); dizer('vestiu'); } });
-  else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); cena.vestir(save); aplicarSom(); salvar(); ir('menu'); } });
+  else if (onde === 'itens') telaArmario(base);
+  else if (onde === 'heroinas' || onde === 'armas') telaVestiario({ ...base, aba: onde });
+  else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); trocarRoupa(); aplicarSom(); salvar(); ir('menu'); } });
   else telaMenu({ save, salvar, compraveis, ir });
 }
+function trocarRoupa() { cena.vestir(save); timbre(HEROINAS[save.heroina].voz); }
 function aplicarSom() { volume(save.som); musica(save.musica); voz(save.som && save.voz); }
 
 addEventListener('pointerdown', ligarAudio, { capture: true }); addEventListener('keydown', ligarAudio, { capture: true });
@@ -189,7 +201,7 @@ function quadro(agora) {
   cena.desenhar(parado ? dt * 0.06 : modo === 'jogo' ? anda : dt, s, modo === 'menu');
   if (!document.hidden) cena.regular(real);
 }
-cena.vestir(save); aplicarSom(); ir('menu');
+trocarRoupa(); aplicarSom(); ir('menu');
 requestAnimationFrame(quadro);
 
 // atalho para os testes automáticos

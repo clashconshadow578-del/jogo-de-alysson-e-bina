@@ -1,5 +1,5 @@
 // Monstros que só moram em um mapa da masmorra (múmia, cogumelo, diabinho...). A chave é o id usado em conteudo/inimigos.
-import { bola, caixa, cone, tubo, folha, pedra, rosca, cristal } from '../construtor.js';
+import { bola, caixa, cone, tubo, folha, pedra, rosca, cristal, cipo, noCipo } from '../construtor.js';
 import { P } from '../lote.js';
 import { liga, DEITA } from './pecas.js';
 
@@ -79,6 +79,21 @@ function boneco(m) {
   m.poe(tubo(0.36, 0.36, 0.05, 12), '#1c1826', [0, 1.98, 0], h); m.poe(tubo(0.24, 0.26, 0.4, 12), '#1c1826', [0, 2.18, 0], h); m.poe(tubo(0.265, 0.265, 0.08, 12), '#5cc8ff', [0, 2.05, 0], { brilho: 0.4, ...h });
 }
 
-export const MORADORES = { mumia, cogumelo, diabinho, lagartixa, carvao, gargula, totem, fantasma, boneco };
+// ---------- visita rara ----------
+function escorpiao(m) {
+  const c = '#a8541c', e = '#5c2a10', d = '#d8882c', v = '#9aff3c', h = cab(0.6, 0.4); m.poe(bola(0.46, 12), c, [0, 0.52, 0.12], { e: [1.1, 0.62, 1.05] }); m.poe(bola(0.42, 11), d, [0, 0.5, -0.36], { e: [1.05, 0.62, 1.1] }); m.poe(bola(0.32, 10), c, [0, 0.52, -0.82], { e: [1, 0.65, 1] });
+  for (let i = 0; i < 4; i++) m.poe(rosca(0.36 - i * 0.03, 0.05, 14), e, [0, 0.56, 0.14 - i * 0.28], { e: [1.15, 0.72, 1] }); m.poe(bola(0.27, 10), d, [0, 0.62, 0.55], { e: [1.2, 0.7, 0.9], ...h });
+  const cauda = [[0, 0.55, -1.0], [0, 0.95, -1.35], [0, 1.6, -1.42], [0, 2.2, -1.1], [0, 2.5, -0.55], [0, 2.42, -0.05]], j = { parte: P.mola, junta: [0, 0.55, -1.0] };
+  for (let i = 0; i < 9; i++) { const t = i / 8.4, p = noCipo(cauda, t), r = 0.25 - i * 0.013; m.poe(bola(r, 10), i % 2 ? d : c, p, j); m.poe(cone(0.05, 0.16, 5), e, [p[0], p[1] + r * 0.8, p[2] - r * 0.6], { r: [-0.7 + t * 1.4, 0, 0], ...j }); }
+  m.poe(bola(0.27, 12), d, [0, 2.34, 0.08], { e: [0.95, 0.95, 1.15], ...j }); m.poe(bola(0.17, 10), v, [0, 2.36, 0.1], { e: [1.75, 0.8, 1], brilho: 0.9, ...j }); m.poe(cipo([[0, 2.32, 0.3], [0, 2.2, 0.56], [0, 1.9, 0.62]], [0.12, 0.07, 0.008], 10, 8), '#1c0c06', [0, 0, 0], j); m.poe(bola(0.055, 7), v, [0, 1.84, 0.63], { e: [0.8, 1.4, 0.8], brilho: 1.7, ...j });
+  m.par((l) => {
+    for (let i = 0; i < 4; i++) { const z = 0.3 - i * 0.3, o = { parte: P.pata, junta: [l * 0.35, 0.5, z] }, a = [l * 0.78, 0.82, z + 0.12 - i * 0.1], b = [l * 1.12, 0.03, z + 0.24 - i * 0.18]; liga(m, [l * 0.35, 0.5, z], a, 0.07, 0.055, c, o, 6); liga(m, a, b, 0.055, 0.015, e, o, 6); m.poe(bola(0.07, 6), d, a, o); }
+    const b = braco(l, 0.36, 0.55, 0.4), G = [l * 0.85, 0.66, 1.18]; liga(m, [l * 0.34, 0.52, 0.45], [l * 0.92, 0.72, 0.72], 0.1, 0.085, c, b, 7); liga(m, [l * 0.92, 0.72, 0.72], G, 0.085, 0.1, c, b, 7); m.poe(bola(0.23, 11), d, G, { e: [0.9, 0.75, 1.15], ...b }); for (const q of [-1, 1]) m.poe(cipo([[G[0] + q * 0.08, 0.66, 1.3], [G[0] + q * 0.27, 0.66, 1.52], [G[0] + q * 0.05, 0.66, 1.84]], [0.13, 0.1, 0.01], 10, 7), q > 0 ? d : c, [0, 0, 0], b);
+    for (const [x, y, t] of [[0.09, 0.78, 0.07], [0.2, 0.72, 0.05], [0.15, 0.85, 0.04]]) m.poe(bola(t, 7), '#ff3f2a', [l * x, y, 0.74], { brilho: 1.4, ...h }); liga(m, [l * 0.08, 0.5, 0.76], [l * 0.05, 0.4, 0.92], 0.045, 0.012, '#1c0c06', h, 5);
+  });
+  m.poe(tubo(0.16, 0.19, 0.09, 12), '#ffc93c', [0, 0.92, 0.5], { brilho: 0.5, ...h }); roda(5, (s, k) => m.poe(cone(0.05, 0.17, 5), '#ffc93c', [s * 0.15, 1.03, 0.5 + k * 0.15], { brilho: 0.6, ...h })); m.poe(cristal(0.06), '#ff2f4c', [0, 0.96, 0.68], { brilho: 1.2, ...h });
+}
+
+export const MORADORES = { mumia, cogumelo, diabinho, lagartixa, carvao, gargula, totem, fantasma, boneco, escorpiao };
 // onde fica a cabeça (para as mutações): altura, distância para a frente, raio
-export const CABECA_MORADORES = { mumia: [1.6, 0, 0.31], cogumelo: [1.25, 0, 0.6], diabinho: [1.58, 0, 0.3], lagartixa: [0.45, 0.6, 0.26], carvao: [1.78, 0.08, 0.42], gargula: [1.2, 0.2, 0.28], totem: [2.2, 0, 0.45], fantasma: [1.35, 0, 0.4], boneco: [1.75, 0, 0.31] };
+export const CABECA_MORADORES = { mumia: [1.6, 0, 0.31], cogumelo: [1.25, 0, 0.6], diabinho: [1.58, 0, 0.3], lagartixa: [0.45, 0.6, 0.26], carvao: [1.78, 0.08, 0.42], gargula: [1.2, 0.2, 0.28], totem: [2.2, 0, 0.45], fantasma: [1.35, 0, 0.4], boneco: [1.75, 0, 0.31], escorpiao: [0.75, 0.55, 0.36] };

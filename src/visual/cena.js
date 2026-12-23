@@ -6,7 +6,8 @@ import { Brilhos, F } from './brilhos.js';
 import { Letras } from './letras.js';
 import { Cenario } from './cenario.js';
 import { Efeitos } from './efeitos.js';
-import { prilili, asas } from './modelos/prilili.js';
+import { modeloHeroina, modeloAsas, enfeite } from './modelos/heroinas.js';
+import { HEROINAS } from '../conteudo/heroinas.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { Chefao } from './chefao.js';
 import { TK } from '../regras/tiros.js';
@@ -49,7 +50,6 @@ export class Cena {
     this.cenario = new Cenario(c);
     const L = (this.L = {});
     L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
-    L.heroi = new Lote(c, prilili(), mq, 1); L.asas = new Lote(c, asas(), material({ alfa: 0.55 }), 1, 4);
     L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
     L.inimigos.forEach((l, k) => { l.g.computeBoundingBox(); ALTO[k] = l.g.boundingBox.max.y + 0.28; });
     L.gas = {}; INIMIGOS.forEach((d, k) => { if (d.passa) L.gas[k] = new Lote(c, MODELOS_INIMIGOS[d.id](), material({ alfa: 0.22, quica: true }), 400, 4); }); // versão transparente
@@ -61,9 +61,9 @@ export class Cena {
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500);
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, L.heroi, L.asas, ...L.inimigos, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, ...L.inimigos, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
     this.arsenal = new Arsenal(c, this.lotes); this.chefao = new Chefao(c, this.lotes); this.luta = 0; this.chefao.pronto = () => this.r.compileAsync?.(this.cena, this.cam).catch(() => {});
-    this.mPeca = material({ quica: true, dois: true }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
+    this.fx.boca = this.arsenal.boca; this.mPeca = material({ quica: true, dois: true }); this.mAsa = material({ alfa: 0.55 }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
     this.t = 0; this.rol = 0; this.menu = 1;
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
     this.escala = 1; this.lento = 0; this.quadros = 0; this.somaDt = 0;
@@ -76,15 +76,19 @@ export class Cena {
     this.r.compileAsync?.(this.cena, this.cam).catch(() => {}).then(() => extra.forEach((o) => this.cena.remove(o)));
   }
 
-  // Troca a roupa da Prilili. As peças só viram malha na primeira vez que aparecem.
+  // Troca a personagem, a arma e a roupa. As malhas só nascem na primeira vez que aparecem.
+  malha(k, faz) { if (!(k in this.pecas)) { const l = (this.pecas[k] = faz()); if (l) this.lotes.push(l); } return this.pecas[k]; }
   vestir(save) {
+    const c = this.cena, quem = save.heroina || 'prilili', { equip } = save, segura = !!equip.mao, vestida = !equip.corpo; this.quem = quem; this.arma = save.arma || 'pistolinha';
+    this.heroi = this.malha(`quem ${quem} ${segura} ${vestida}`, () => new Lote(c, modeloHeroina(quem, segura, vestida), this.mPeca, 1));
     this.roupa = Object.keys(ESPACOS).map((espaco) => {
-      const id = save.equip[espaco], rar = id ? save.itens[id] : 0, k = id ? id + rar : espaco;
-      if (!(k in this.pecas)) { const g = peca(espaco, id && ITENS[id].conjunto.id, rar), enc = id && encantoDe(id, rar); this.pecas[k] = g && new Lote(this.cena, g, enc ? material({ quica: true, dois: true, encanto: enc }) : this.mPeca, 1); if (g) this.lotes.push(this.pecas[k]); }
-      return { espaco, id, lote: this.pecas[k], rar, tem: !!id };
+      const id = equip[espaco], rar = id ? save.itens[id] : 0;
+      const lote = id ? this.malha(id + rar, () => { const enc = encantoDe(id, rar); return new Lote(c, peca(espaco, ITENS[id].conjunto.id, rar), enc ? material({ quica: true, dois: true, encanto: enc }) : this.mPeca, 1); })
+        : espaco === 'cabeca' ? this.malha('enfeite ' + quem, () => new Lote(c, enfeite(quem), this.mPeca, 1)) : null; // sem item na cabeça, usa o enfeite dela
+      return { espaco, id, lote, rar, tem: !!id };
     });
-    this.conjunto = conjuntoCompleto(save.equip);
-    this.asaPropria = !this.roupa.some((r) => r.espaco === 'asas' && r.tem);
+    this.conjunto = conjuntoCompleto(equip);
+    this.asas = equip.asas ? null : this.malha('asas ' + quem, () => new Lote(c, modeloAsas(quem), this.mAsa, 1, 4));
   }
 
   ajustar() {
@@ -111,8 +115,8 @@ export class Cena {
     const dist = (y * y + z * (z - alvoZ)) / Math.hypot(y, z - alvoZ);
     const fovJ = Math.min(86, Math.max(mix(48, 54, lu), 2 * Math.atan(5.3 / dist / a) * 57.3));
     // menu: de frente para a Prilili
-    const mx = e > 0.5 ? -1.5 : 0, fovM = mix(50, 40, e);
-    this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6, 6.2, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(alvoY, mix(0.95, 1.55, e), k), mix(alvoZ, 0, k));
+    const mx = e > 0.5 ? -2.05 : 0, fovM = mix(56, 40, e);
+    this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6, 6.2, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(alvoY, mix(0.8, 1.55, e), k), mix(alvoZ, 0, k));
     const T = this.fx.treme * this.fx.treme * 0.55, t = this.t * 38;
     this.pos.x += Math.sin(t * 1.1) * T; this.pos.y += Math.sin(t * 1.37 + 2) * T;
     this.cam.position.copy(this.pos); this.cam.fov = mix(fovJ, fovM, k); this.cam.lookAt(this.olha);
@@ -129,9 +133,9 @@ export class Cena {
     fx.hx = X; fx.vivos = s ? s.n : 0;
     U.uHeroi.value.set(X, 0, 0);
 
-    const vira = Math.PI * (1 - this.menu), inclina = s ? s.vx * 0.045 : Math.sin(t * 0.8) * 0.18, morto = s && s.modo === 'fim';
+    const vira = Math.PI * (1 - this.menu) - this.menu * 0.55, inclina = s ? s.vx * 0.045 : Math.sin(t * 0.8) * 0.18, morto = s && s.modo === 'fim';
     if (!morto) this.grupo(L, t, s, X, vira + inclina, dt);
-    if (s) { if (!morto) this.estados(L, s, t, X); this.monstros(L, s); this.chefao.alvos(L, s, t); this.arsenal.feixes(L, s, t, X); this.balas(L, s, t); this.objetos(L, s, t); if (s.escolha) this.portao(L, s, t); this.avisos(L, s); }
+    if (s) { if (!morto) { this.estados(L, s, t, X); this.arsenal.skills(L, s, t, X); } this.monstros(L, s); this.chefao.alvos(L, s, t); this.arsenal.feixes(L, s, t, X); this.balas(L, s, t); this.objetos(L, s, t); if (s.escolha) this.portao(L, s, t); this.avisos(L, s); }
     this.chefao.desenhar(L, s, t, dt, fx); fx.desenhar(dt, s ? rola : 0, L);
     for (const l of this.lotes) l.envia();
     this.r.render(this.cena, this.cam);
@@ -139,9 +143,9 @@ export class Cena {
 
   grupo(L, t, s, X, rot, dt) {
     const fase = t * 9, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
-    const y = 0.12 + Math.sin(t * 3) * 0.06, porte = 1.18 * (1 + (s ? s.A.corpo * 0.5 : 0));
-    L.heroi.poe(X, y, this.fx.recuo * 0.12, porte, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
-    if (this.asaPropria) L.asas.poe(X, y, 0, porte, rot, fase * 1.6);
+    const y = 0.12 + Math.sin(t * 3) * 0.06, porte = 1.18 * (HEROINAS[this.quem].porte ?? 1) * (1 + (s ? s.A.corpo * 0.5 : 0)), recuo = Math.min(1, this.fx.recuo);
+    this.heroi.poe(X, y, this.fx.recuo * 0.12, porte, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
+    this.asas?.poe(X, y, 0, porte, rot, fase * 1.6);
     const sr = Math.sin(rot), cr = Math.cos(rot);
     for (const { espaco, id, lote, rar, tem } of this.roupa) {
       if (lote) lote.poe(X, y, espaco === 'asas' ? 0 : this.fx.recuo * 0.12, porte, rot, espaco === 'asas' ? fase * 1.6 : fase, 0, 0, 1, 1, 1, espaco === 'asas' ? 1 : bate);
@@ -150,11 +154,11 @@ export class Cena {
     if (this.conjunto) desenharConjunto(L, this.conjunto, t, X, 0);
     L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
-    if (!s) { // no menu a arma fica do lado dela, com umas runas girando em volta
-      const x = 1.35, y = 1.15 + Math.sin(t * 2) * 0.07, z = 0.35; this.arsenal.corpo(0).poe(x, y, z, 0.95, 0.75 + Math.sin(t * 0.8) * 0.3); L.sombra.poe(F.risco, x, 0.03, z, 1.1, 0, 1, 0.6, 0, 0, 0);
+    if (!s) { // no menu, umas runas passeiam em volta dela
+      this.arsenal.empunhar(L, this.arma, 0, this.arma === 'pistolinha' ? 1.2 : 1.05, t, X, y, rot, porte, 0);
       ['brasa', 'coquinho', 'cotovelo', 'raio', 'foco'].forEach((id, i) => { const a = t * 0.7 + i * 1.257, c = RGB_RUNA[id][0], X2 = Math.cos(a) * 2.1, Z2 = Math.sin(a) * 1.3 - 0.4, Y2 = 1.25 + Math.sin(t * 1.7 + i * 2) * 0.35; this.arsenal.peca(id, 0).poe(X2, Y2, Z2, 0.42, t + i, t * 3); L.brilhos.poe(F.halo, X2, Y2, Z2, 0.95, 0, 1, 0.3, c[0], c[1], c[2]); });
     }
-    if (s) { this.arsenal.montada(L, s, t, X, Math.min(1, this.fx.recuo), dt); if (s.raiva > 0) for (let i = 0; i < s.raiva; i++) { L.brilhos.poe(F.anel, X, 0.5 + i * 0.35, 0, 2.2 + Math.sin(t * 14 + i) * 0.2, 0, 1, 0.55, 1, 0.12, 0.15); L.brilhos.poe(F.chama, X + (i % 2 ? 0.55 : -0.55), 2.5, -0.1, 0.55 + 0.1 * Math.sin(t * 11 + i), 0, 1, 0.8, 1, 0.2, 0.12); } if (s.reliquias.escudo && s.escudoCd <= 0) L.brilhos.poe(F.anel, X, 0.9, 0, 2.5, 0, 1, 0.45, 0.6, 0.8, 1); }
+    if (s) { this.arsenal.montada(L, s, t, X, y, rot, porte, recuo, dt); if (s.raiva > 0) for (let i = 0; i < s.raiva; i++) { L.brilhos.poe(F.anel, X, 0.5 + i * 0.35, 0, 2.2 + Math.sin(t * 14 + i) * 0.2, 0, 1, 0.55, 1, 0.12, 0.15); L.brilhos.poe(F.chama, X + (i % 2 ? 0.55 : -0.55), 2.5, -0.1, 0.55 + 0.1 * Math.sin(t * 11 + i), 0, 1, 0.8, 1, 0.2, 0.12); } if (s.reliquias.escudo && s.escudoCd <= 0) L.brilhos.poe(F.anel, X, 0.9, 0, 2.5, 0, 1, 0.45, 0.6, 0.8, 1); }
   }
 
   // Efeitos dos itens e relíquias que ficam ligados o tempo todo

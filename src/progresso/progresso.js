@@ -2,6 +2,7 @@
 import { LOJA } from '../conteudo/loja.js';
 import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
 import { limparItens } from './itens.js';
+import { limparArsenal } from './arsenal.js';
 import { RELIQUIAS, CHANCE_GUARDAR } from '../conteudo/reliquias.js';
 import { SEGREDOS } from '../conteudo/segredos.js';
 
@@ -13,6 +14,7 @@ export const novoSave = () => ({
   reliquias: [], // ficaram da última partida e valem na próxima
   conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
+  armas: {}, arma: 'pistolinha', azar: {}, heroinas: {}, heroina: 'prilili', // armas iniciais e personagens: ver arsenal.js
   segredos: {}, // runas secretas já descobertas: { chinelo: 1 }
   bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true,
 });
@@ -33,7 +35,7 @@ export function carregarSave(txt) {
   for (const k in novo) if (Number.isFinite(base.conta[k]) && base.conta[k] > 0) novo[k] = base.conta[k];
   base.conta = novo;
   base.segredos = Object.fromEntries(Object.keys(SEGREDOS).filter((id) => base.segredos[id]).map((id) => [id, 1]));
-  limparItens(base);
+  limparItens(base); limparArsenal(base);
   return base;
 }
 

@@ -10,6 +10,9 @@ import { FASES } from '../conteudo/fases.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { PISTA_LADRAO } from './itens.js';
+import { TROFEUS_IDS, fotoArma, ondeCai } from './arsenal.js';
+import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
+import { nivelDaArma } from '../progresso/arsenal.js';
 
 const nomeBicho = Object.fromEntries(INIMIGOS.map((d) => [d.id, d.nome]));
 const ficha = (classe, medalha, titulo, texto, extra) => h('div', { class: `item ficha ${classe}` }, medalha, h('span', { class: 'txt' }, h('strong', {}, titulo), h('span', {}, texto), extra || null));
@@ -25,6 +28,8 @@ export function telaAlbum({ save, voltar }) {
       h('div', { class: 'grade' }, Object.values(RUNAS).map((r) => liberada(save, r.id)
         ? ficha(r.secreta ? 'secreta' : 'runa', foto('runa', r.id, 0, r.secreta ? 3 : 0), r.nome, r.desc, h('small', {}, h('b', {}, `${r.joia.nome}: `), r.joia.desc))
         : r.secreta ? falta(SEGREDOS[r.id].dica) : ficha('falta', h('span', { class: 'medalha' }, ic('cadeado')), r.nome, 'Libera com estrelas, no Rebirth'))),
+      h('h3', {}, `Armas de chefão: ${TROFEUS_IDS.filter((id) => nivelDaArma(save, id)).length} de ${TROFEUS_IDS.length}`),
+      h('div', { class: 'grade' }, TROFEUS_IDS.map((id) => { const n = nivelDaArma(save, id), w = ARMAS[id]; return n ? ficha('secreta', fotoArma(id), w.nome + (n > 1 ? ` nv. ${n}` : ''), w.desc, h('small', {}, h('b', {}, `${w.skill.nome}: `), w.skill.desc(forcaDaSkill(n)))) : falta(ondeCai(save, id)); })),
       h('h3', {}, 'Itens secretos'),
       h('div', { class: 'grade' }, itens.map((id) => { const rar = save.itens[id]; return rar === undefined ? falta(PISTA_LADRAO) : ficha(`peca ${RARIDADES[rar].id}`, foto('peca', id, rar, rar, ITENS[id].espaco), ITENS[id].nome, `${ESPACOS[ITENS[id].espaco]}, ${RARIDADES[rar].nome.toLowerCase()}`); })),
       h('h3', {}, 'Mapas'),

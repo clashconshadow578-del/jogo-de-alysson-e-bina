@@ -2,11 +2,14 @@
 
 Um jogo de Alysson e Bina. Runner de tiro roguelike em 3D para navegador, no celular ou no PC.
 
-A Prilili corre pelos mapas e atira sozinha. Você desvia, escolhe a faixa e monta uma arma que começa pistolinha e termina Fim do Mundo Portátil.
+A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, escolhe a faixa e monta uma arma que começa pistolinha e termina Fim do Mundo Portátil.
 
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
 - **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
+- **20 armas iniciais**, cada uma com tiro, som e skill próprios: a Pistolinha, 8 exclusivas da loja de estrelas (na tela Rebirth) e 11 que só caem de chefão, como o Tentáculo do Polvo e o Lança-Teia. A chance é de 10% por chefão vencido e sobe 4 pontos cada vez que não cai. Repetida sobe o nível da arma.
+- **Escorpião Rei**: aparece de surpresa do mapa 2 em diante, e só ele carrega a cauda venenosa.
+- **9 personagens** para escolher, cada uma com poder, asas e voz: umas se ganham vencendo mapas, outras se compram com estrelas.
 - **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.
 - **Joias comuns** a cada nível, em seis cores: dano, vida máxima, cadência, armadura, vida por segundo e especial.
 - **Vida bate com vida**: o número em cima do monstro é o que ele tira de você se encostar. Vermelho quer dizer que é mais do que você aguenta. Só armadura desconta, e a sua vida só cresce pelo que você escolher: loja, runas, portais, livros e itens.
@@ -69,6 +72,6 @@ Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Resumo: para criar runa, monstr
 
 ## Créditos
 
-A Prilili é uma personagem do criador [@fae.eyes](https://www.tiktok.com/@fae.eyes) (Fae Nest). Este é um jogo de fã, sem ligação oficial. Publicar em loja ou ganhar dinheiro com ele depende de autorização do criador.
+A Prilili é uma personagem do criador [@fae.eyes](https://www.tiktok.com/@fae.eyes) (Fae Nest). Priki, Lilika, Belladonna, Blili, Nikki e Kiki também vêm do universo dele; o visual 3D e os poderes daqui são interpretação nossa. Este é um jogo de fã, sem ligação oficial. Publicar em loja ou ganhar dinheiro com ele depende de autorização do criador.
 
 Motor 3D: [Three.js](https://threejs.org). Fontes: Grenze Gotisch e Barlow Condensed (licença OFL).

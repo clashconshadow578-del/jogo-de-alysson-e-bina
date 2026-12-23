@@ -1,7 +1,7 @@
 // Decide o que aparece e quando: hordas, objetos, elite, capanga, chefão e troca de ato e de mapa.
 import { mapaDe, voltaDe } from '../conteudo/fases.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
-import { T, LADRAO } from '../conteudo/inimigos/index.js';
+import { T, LADRAO, ESCORPIAO } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { LONGE } from './memoria.js';
 import { sortearObjeto } from './objetos.js';
@@ -26,6 +26,7 @@ export function diretor(s, dt) {
     if ((s.proxObjeto -= dt) <= 0) { s.proxObjeto = RITMO.objeto; sortearObjeto(s); }
     if (s.eliteEm === 0 && atoDe(s).elite && t > 0.55) { s.eliteEm = 1; inimigo(s, tipoElite(s), (s.rng() * 2 - 1) * 3, LONGE, 1); }
     if (s.ladraoEm > 0 && t > s.ladraoEm) { s.ladraoEm = 0; inimigo(s, T.ladrao, 0, LONGE, 0, 0); s.fx.ladrao(); }
+    if (s.escorpiaoEm > 0 && t > s.escorpiaoEm) { s.escorpiaoEm = 0; inimigo(s, T.escorpiao, (s.rng() * 2 - 1) * 3, LONGE, 1); s.fx.escorpiao(); }
     if (t >= 1) { s.modo = 'limpando'; if (atoDe(s).chefe) { s.pausaFase = 9; s.fx.alerta(dadosChefe(s)); } else entrarCapanga(s); }
   } else if (s.modo === 'limpando') {
     s.pausaFase -= dt;
@@ -34,7 +35,7 @@ export function diretor(s, dt) {
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
       const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { s.fase++; s.ato = 1; } else s.ato++;
-      s.ft = 0; s.modo = 'runas'; s.portoes = 1; s.proxOnda = 0.5; s.proxObjeto = 4; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = s.fase >= LADRAO.desde && s.rng() < LADRAO.chance / 3 ? 0.15 + s.rng() * 0.5 : 0;
+      s.ft = 0; s.modo = 'runas'; s.portoes = 1; s.proxOnda = 0.5; s.proxObjeto = 4; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = s.fase >= LADRAO.desde && s.rng() < LADRAO.chance / 3 ? 0.15 + s.rng() * 0.5 : 0; s.escorpiaoEm = s.fase >= ESCORPIAO.desde && s.rng() < ESCORPIAO.chance ? 0.2 + s.rng() * 0.3 : 0;
       if (mudou) s.fx.novaFase(s.fase); else s.fx.novoAto(s.ato);
     }
   }

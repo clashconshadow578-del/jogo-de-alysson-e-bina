@@ -11,8 +11,9 @@ import { runaPorNumero } from '../conteudo/runas/index.js';
 import { golpe } from './arma.js';
 
 export const B = { bala: 0, chumbo: 1, foguete: 2, drone: 3, bumerangue: 4, coco: 5, osso: 6, bolha: 7, galinha: 8, pintinho: 9, chinelo: 10,
-  aranhinha: 11, alma: 12, pena: 13, fogo: 14, peixinho: 15, pedregulho: 16, lasca: 17, balao: 18 }; // de 11 a 17: efeitos de itens
-const CACA = { [B.drone]: 24, [B.galinha]: 12, [B.pintinho]: 13, [B.chinelo]: 25, [B.aranhinha]: 11, [B.alma]: 15, [B.lasca]: 20 }; // quem persegue, e a velocidade
+  aranhinha: 11, alma: 12, pena: 13, fogo: 14, peixinho: 15, pedregulho: 16, lasca: 17, balao: 18,
+  golpe: 19, golpeCaca: 20, magica: 21 }; // 19 e 20: skill da arma ou da personagem; 21: tiro da arma que vira sozinho // de 11 a 17: efeitos de itens
+const CACA = { [B.drone]: 24, [B.galinha]: 12, [B.pintinho]: 13, [B.chinelo]: 25, [B.aranhinha]: 11, [B.alma]: 15, [B.lasca]: 20, [B.golpeCaca]: 15, [B.magica]: 24 }; // quem persegue, e a velocidade
 const EXPLODE = { [B.foguete]: 1, [B.galinha]: 1, [B.pintinho]: 1, [B.fogo]: 1 };
 
 export function bala(s, k, x, z, vx, vz, dano, raio, perf, vida, w) {
@@ -32,8 +33,8 @@ export function moverBalas(s, dt) {
       s.bt[b] -= dt;
       if (s.bt[b] <= 0) { // procura alvo a cada 0,12s, não a cada quadro
         s.bt[b] = 0.12;
-        ultimo[0] = k === B.chinelo && bu[b] ? s.eid.indexOf(bu[b]) : -5; // o chinelo nunca volta no mesmo duas vezes seguidas
-        const a = maisPerto(s, bx[b], bz[b], 22, ultimo);
+        ultimo[0] = (k === B.chinelo || k === B.magica) && bu[b] ? s.eid.indexOf(bu[b]) : -5; // quem persegue e atravessa nunca volta no mesmo duas vezes seguidas
+        const a = maisPerto(s, bx[b], bz[b], k === B.magica ? 6 : 22, ultimo);
         if (a !== -2) {
           const ax = a === CHEFE ? s.chefe.x : s.ex[a], az = a === CHEFE ? s.chefe.z : s.ez[a];
           const dx = ax - bx[b], dz = az - bz[b], d = Math.hypot(dx, dz) || 1;
@@ -44,6 +45,7 @@ export function moverBalas(s, dt) {
       bvz[b] += 20 * dt; bvx[b] += (s.x - bx[b]) * dt * 1.6;
       if (bvz[b] > 0 && s.bt[b] === 0) { s.bt[b] = 1; bu[b] = 0; }
     } else if (k === B.foguete) bvz[b] -= 14 * dt;
+    else if (k === B.bala && s.A.onda) s.br[b] += dt * 1.1;
     else if (k === B.balao && s.A.cresce) { s.br[b] += dt * 0.6; s.bd[b] *= 1 + dt * 0.6; }
     else if (k === B.bolha) bvx[b] += Math.sin(bl[b] * 5 + b) * 6 * dt;
     bx[b] += bvx[b] * dt; bz[b] += bvz[b] * dt;

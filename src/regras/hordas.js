@@ -4,6 +4,7 @@ import { PISTA, mapaDe, voltaDe, CHANCE_VISITA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { PRESSAO } from '../conteudo/pressao.js';
 import { CAOS } from '../conteudo/rebirth.js';
+import { HEROINAS } from '../conteudo/heroinas.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
 import { explodir } from './dano.js';
@@ -63,7 +64,7 @@ const cabecada = (s, x, z, r) => explodir(s, x, z, r.joia ? 5.6 : 2.8, s.S.vida 
 
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + s.A.corpo * 0.4, espinho = s.runas.casca?.joia, testa = s.runas.testada;
+  const larg = 0.75 + s.A.corpo * 0.4 + (HEROINAS[s.heroina].larg || 0), espinho = s.runas.casca?.joia, testa = s.runas.testada;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);

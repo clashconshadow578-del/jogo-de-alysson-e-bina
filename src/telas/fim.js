@@ -14,10 +14,15 @@ import { totalRunas } from '../regras/runas.js';
 import { danoTiro, cadencia } from '../regras/arma.js';
 import { defesa } from '../regras/dano.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
+import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
+import { HEROINAS } from '../conteudo/heroinas.js';
+import { nivelDaArma } from '../progresso/arsenal.js';
 
-// quanto cada runa bateu. s.danos[0] é o tiro puro, 126 é magia de item, e o resto é o número da runa
+const arma = (s) => nomeDaArma(totalRunas(s), ARMAS[s.arma].nome);
+
+// quanto cada runa bateu. s.danos[0] é o tiro puro, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
 function danoPorRuna(s) {
-  const l = [[nomeDaArma(totalRunas(s)), 'dano', s.danos[0]], ['Itens e poderes', 'ult', s.danos[126]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
+  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
   if (!l.length) return null; const m = l[0][2];
   return h('div', { class: 'danos' }, l.map(([n, i, v]) => h('div', {}, ic(i), h('span', {}, n), h('div', { class: 'tira' }, h('b', { style: `width:${Math.max(2, v / m * 100)}%` })), h('em', {}, num(v)))));
 }
@@ -30,8 +35,9 @@ export function telaPausa({ s, continuar, sair }) {
   const S = s.S, rel = Object.keys(s.reliquias);
   mostrar(h('section', { class: 'tela caixa' }, h('h2', {}, 'Pausado'),
     h('div', { class: 'rolar' },
-      h('p', { class: 'arma-nome' }, nomeDaArma(totalRunas(s))),
+      h('p', { class: 'arma-nome' }, arma(s)),
       h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Vida máxima', num(S.vida)), dado('Armadura', `${num(S.arm)} (segura ${pct(1 - defesa(s))})`), dado('Sorte', pct(S.sorte))),
+      h('ul', { class: 'reliquias runas' }, [[ARMAS[s.arma].skill, 'estrela'], [HEROINAS[s.heroina].skill, 'cabeca']].filter(([k]) => k).map(([k, i]) => h('li', {}, ic(i), h('span', {}, h('strong', {}, k.nome), typeof k.desc === 'function' ? k.desc(forcaDaSkill(nivelDaArma(s.save, s.arma))) : k.desc)))),
       s.lista.length ? h('ul', { class: 'reliquias runas' }, [...s.lista].sort((a, b) => b.n - a.n).map(ficha)) : null, danoPorRuna(s),
       Object.keys(s.livros).length ? h('p', { class: 'nota' }, Object.keys(s.livros).map((id) => `${LIVROS[id].nome} ${s.livros[id].nivel}`).join(', ')) : null,
       Object.keys(s.save.equip).length ? h('p', { class: 'nota' }, 'Vestindo: ' + Object.values(s.save.equip).map((id) => `${ITENS[id].nome}${s.save.itemNivel[id] ? ` +${s.save.itemNivel[id]}` : ''} (${RARIDADES[s.save.itens[id]].nome.toLowerCase()})`).join(', ')) : null,
@@ -48,7 +54,7 @@ function motivo(s) {
 export function telaFim({ s, recorde, guardadas, metas, compraveis, denovo, loja, menu }) {
   const n = compraveis(), sorteio = [...s.doChefe].sort((a, b) => guardadas.includes(b) - guardadas.includes(a));
   mostrar(h('section', { class: 'tela caixa fim' },
-    h('h2', {}, recorde ? 'Novo recorde!' : 'Prilili caiu!'), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou no` : 'Você chegou até o'} ato ${s.ato} do mapa ${s.fase}, ${dadosFase(s).nome}`), s.chefe ? h('p', { class: 'deboche' }, `“${s.chefe.d.falas.mata}”`) : null, motivo(s),
+    h('h2', {}, recorde ? 'Novo recorde!' : `${HEROINAS[s.heroina].nome} caiu!`), h('p', { class: 'sub' }, `${s.chefe ? `${s.chefe.d.nome} te pegou no` : 'Você chegou até o'} ato ${s.ato} do mapa ${s.fase}, ${dadosFase(s).nome}`), s.chefe ? h('p', { class: 'deboche' }, `“${s.chefe.d.falas.mata}”`) : null, motivo(s),
     h('div', { class: 'ganho' }, ic('ouro'), h('b', {}, `+${num(s.moedas)}`), h('small', {}, 'moedas guardadas para sempre')),
     h('div', { class: 'rolar' },
       metas.length ? h('ul', { class: 'reliquias sorteio' }, metas.map((m) => h('li', { class: 'ficou' }, ic('trofeu'), h('span', {}, h('strong', {}, `Meta batida: ${METAS[m.id].nome} ${m.para}`), `${pctMeta(m.para - m.de)} de dano e moedas para sempre`)))) : null,

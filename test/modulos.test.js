@@ -53,3 +53,18 @@ test('nada fica sem ícone', async () => {
   const [a, l, r, lo, ar, me, it, lj] = await Promise.all(['runas/index.js', 'livros.js', 'reliquias.js', 'loja.js', 'rebirth.js', 'metas.js', 'itens/index.js', 'lojinha.js'].map((f) => p('conteudo/' + f)));
   for (const id of [...Object.keys(a.RUNAS), ...Object.keys(l.LIVROS), ...Object.keys(r.RELIQUIAS), ...Object.keys(lo.LOJA), ...Object.keys(ar.ARVORE), ...Object.values(me.METAS).map((m) => m.icone), ...Object.keys(it.ESPACOS), ...Object.keys(lj.TRECOS), 'joia', 'cristal', 'troca', 'dado', 'bau', 'trofeu', 'ajustes', 'cadeado', 'segredo']) assert.ok(temIcone(id), id);
 });
+
+test('cada arma e cada personagem tem corpo, cores, tiro, skill, som e entrada no retrato', async () => {
+  const p = (f) => import(join(RAIZ, f)), [{ ARMAS }, { HEROINAS }, ma, mh, v, { temIcone }] = await Promise.all(['conteudo/armas/index.js', 'conteudo/heroinas.js', 'visual/modelos/armas.js', 'visual/modelos/heroinas.js', 'visual/armas.js', 'telas/icones.js'].map(p));
+  const som = readFileSync(join(RAIZ, 'som/som.js'), 'utf8'), cheio = (g, nome) => { const a = g.attributes.position.array; assert.ok(a.length > 300, nome); for (const x of a) assert.ok(Number.isFinite(x), nome); };
+  const b = { n: 0, poe(...a) { this.n++; assert.ok(a.slice(0, 11).every((x) => x === undefined || Number.isFinite(x)), a.join()); } };
+  const nada = () => {}, e = { boca: { x: 0.5, y: 1, z: -1 }, hx: 0, n: 0, tremer: nada }; for (const k of ['solta', 'grande', 'anel', 'faiscas', 'cacos', 'texto', 'raio', 'raioCeu']) e[k] = (...a) => { e.n++; assert.ok(a.every((x) => x !== undefined && !Number.isNaN(x)), `${k} ${a}`); };
+  for (const id in ARMAS) {
+    assert.equal(v.CARA[id].cores.length, 2, id); if (id === 'pistolinha') continue;
+    cheio(ma.modeloArma(id), id); b.n = 0; v.TIRO_ARMA[id](b, 0, -5, 1, 0.1, 0.1, 1.3, 3); assert.ok(b.n > 1, id); assert.ok(som.includes(`t_${id}:`), `som do tiro de ${id}`);
+    for (const extra of [undefined, 1, 30]) { e.n = 0; v.SKILL[id](e, 0.4, -5, ...(id === 'nuvem' ? [1, -7] : [extra ?? (id === 'olho' ? 5 : undefined)])); assert.ok(e.n > 0, id); }
+  }
+  for (const id in v.TIRO_SKILL) { b.n = 0; v.TIRO_SKILL[id](b, 0, -5, 1, 0, 0, 1, 2); assert.ok(b.n > 0, id); }
+  for (const id in HEROINAS) { for (const g of [mh.modeloHeroina(id), mh.modeloHeroina(id, true, false), mh.enfeite(id), mh.modeloAsas(id)]) cheio(g, id); if (id !== 'prilili') { e.n = 0; v.SKILL_HEROI[id](e, 0, 0, 2); assert.ok(e.n > 0, id); } }
+  for (const i of ['cabeca', 'dano', 'estrela', 'segredo', 'cadeado']) assert.ok(temIcone(i), i);
+});

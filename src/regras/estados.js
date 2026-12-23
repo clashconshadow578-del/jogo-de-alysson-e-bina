@@ -3,12 +3,12 @@
 import { MAX_INI } from './memoria.js';
 import { ferir, CHEFE } from './dano.js';
 import { perto } from './grade.js';
-import { golpe } from './arma.js';
+import { golpe, danoTiro } from './arma.js';
 import { curar } from './atributos.js';
 
 export const SEC = 128; // dano de efeito: conta para a runa (número - 128), mas não dispara outro efeito
 export const lugarDe = (i) => (i === CHEFE ? MAX_INI : i);
-export const limparEstados = (s, q) => { s.efogo[q] = 0; s.epraga[q] = 0; s.eeco[q] = 0; s.eecoT[q] = 0; s.emarca[q] = 0; };
+export const limparEstados = (s, q) => { s.efogo[q] = 0; s.epraga[q] = 0; s.eveneno[q] = 0; s.eeco[q] = 0; s.eecoT[q] = 0; s.emarca[q] = 0; };
 
 function todos(s, pote, fn) {
   for (let i = 0, n = s.n; i < n; i++) if (pote[i] > 0 && s.ehp[i] > 0) fn(i, i, s.ehp[i]);
@@ -30,6 +30,9 @@ export function moverEstados(s, dt) {
     todos(s, s.epraga, (i, q) => { const pote = s.epraga[q], d = Math.min(pote, Math.max(piso, pote * 0.26)); s.epraga[q] -= d; if (c.joia) curar(s, 0.04 * s.S.vida / 100); ferir(s, i, d, c.idx + SEC, false); });
   }
   if (e) todos(s, s.eeco, (i, q) => { if ((s.eecoT[q] -= dt) > 0) return; const d = s.eeco[q]; s.eeco[q] = 0; s.fx.eco(i === CHEFE ? s.chefe.x : s.ex[i], i === CHEFE ? s.chefe.z + s.chefe.r : s.ez[i]); ferir(s, i, d, e.idx + SEC, false); });
+  if (s.vaza && (s.tVeneno = (s.tVeneno || 0) - dt) <= 0) { // veneno da arma ou da personagem
+    s.tVeneno += 0.5; const piso = 0.15 * danoTiro(s); todos(s, s.eveneno, (i, q) => { const d = Math.min(s.eveneno[q], Math.max(piso, s.eveneno[q] * 0.22)); s.eveneno[q] -= d; ferir(s, i, d, s.vaza + SEC, false); });
+  }
   if (s.raivaT > 0 && (s.raivaT -= dt) <= 0) s.raiva = 0;
 }
 

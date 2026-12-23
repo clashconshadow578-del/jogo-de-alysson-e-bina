@@ -11,6 +11,7 @@ import { ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
 import { dadosChefe } from './diretor.js';
 import { sortearItem } from './itens.js';
+import { sortearArma } from './armas.js';
 import { cristal } from './lojinha.js';
 import { limparEstados } from './estados.js';
 import { limparAlvos } from './alvos.js';
@@ -69,7 +70,7 @@ export function matarChefe(s) {
   curar(s, s.S.vida * 0.35);
   s.reliquiasPend++; s.reliquiasChefe++;
   s.conta.chefes++;
-  s.itensPend.push(sortearItem(s, b.d.id));
+  s.itensPend.push(sortearItem(s, b.d.id)); sortearArma(s, b.d.id);
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
   if (s.recebido === s.cs.antes) s.cs.perfeitos.push(b.d.id); // sem tomar nenhum golpe
   if (s.fase === FASES.length) s.venceu = true;

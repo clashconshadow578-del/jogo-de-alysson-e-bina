@@ -9,4 +9,5 @@ export const ARMA = {
 // o nome (e o corpo dela, em visual/modelos/armas.js) muda conforme o tanto de runa encaixada
 export const NOMES_ARMA = [[0, 'Pistolinha'], [3, 'Pistola Turbinada'], [7, 'Metranca'], [12, 'Geringonça'], [18, 'Trabuco Supremo'], [28, 'Fim do Mundo Portátil']];
 export const nivelArma = (n) => { let k = 0; while (k + 1 < NOMES_ARMA.length && n >= NOMES_ARMA[k + 1][0]) k++; return k; };
-export const nomeDaArma = (n) => NOMES_ARMA[nivelArma(n)][1];
+const AUMENTO = ['', ' Turbo', ' Monstro', ' Infernal', ' Colossal', ' do Fim do Mundo']; // as outras armas não trocam de nome, só ganham um apelido
+export const nomeDaArma = (n, nome = 'Pistolinha') => (nome === 'Pistolinha' ? NOMES_ARMA[nivelArma(n)][1] : nome + AUMENTO[nivelArma(n)]);
