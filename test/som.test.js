@@ -28,7 +28,7 @@ test('sem som ligado a legenda ainda aparece e nada quebra', () => {
   const ditos = []; aoFalar((t) => ditos.push(t)); dizer('comeco'); vozFx.dor(); vozFx.mimo({ g: 'frango' }); assert.equal(ditos.length, 3); assert.match(ditos[0], /PRILILI/); dizer('nao existe'); aoFalar(null);
 });
 
-test('toda arma que avisa o disparo tem som', () => {
+test('toda runa que avisa o disparo tem som', () => {
   const som = readFileSync('src/som/som.js', 'utf8'), lista = eval(/const DISPARO = (\[[^\]]*\])/.exec(som)[1]);
-  for (const f of readdirSync('src/conteudo/armas')) for (const [, k] of readFileSync(`src/conteudo/armas/${f}`, 'utf8').matchAll(/fx\.disparo\((\d+)/g)) { assert.ok(lista[k], `${f}: disparo ${k}`); assert.ok(som.includes(`  ${lista[k]}: [`), lista[k]); }
+  for (const f of readdirSync('src/conteudo/runas')) for (const [, k] of readFileSync(`src/conteudo/runas/${f}`, 'utf8').matchAll(/fx\.disparo\((\d+)/g)) { assert.ok(lista[k], `${f}: disparo ${k}`); assert.ok(som.includes(`  ${lista[k]}: [`), lista[k]); }
 });

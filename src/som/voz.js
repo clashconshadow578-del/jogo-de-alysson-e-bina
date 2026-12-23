@@ -19,7 +19,7 @@ const MOMENTOS = {
   item: { fala: [['u-u li-li', '', 4], ['o-o pri-li', '', 3]], tom: 580, passa: 1 },
   uau: { fala: [['u-a-u ña-ca ña-ca', 'UAU! ÑACA!', 8], ['pri-li-li-li', 'PRILILILI!', 9]], tom: 640, passa: 1 },
   vestiu: { fala: [['li-la', '', 3], ['mi-li-li', '', 2], ['u-la-la', '', 4]], tom: 590, espera: 0.8, passa: 1 },
-  fadas: { fala: [['li', ''], ['pri-li', ''], ['ñi-li', '']], tom: 820, ritmo: 1.4, coro: 3, espera: 2.5 },
+  runa: { fala: [['o-ba', ''], ['ña-ca', '', 2], ['li-li', '', 3], ['u-u', '', 2]], tom: 620, espera: 1.5, passa: 1 },
   nham: { fala: [['ña-mi ña-mi', 'ÑAM ÑAM!', 2]], tom: 560, passa: 1 },
   medo: { fala: [['u-u-u mi-li-li', 'uuu... milili', 0], ['o-o-o ña-ca', 'ooo... ñaca', 0]], tom: 470, ar: 0.6, ritmo: 0.8, passa: 1 },
   vitoria: { fala: [['pri-li-li-li ña-ca', 'PRILILI! ÑACA!', 10], ['ña-ca ña-ca ña-ca', 'ÑACA ÑACA ÑACA!', 9]], tom: 660, passa: 1 },
@@ -100,7 +100,7 @@ export function dizer(id) {
 export function distrair(vida, dt) { if ((ocio -= dt * (vida < 0.3 ? 2.6 : 1)) > 0) return; ocio = rnd(13, 24); dizer(vida < 0.3 ? 'perigo' : 'cochicho'); }
 
 export const vozFx = {
-  dor: () => dizer('dor'), nivel: () => dizer('oba'), evoluiu: () => dizer('uau'), fenix: () => dizer('uau'), fusao: () => dizer('fadas'), soldado: (q) => q > 0 && dizer('fadas'), portal: (p) => p.v > 0 && dizer('oba'),
+  dor: () => dizer('dor'), nivel: () => dizer('oba'), joiaUnica: () => dizer('uau'), fenix: () => dizer('uau'), runa: (id, q) => dizer(q > 1 ? 'uau' : 'runa'), portal: (p) => p.v > 0 && dizer('oba'),
   mimo: (p) => dizer(p.g === 'frango' ? 'nham' : p.g === 'embrulho' ? 'oba' : 'uau'), alerta: () => dizer('medo'), capanga: () => dizer('olha'), perigoSubiu: () => dizer('medo'), atoVencido: () => dizer('vitoria'), chefeMorto: () => dizer('vitoria'), fim: () => dizer('fim'), poder: () => dizer('grito'), grito: () => dizer('grito'),
   prendeu: () => dizer('presa'), ladrao: () => dizer('olha'), ladraoCaiu: () => dizer('uau'), ladraoFugiu: () => dizer('triste'), segredo: () => dizer('psst'), magia: (id) => id === 'segredo_cabeca' && dizer('psst'),
 };

@@ -10,11 +10,14 @@ import { ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
 import { dadosChefe } from './diretor.js';
 import { sortearItem } from './itens.js';
+import { cristal } from './lojinha.js';
+import { limparEstados } from './estados.js';
+import { MAX_INI } from './memoria.js';
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
   const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo);
-  s.modo = 'chefe'; s.cs.antes = s.recebido;
+  limparEstados(s, MAX_INI); s.modo = 'chefe'; s.cs.antes = s.recebido;
   s.chefe = { d, x: 0, z: LONGE, r: d.r, hp, max: hp, flash: 0, entrando: true, t: 0, cd: 1.6, ataque: 0, alvoX: 0, furia: false, seq: null, anim: 0 };
   s.fx.chefe(d);
 }
@@ -26,7 +29,7 @@ export function matarChefe(s) {
   for (let i = 0; i < s.n; i++) if (s.ehp[i] > 0) { s.ehp[i] = 0; matar(s, i); }
   const premio = 20 + s.fase * 15;
   for (let k = 0; k < 10; k++) moeda(s, b.x + (s.rng() - 0.5) * 5, b.z + (s.rng() - 0.5) * 5, premio / 10);
-  ganharXp(s, 6 + s.fase * 5);
+  ganharXp(s, 6 + s.fase * 5); cristal(s, 'chefe');
   curar(s, s.S.vida * 0.35);
   s.reliquiasPend++; s.reliquiasChefe++;
   s.conta.chefes++;

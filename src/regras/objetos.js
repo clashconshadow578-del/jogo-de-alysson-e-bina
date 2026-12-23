@@ -3,9 +3,10 @@ import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
-import { curar, multHeroi, recalcular } from './atributos.js';
+import { curar } from './atributos.js';
+import { multHeroi } from './arma.js';
+import { ganharJoia } from './joias.js';
 import { apanhar, moeda } from './dano.js';
-import { ganharFadas, perderFadas } from './fadas.js';
 import { pegarMimo } from './mimos.js';
 import { andamento } from './ato.js';
 
@@ -15,13 +16,15 @@ export function sortearObjeto(s) {
   if (k % 2 === 0) {
     const bom = () => {
       const q = r();
-      if (q < 0.5) return { g: 'sold', v: 1 };
-      if (q < 0.7) return { g: 'dano', v: 2.4 + Math.floor(r() * 3) * 0.6 };
-      if (q < 0.88) return { g: 'cad', v: 1.8 + Math.floor(r() * 3) * 0.6 };
+      if (q < 0.36) return { g: 'dano', v: 2.4 + Math.floor(r() * 3) * 0.6 };
+      if (q < 0.64) return { g: 'cad', v: 1.8 + Math.floor(r() * 3) * 0.6 };
+      if (q < 0.75) return { g: 'arm', v: 0.3 };
+      if (q < 0.86) return { g: 'regen', v: 0.1 };
+      if (q < 0.94) return { g: 'ult', v: 3 };
       return { g: 'cura', v: 10 };
     };
-    const ruim = () => (r() < 0.6 ? { g: 'sold', v: -1 - Math.floor(r() * 2) - Math.floor(s.fase / 2) } : { g: 'dano', v: -1.8 - Math.floor(r() * 3) * 0.6 });
-    const a = bom(), b = r() < 0.6 ? ruim() : bom(), t = r() < 0.5 ? [a, b] : [b, a];
+    const ruim = () => (r() < 0.5 ? { g: 'cad', v: -1.2 - Math.floor(r() * 3) * 0.6 } : { g: 'dano', v: -1.8 - Math.floor(r() * 3) * 0.6 });
+    const a = bom(), b = r() < 0.4 ? ruim() : bom(), t = r() < 0.5 ? [a, b] : [b, a];
     const par = s.prox++;
     for (let i = 0; i < 2; i++) novo({ t: 'portal', x: i ? PISTA / 2 : -PISTA / 2, w: PISTA / 2 - 0.05, hp: 0, falta: RITMO.portal[t[i].g].tiros(0), sobe: 0, par, ...t[i] });
     return;
@@ -78,8 +81,6 @@ export function moverObjetos(s, dt, vel) {
 
 export function passarPortal(s, p) {
   for (const o of s.objetos) if (o.par === p.par) o.fora = true;
-  if (p.g === 'sold') { if (p.v > 0) ganharFadas(s, p.v); else perderFadas(s, -p.v); }
-  else if (p.g === 'cura') curar(s, p.v);
-  else { s.gate[p.g] = Math.max(-0.5, s.gate[p.g] + p.v / 100); recalcular(s); }
+  if (p.g === 'cura') curar(s, p.v); else ganharJoia(s, p.g, p.v);
   s.fx.portal(p);
 }

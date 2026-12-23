@@ -1,4 +1,4 @@
-// Passivas da partida (até 4). v = ganho da carta comum; a raridade multiplica.
+// Livros: vêm da lojinha e dos baús e somam o que dizem até o fim da partida. v = ganho do comum; a raridade multiplica.
 export const LIVROS = {
   dano: { nome: 'Livro da Porrada', stat: 'dano', v: 0.1, txt: 'Dano', pct: true },
   cad: { nome: 'Livro da Pressa', stat: 'cad', v: 0.08, txt: 'Cadência', pct: true },
@@ -11,5 +11,4 @@ export const LIVROS = {
   sorte: { nome: 'Livro do Trevo', stat: 'sorte', v: 0.14, txt: 'Sorte', pct: true },
   ouro: { nome: 'Livro da Ganância', stat: 'ouro', v: 0.12, txt: 'Moedas', pct: true },
   xp: { nome: 'Livro do Nerd', stat: 'xp', v: 0.1, txt: 'Experiência', pct: true },
-  sold: { nome: 'Livro do Sargento', stat: 'soldDano', v: 0.22, txt: 'Dano das fadinhas', pct: true },
 };

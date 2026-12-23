@@ -3,7 +3,7 @@ import { PISTA } from '../conteudo/fases.js';
 
 const lim = PISTA - 0.7, prende = (v) => Math.max(-lim, Math.min(lim, v));
 
-export function criarEntrada(canvas, { meiaLargura, aoPoder, aoPausar }) {
+export function criarEntrada(canvas, { meiaLargura, aoPoder, aoPausar, aoFaixa, aoTrocar, aoApressar }) {
   const e = { alvo: 0, ativo: false, mexeu: false }, tecla = {};
   let dedo = null, x0 = 0, a0 = 0;
   const util = () => Math.min(innerWidth, innerHeight * 1.1); // em tela larga não precisa atravessar o monitor
@@ -25,6 +25,9 @@ export function criarEntrada(canvas, { meiaLargura, aoPoder, aoPausar }) {
     tecla[k.code] = true; if (!e.ativo) return;
     if (k.code === 'Space') { k.preventDefault(); aoPoder(); }
     if ((k.code === 'Escape' || k.code === 'KeyP') && !k.repeat) aoPausar();
+    if (/^(Digit|Numpad)[1-9]$/.test(k.code)) aoFaixa(+k.code.slice(-1) - 1);
+    if (k.code === 'KeyR' && !k.repeat) aoTrocar();
+    if (k.code === 'Enter' && !k.repeat) aoApressar();
   });
   addEventListener('keyup', (k) => { tecla[k.code] = false; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = false; });
   e.passo = (dt, x) => {
@@ -32,6 +35,7 @@ export function criarEntrada(canvas, { meiaLargura, aoPoder, aoPausar }) {
     if (d) { e.alvo = prende(x + d * 15 * Math.max(dt, 0.05)); e.mexeu = e.tecla = true; } else if (e.tecla) { e.alvo = x; e.tecla = false; }
     return e.alvo;
   };
+  e.correr = (x) => { e.alvo = a0 = prende(x); dedo = null; e.mexeu = true; e.tecla = false; }; // vai sozinha até o ponto: usado para escolher a faixa do portão
   e.zerar = () => { e.alvo = 0; a0 = 0; x0 = 0; dedo = null; e.mexeu = false; };
   return e;
 }

@@ -1,7 +1,7 @@
-// Vigia as condições das armas secretas e solta o embrulho quando uma acontece.
+// Vigia as condições das runas secretas e solta o embrulho quando uma acontece.
 import { SEGREDOS } from '../conteudo/segredos.js';
 import { mapaDe } from '../conteudo/fases.js';
-import { addArma } from './cartas.js';
+import { ganharRuna } from './runas.js';
 
 export const segredoAberto = (s, id) => !!s.save.segredos[id] || s.achados.includes(id);
 
@@ -21,5 +21,5 @@ export function verSegredos(s, dt) {
 
 export function pegarSegredo(s, id) {
   s.segredosPend.push(id);
-  if (!s.armas.some((w) => w.id === id)) { s.slotsArma++; addArma(s, id); } // arma secreta vem com o próprio espaço
+  ganharRuna(s, id);
 }

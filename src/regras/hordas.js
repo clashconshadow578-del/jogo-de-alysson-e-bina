@@ -7,8 +7,9 @@ import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
 import { apanhar } from './dano.js';
-import { ESCUDO_FADA } from '../conteudo/fadas.js';
-import { perderFadas } from './fadas.js';
+import { explodir } from './dano.js';
+import { golpe } from './arma.js';
+import { limparEstados } from './estados.js';
 import { andamento, atoDe } from './ato.js';
 import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 
@@ -19,12 +20,12 @@ export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutac
   const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * PRESSAO.hp(s.perigo) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
-  s.er[i] = d.r * (elite ? ELITE.escala : 1);
+  const porte = RITMO.porte * (elite ? ELITE.escala : 1); s.er[i] = d.r * porte; limparEstados(s, i);
   s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1) * PRESSAO.vel(s.perigo);
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
   s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
-  s.eesc[i] = elite ? ELITE.escala : 1; mutar(s, i, mut); s.ecasca[i] += d.casca || 0;
+  s.eesc[i] = porte; mutar(s, i, mut); s.ecasca[i] += d.casca || 0;
   return i;
 }
 
@@ -60,7 +61,7 @@ export function onda(s, qtd) {
 
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + Math.sqrt(s.soldados) * 0.2;
+  const larg = 0.75 + s.A.corpo * 0.4, espinho = s.runas.casca?.joia;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
@@ -86,12 +87,11 @@ export function moverInimigos(s, dt, vel) {
       }
     }
     ex[i] = clamp(ex[i], -PISTA + er[i] * 0.6, PISTA - er[i] * 0.6);
-    // encostou no grupo
-    if (ez[i] > -0.7 && ez[i] < 1.2 && Math.abs(ex[i] - s.x) < (s.soldados > 0 ? larg : 0.75) + er[i]) {
-      let dor = s.ed[i];
+    // encostou nela
+    if (ez[i] > -0.7 && ez[i] < 1.2 && Math.abs(ex[i] - s.x) < larg + er[i]) {
       ehp[i] = 0; s.fx.contato(ex[i], ez[i], tipo);
-      if (s.soldados > 0) { const e = ESCUDO_FADA(s.fadaNivel); dor -= perderFadas(s, Math.max(1, Math.round(dor / e))) * e; } // a fadinha entra na frente
-      if (dor > 0) apanhar(s, dor);
+      if (espinho) explodir(s, ex[i], ez[i], 2.6, golpe(s, 0, 10), s.runas.casca.idx);
+      apanhar(s, s.ed[i]);
       if (s.modo === 'fim') return;
     } else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda
   }

@@ -1,0 +1,76 @@
+// Monta a arma da Prilili (s.A) com o que as runas somam e faz a conta de dano e de cadência.
+import { ARMA } from '../conteudo/arma.js';
+import { TRECOS, carestia } from '../conteudo/lojinha.js';
+import { BENCAOS } from '../conteudo/bencaos/index.js';
+import { bala, B } from './balas.js';
+
+const ZERO = { dano: 0, mdano: 0, cad: 0, mcad: 0, perf: 0, pares: 0, rajada: 0, foco: 0, coco: 0, eco: 0, tam: 0, boca: 0, ruido: 0, lateral: 0, peso: 0, vel: 0, vida: 0, mvida: 0, regen: 0, arm: 0, ult: 0, corpo: 0 };
+const PARES = 4, RAJADA = 4; // passou disso, cano e bala a mais viram força nos que já existem
+
+// peso de n cópias da mesma runa: a primeira pesa inteira, as outras pela metade
+export const pesoDe = (def, n, joia) => (joia && def.joia.leve ? 0 : (def.peso || 0) * (1 + 0.5 * (n - 1)));
+
+export function somarRunas(s) {
+  const R = { ...ZERO };
+  for (const { def, n, joia } of s.lista) {
+    for (const k in def.soma) R[k] += def.soma[k] * n;
+    if (joia) for (const k in def.joia.soma) R[k] += def.joia.soma[k];
+    R.peso += pesoDe(def, n, joia);
+  }
+  for (const id in s.trecos) for (const k in TRECOS[id].soma) R[k] += TRECOS[id].soma[k] * s.trecos[id];
+  return R;
+}
+
+export function montarArma(s, R) {
+  const { runas: r, S } = s, p = R.peso / ARMA.peso, pares = R.pares + S.proj;
+  const flat = ARMA.dano + R.dano + (r.casca ? S.arm * 0.6 * r.casca.n : 0) + (r.fermento?.joia ? S.vida / 30 : 0);
+  s.A = {
+    flat, mult: 1 + R.mdano, cad: R.cad, mcad: 1 + R.mcad, peso: R.peso, freio: p >= 0 ? 1 + p : 1 / (1 - p),
+    perf: R.perf + S.perf, pares: Math.min(PARES, pares), rajada: Math.min(RAJADA, R.rajada),
+    lateral: (ARMA.lateral + R.lateral) * Math.max(1, pares / PARES), forcaRajada: Math.max(1, (1 + R.rajada) / (1 + RAJADA)),
+    abre: ARMA.abre * (r.escopeta?.joia ? 0.7 : 1), foco: R.foco * (r.foco?.joia ? 2 : 1), coco: R.coco * (r.coquinho?.joia ? 3 : 1), cocao: !!r.coquinho?.joia,
+    eco: R.eco, ecoT: r.eco?.joia ? 0.45 : 0.9, tam: (1 + 1.1 * Math.log(1 + R.tam) + Math.min(0.6, (flat - ARMA.dano) * 0.012)) * S.tam, balao: !!r.balao, cresce: !!r.balao?.joia,
+    boca: Math.min(2.4, R.boca), ruido: R.ruido, sorte: !!r.soluco?.joia, rolo: !!r.trambolho?.joia, corpo: Math.min(0.6, R.corpo),
+  };
+  s.A.vel = (1 + Math.min(1, R.vel)) / Math.max(0.6, 1 + ARMA.andaPeso * (s.A.freio - 1));
+}
+
+export function multHeroi(s) {
+  const falta = 1 - Math.max(0, Math.min(1, s.vida / s.S.vida));
+  return s.S.dano * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
+}
+// cadência que não vem das runas: loja, itens, especial, açúcar
+export const multCad = (s) => s.S.cad * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
+const cheia = (s) => s.vida >= s.S.vida * 0.98;
+
+// dano de um tiro agora
+export const danoTiro = (s) => s.A.flat * s.A.mult * multHeroi(s) * (s.runas.cotovelo?.joia && cheia(s) ? 1.3 : 1);
+// dano de um efeito de runa: base = número escrito nela, tiros = quantos tiros da arma ele vale
+export const golpe = (s, base, tiros = 0) => base * s.A.mult * multHeroi(s) + tiros * danoTiro(s);
+
+// tiros por segundo agora
+export function cadencia(s) {
+  const { runas: r, A } = s; let soma = A.cad;
+  if (r.onda) { const v = r.onda.n * (0.7 + 0.6 * Math.sin(s.t * 1.6)); soma += r.onda.joia ? Math.max(0.75, v) : v; }
+  if (s.raiva > 0) soma += 0.6 * s.raiva;
+  if (r.surto && s.ultAtivo > 0) soma += r.surto.n;
+  return ARMA.cad * (1 + soma) * A.mcad * (r.chilique?.joia && cheia(s) ? 1.35 : 1) * multCad(s) / A.freio;
+}
+
+// Um tiro: a bala do meio, as da rajada logo atrás e os canos laterais. pac = quantos tiros este vale
+export function disparar(s, pac) {
+  const A = s.A, base = danoTiro(s) * pac * A.forcaRajada, vel = ARMA.bala * (A.balao ? 0.62 : 1), tipo = A.balao ? B.balao : B.bala;
+  for (let j = 0; j <= A.rajada; j++) {
+    const z = -0.8 + j * Math.min(0.9, 3 / A.rajada), x = s.x + (A.boca ? (((s.nBala * 0.618) % 1) * 2 - 1) * A.boca : 0), coco = A.coco > 0 && s.nBala % 4 === 3;
+    s.nBala++;
+    const um = (kk, xx, a, d, r, perf) => {
+      if (A.ruido) a += (s.rng() * 2 - 1) * A.ruido;
+      if (A.sorte) d *= 0.7 + s.rng() * 1.6;
+      bala(s, kk, xx, z, Math.sin(a) * vel, -Math.cos(a) * vel, d, r, perf, 1.9, 0);
+    };
+    if (coco) um(B.coco, x, 0, base + golpe(s, A.coco) * pac, (A.cocao ? 0.6 : 0.34) * A.tam, A.perf + 2);
+    else um(tipo, x, 0, base, 0.22 * A.tam, A.perf);
+    for (let p = 1; p <= A.pares; p++) for (const l of [-1, 1]) um(B.chumbo, x + l * 0.2, l * A.abre * (A.pares === 1 ? 0.7 : p / A.pares), base * A.lateral, 0.2 * A.tam, A.perf);
+  }
+  s.fx.disparo(0, s.x);
+}

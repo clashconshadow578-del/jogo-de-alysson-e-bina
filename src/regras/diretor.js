@@ -11,11 +11,12 @@ import { curar } from './atributos.js';
 import { ATOS, CAPANGA } from '../conteudo/atos.js';
 import { atoDe, andamento } from './ato.js';
 import { medirPerigo } from './pressao.js';
+import { moverPortao } from './runas.js';
 import { PRESSAO } from '../conteudo/pressao.js';
 
 export function diretor(s, dt) {
   const dur = RITMO.duracao(s.fase);
-  if (s.modo === 'corrida') {
+  if (s.modo === 'runas') { if (!moverPortao(s, dt)) s.modo = 'corrida'; } else if (s.modo === 'corrida') {
     s.ft += dt; medirPerigo(s, dt);
     const t = s.ft / dur, u = andamento(s);
     if ((s.proxOnda -= dt) <= 0) {
@@ -29,11 +30,11 @@ export function diretor(s, dt) {
   } else if (s.modo === 'limpando') {
     s.pausaFase -= dt;
     if (atoDe(s).chefe) { if (s.pausaFase <= 0 || (s.n === 0 && s.pausaFase < 7)) entrarChefe(s); }
-    else if (s.pausaFase <= 0 || s.n === 0) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.1); s.fx.atoVencido(s.ato); }
+    else if (s.pausaFase <= 0 || s.n === 0) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.fx.atoVencido(s.ato); }
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
-      const mudou = s.ato >= ATOS.length; if (mudou) { s.fase++; s.ato = 1; } else s.ato++;
-      s.ft = 0; s.modo = 'corrida'; s.proxOnda = 1; s.proxObjeto = 4; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = s.fase >= LADRAO.desde && s.rng() < LADRAO.chance / 3 ? 0.15 + s.rng() * 0.5 : 0;
+      const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { s.fase++; s.ato = 1; } else s.ato++;
+      s.ft = 0; s.modo = 'runas'; s.portoes = 1; s.proxOnda = 0.5; s.proxObjeto = 4; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = s.fase >= LADRAO.desde && s.rng() < LADRAO.chance / 3 ? 0.15 + s.rng() * 0.5 : 0;
       if (mudou) s.fx.novaFase(s.fase); else s.fx.novoAto(s.ato);
     }
   }

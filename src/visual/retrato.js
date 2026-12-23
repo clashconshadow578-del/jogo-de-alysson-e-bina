@@ -1,31 +1,28 @@
-// Tira foto 3D de uma arma, peça, monstro... para mostrar nas telas (cartas, armário, segredos).
+// Tira foto 3D de uma runa, peça, monstro... para mostrar nas telas (portão, lojinha, armário, álbum).
 // Usa a mesma tela do jogo: desenha pequeno num canto, copia e guarda. O próximo quadro cobre tudo.
 import * as THREE from 'three';
 import { U } from './luz.js';
 import { Lote, material } from './lote.js';
-import { modeloArma } from './modelos/armas.js';
-import { COR_ARMA } from './arsenal.js';
+import { modeloRuna, modeloCorpo } from './modelos/runas.js';
+import { COR_RUNA } from './arsenal.js';
 import { peca } from './modelos/itens.js';
 import { AURAS, encantoDe } from './auras.js';
 import { ITENS } from '../conteudo/itens/index.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { MODELOS_CHEFES } from './modelos/chefes.js';
 import { MODELOS_MIMOS } from './modelos/mimos.js';
-import { fadinha } from './modelos/prilili.js';
-import { VISUAL, asasForma, enfeiteForma } from './modelos/fadas.js';
-import { FORMAS } from '../conteudo/formas.js';
 
 const LUZ = { uAmb: '#8f86a6', uSol: '#fff0e2', uTocha: '#000000' };
-const PE = { chinelo: 1.15, serras: 1.05, bumerangue: 0.9 }; // armas chatas ficam de pé na foto
+const PE = { chinelo: 1.15, serras: 1.05, bumerangue: 0.9 }; // peças chatas ficam de pé na foto
 const deitada = (g, a) => (a ? g.clone().rotateX(a) : g);
 // cada tipo devolve [malhas, giro, duas cores da aura]
 const TIPO = {
-  arma: (id, evo) => [[[deitada(modeloArma(id, !!evo), PE[id]), material({ dois: true })]], 0.9, COR_ARMA[id]],
+  runa: (id, joia) => [[[deitada(modeloRuna(id, !!joia), PE[id]), material({ dois: true })]], 0.6, COR_RUNA[id]],
+  corpo: (k) => [[[modeloCorpo(+k), material({ dois: true })]], 1.1],
   peca: (id, rar) => { const it = ITENS[id], enc = encantoDe(id, rar), a = AURAS[id]; return [[[peca(it.espaco, it.conjunto.id, rar), material({ dois: true, encanto: enc })]], it.espaco === 'asas' ? 0.25 : it.espaco === 'mao' ? 1.1 : 0.45, [a[2], a[3]]]; },
   monstro: (id) => [[[MODELOS_INIMIGOS[id](), material()]], 0.4],
   chefe: (id) => [[[MODELOS_CHEFES[id](), material()]], 0.35],
   mimo: (id) => [[[MODELOS_MIMOS[id](), material()]], 0.5],
-  fada: (i) => { const v = VISUAL[FORMAS[i].id], dois = material({ dois: true }); return [[[fadinha(), material()], ...(i ? [[asasForma(i), dois], [enfeiteForma(i), dois]] : [])], 0.35, [v.cor, v.cor2]]; },
 };
 
 export class Retrato {

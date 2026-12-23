@@ -13,8 +13,9 @@ import { receberItem, equipar, tirar, vestido } from '../src/progresso/itens.js'
 import { CONJUNTOS, ESPACOS, ITENS, ATRIBUTO, statsDoItem } from '../src/conteudo/itens/index.js';
 import { MUTACOES } from '../src/conteudo/mutacoes.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
+import { correr, calar, dar } from '../tools/ajuda-testes.js';
 
-const nova = (save = novoSave(), sd = 1) => { const s = novaPartida({ save, rng: semente(sd) }); s.proxOnda = s.proxObjeto = 1e9; return s; };
+const nova = (save = novoSave(), sd = 1) => { const s = novaPartida({ save, rng: semente(sd) }); s.proxOnda = s.proxObjeto = 1e9; return correr(s); };
 const comConjunto = (c, rar) => { const v = novoSave(); for (const e in ESPACOS) { v.itens[`${c.id}_${e}`] = rar; equipar(v, `${c.id}_${e}`); } return v; };
 const bit = (id) => 1 << MUTACOES.findIndex((m) => m.id === id);
 
@@ -70,11 +71,11 @@ test('cada peça tem um efeito só dela, que acontece de verdade e avisa a tela'
     const it = ITENS[id]; assert.ok(it.mod, id); nomes.add(it.mod.nome); textos.add(it.mod.desc(3)); for (let f = 1; f < 7; f++) assert.ok(!/undefined|NaN/.test(it.mod.desc(f)), id);
     for (const rar of [0, 4]) {
       const v = novoSave(); v.itens[id] = rar; equipar(v, id); const s = nova(v, 7); let vezes = 0, erro = ''; s.fx = new Proxy({}, { get: (_, k) => (...a) => { if (k !== 'magia') return; if (a[0] === id) vezes++; else erro = a[0]; if (!a.slice(1).every(Number.isFinite)) erro = 'número inválido'; } });
-      s.armas[0].dano = it.mod.matar ? 60 : 0.1; if (it.mod.matar) s.armas[0].proj = 6; s.armas[0].cad = 8; let ult = 0;
+      dar(s, 'pressa', 14); dar(s, 'escopeta', 4); s.A.flat = it.mod.matar ? 60 : 0.1; let ult = 0;
       for (let q = 0; q < 60 * 40 && vezes < 3; q++) {
-        if (!it.mod.matar) s.armas[0].dano = 0.1 + s.rng() * 1.5; // golpes variados: sobra pouca vida em alguém
+        if (!it.mod.matar) s.A.flat = 0.1 + s.rng() * 1.5; // golpes variados: sobra pouca vida em alguém
         const calmo = id === 'segredo_corpo'; // a soneca só vem para quem fica sem apanhar
-        s.vida = s.S.vida * 0.8; s.pendentes = 0; s.ft = 1; s.modo = 'corrida'; if (calmo) s.n = 0; while (s.n < 60 && !calmo) inimigo(s, 0, (s.rng() * 2 - 1) * 4, -3 - s.rng() * 20);
+        s.vida = s.S.vida * 0.8; s.ft = 1; s.modo = 'corrida'; if (calmo) s.n = 0; while (s.n < 60 && !calmo) inimigo(s, 0, (s.rng() * 2 - 1) * 4, -3 - s.rng() * 20);
         if (q % 60 === 0 && !calmo) apanhar(s, 45); if (q - ult > 40 && !calmo) { ult = q; tiro(s, s.x, -1.5, 0, 0.1, 1, 0.1); }
         passo(s, 1 / 60);
       }
@@ -96,5 +97,5 @@ test('cada mutação faz o que promete', () => {
   const c = novo('casca'); for (let k = 0; k < 3; k++) ferir(s, c.i, 1e9, 0); assert.equal(s.ehp[c.i], c.hp); ferir(s, c.i, 1e9, 0); assert.ok(s.ehp[c.i] <= 0);
   const p = novo('cuspidor'), tn = s.tn; ferir(s, p.i, 1e9, 0); assert.equal(s.tn, tn + 1);
   const d = novo('dupla'), n = s.n, m = s.moedas; ferir(s, d.i, 1e9, 0); assert.equal(s.n, n + 2); assert.equal(s.emut[n], 0); assert.equal(s.moedas, m + 2);
-  const r = novo('regenera'); s.ehp[r.i] = 1; s.armas = []; for (let q = 0; q < 60; q++) passo(s, 1 / 60); assert.ok([...s.ehp.slice(0, s.n)].some((h, i) => s.emut[i] === bit('regenera') && h > 1.5));
+  const r = novo('regenera'); s.ehp[r.i] = 1; calar(s); for (let q = 0; q < 60; q++) passo(s, 1 / 60); assert.ok([...s.ehp.slice(0, s.n)].some((h, i) => s.emut[i] === bit('regenera') && h > 1.5));
 });

@@ -1,7 +1,8 @@
-// Álbum: armas secretas, itens secretos e os mapas que a Prilili já pisou. O que falta aparece como ??? com uma pista.
+// Álbum: todas as runas com a joia única de cada uma, os itens secretos e os mapas que a Prilili já pisou.
+// Segredo que falta aparece como ??? com uma pista.
 import { h, mostrar } from './dom.js';
 import { ic, foto } from './icones.js';
-import { ARMAS } from '../conteudo/armas/index.js';
+import { RUNAS, liberada } from '../conteudo/runas/index.js';
 import { SEGREDOS } from '../conteudo/segredos.js';
 import { ITENS, SECRETO, ESPACOS } from '../conteudo/itens/index.js';
 import { RARIDADES } from '../conteudo/raridades.js';
@@ -20,8 +21,10 @@ export function telaAlbum({ save, voltar }) {
   mostrar(h('section', { class: 'tela lista album' },
     h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', autofocus: true, onclick: voltar }, ic('voltar')), h('h2', {}, 'Álbum'), h('span', { class: 'conta' }, `${achados} de ${armas.length + itens.length} segredos`)),
     h('div', { class: 'rolar' },
-      h('h3', {}, 'Armas secretas'),
-      h('div', { class: 'grade' }, armas.map((id) => save.segredos[id] ? ficha('secreta', foto('arma', id, 0, 3), ARMAS[id].nome, ARMAS[id].desc) : falta(SEGREDOS[id].dica))),
+      h('h3', {}, 'Runas'),
+      h('div', { class: 'grade' }, Object.values(RUNAS).map((r) => liberada(save, r.id)
+        ? ficha(r.secreta ? 'secreta' : 'runa', foto('runa', r.id, 0, r.secreta ? 3 : 0), r.nome, r.desc, h('small', {}, h('b', {}, `${r.joia.nome}: `), r.joia.desc))
+        : r.secreta ? falta(SEGREDOS[r.id].dica) : ficha('falta', h('span', { class: 'medalha' }, ic('cadeado')), r.nome, 'Libera com estrelas, no Rebirth'))),
       h('h3', {}, 'Itens secretos'),
       h('div', { class: 'grade' }, itens.map((id) => { const rar = save.itens[id]; return rar === undefined ? falta(PISTA_LADRAO) : ficha(`peca ${RARIDADES[rar].id}`, foto('peca', id, rar, rar, ITENS[id].espaco), ITENS[id].nome, `${ESPACOS[ITENS[id].espaco]}, ${RARIDADES[rar].nome.toLowerCase()}`); })),
       h('h3', {}, 'Mapas'),
@@ -30,11 +33,11 @@ export function telaAlbum({ save, voltar }) {
         : falta(`Vença o mapa ${i} para chegar aqui`))))));
 }
 
-// A arma secreta acabou de sair do embrulho
+// A runa secreta acabou de sair do embrulho
 export function telaSegredo({ id, aoSeguir }) {
-  mostrar(h('section', { class: 'tela escolha caiu descoberta', 'aria-label': 'Arma secreta' },
-    h('header', {}, h('h2', {}, 'Arma secreta!'), h('p', {}, 'Agora ela pode sair nas cartas, para sempre')),
-    h('div', { class: 'cartas', style: '--n:1' }, h('div', { class: 'carta grande secreta', style: '--i:0' }, h('span', { class: 'selo' }, 'Descoberta'), foto('arma', id, 0, 4),
-      h('span', { class: 'txt' }, h('strong', {}, ARMAS[id].nome), h('small', {}, 'Já está com você, sem gastar espaço'), h('span', { class: 'linha' }, ARMAS[id].desc)))),
+  mostrar(h('section', { class: 'tela escolha caiu descoberta', 'aria-label': 'Runa secreta' },
+    h('header', {}, h('h2', {}, 'Runa secreta!'), h('p', {}, 'Agora ela pode aparecer nos portões, para sempre')),
+    h('div', { class: 'cartas', style: '--n:1' }, h('div', { class: 'carta grande secreta', style: '--i:0' }, h('span', { class: 'selo' }, 'Descoberta'), foto('runa', id, 0, 4),
+      h('span', { class: 'txt' }, h('strong', {}, RUNAS[id].nome), h('small', {}, 'Já está encaixada na sua arma'), h('span', { class: 'linha' }, RUNAS[id].desc)))),
     h('footer', {}, h('button', { class: 'botao jogar', autofocus: true, onclick: aoSeguir }, 'É minha!'))));
 }

@@ -20,7 +20,7 @@ export const MUTACOES = [
     morrer(s, i, x, z) {
       for (const l of [-0.6, 0.6]) {
         const k = inimigo(s, s.etipo[i], x + l, z - 0.4, 0, 0); if (k < 0) return;
-        s.ehp[k] = s.emax[k] = s.emax[i] * 0.35; s.er[k] *= 0.75; s.eesc[k] = 0.72; s.ev[k] += 0.8;
+        s.ehp[k] = s.emax[k] = s.emax[i] * 0.35; s.er[k] *= 0.75; s.eesc[k] *= 0.72; s.ev[k] += 0.8;
       }
     } },
 ];

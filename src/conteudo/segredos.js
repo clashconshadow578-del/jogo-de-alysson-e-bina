@@ -1,5 +1,5 @@
-// Armas secretas: cada uma se esconde atrás de uma condição. Quando ela acontece, cai um embrulho no caminho.
-// Pegou uma vez, a arma passa a sair nas cartas para sempre.
+// Runas secretas: cada uma se esconde atrás de uma condição. Quando ela acontece, cai um embrulho no caminho.
+// Pegou uma vez, a runa passa a sair nos portões para sempre.
 //   dica = o que aparece na aba Segredos antes de descobrir   ok(s) = já aconteceu?
 //   s.mortos.<monstro> = quantos caíram nesta partida
 export const SEGREDOS = {

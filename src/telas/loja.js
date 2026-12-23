@@ -5,14 +5,13 @@ import { num } from './formato.js';
 import { carteira } from './menu.js';
 import { LOJA } from '../conteudo/loja.js';
 import { ARVORE, REBIRTH } from '../conteudo/rebirth.js';
-import { ARMAS } from '../conteudo/armas/index.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
 import { custo, comprar, podeRebirth, estrelasDoRebirth, rebirth } from '../progresso/progresso.js';
 import { bonusMetas } from '../progresso/metas.js';
 import { novaPartida } from '../regras/partida.js';
-import { danoArma, multCad } from '../regras/atributos.js';
+import { danoTiro, cadencia } from '../regras/arma.js';
 
-const dpsInicial = (save) => { const s = novaPartida({ save, bonus: bonusMetas(save) }); return danoArma(s, s.armas[0]) * ARMAS.pistola.base.cad * multCad(s) * (1 + s.S.crit * s.S.critD); };
+const dpsInicial = (save) => { const s = novaPartida({ save, bonus: bonusMetas(save) }); return danoTiro(s) * cadencia(s) * (1 + s.S.crit * s.S.critD); };
 
 function itens(save, defs, qual, moeda, aoComprar) {
   const bolso = qual === 'loja' ? 'moedas' : 'estrelas';

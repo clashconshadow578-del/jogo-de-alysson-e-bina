@@ -7,7 +7,10 @@ import { PRESSAO } from '../conteudo/pressao.js';
 import { perigoInicial } from './pressao.js';
 import { criarMemoria, compactar } from './memoria.js';
 import { recalcular, curar } from './atributos.js';
-import { addArma, sortearReliquias, pegarReliquia } from './cartas.js';
+import { sortearReliquias, pegarReliquia } from './premios.js';
+import { ganharJoia } from './joias.js';
+import { JOIAS } from '../conteudo/joias.js';
+import { moverEstados } from './estados.js';
 import { diretor } from './diretor.js';
 import { montarGrade } from './grade.js';
 import { atacar } from './ataque.js';
@@ -21,7 +24,6 @@ import { moverPerigos } from './perigos.js';
 import { moverBuracos } from './buracos.js';
 import { moverZonas } from './zonas.js';
 import { verSegredos } from './segredos.js';
-import { ganharFadas } from './fadas.js';
 import { clamp } from './util.js';
 
 // fx = avisos para quem desenha e toca som. Sem ninguém ouvindo, cada aviso não faz nada.
@@ -38,13 +40,14 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
 
   s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0;
   s.fase = 1; s.ato = 1; s.ft = 0; // fase = mapa (depois do 10 recomeça mais fundo); ato = 1 a 5 dentro dele
-  s.modo = 'corrida'; // corrida | limpando | chefe | vitoria | fim
+  s.modo = 'runas'; // runas (portão para escolher) | corrida | limpando | chefe | vitoria | fim
   s.proxOnda = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = 0; s.pausaFase = 0; s.venceu = false;
 
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);
-  s.pendentes = save.arvore.comeco || 0; // cartas esperando escolha
+  s.portoes = 2 + (save.arvore.comeco || 0); s.escolha = null; // portões de runa que ainda vão passar, e o que está passando agora: ver runas.js
+  s.cristais = 0; s.lojaPend = false; s.loja = null; s.trecos = {}; // a lojinha: ver lojinha.js
   s.bausPend = 0;                        // baús esperando abrir
-  s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0 }; // para as metas
+  s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, runas: 0 }; // para as metas
   s.mortos = {};                         // quantos de cada monstro caíram
   s.cs = { escutou: 0, idolos: 0, perfeitos: [], antes: 0, olha: 0 }; // contadores dos segredos: ver segredos.js
   s.achados = []; s.segredosPend = [];   // armas secretas achadas nesta partida, e as que falta mostrar
@@ -54,22 +57,20 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.itensPend = [];                      // itens que o chefão dropou e ninguém pegou ainda
   s.doChefe = [];                        // relíquias de chefão pegas: concorrem a ficar para a próxima
   s.trazidas = save.reliquias.slice();   // as que ficaram da partida passada
-  s.armas = []; s.livros = {}; s.reliquias = {};
-  s.slotsArma = 4 + (save.arvore.slotArma || 0);
-  s.slotsLivro = 4 + (save.arvore.slotLivro || 0);
-  s.gate = { dano: 0, cad: 0, ouro: 0 }; // bônus dos portais
+  s.runas = {}; s.lista = []; s.joias = {}; s.livros = {}; s.reliquias = {}; // tudo que a arma já tem; lista = as runas na ordem em que chegaram
+  s.cd = 0.3; s.nBala = 0; s.cadAgora = 0; s.raiva = 0; s.raivaT = 0; s.tFogo = 0; s.tPraga = 0;
 
   s.perigo = 0; s.perigoVisto = 0; s.folga = PRESSAO.longe; s.ultMorte = -9; s.perigoAto1 = -1; // ver pressao.js
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
-  s.danoTotal = 0; s.danoSold = 0; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
-  s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.soldCd = 0; s.fenixUsada = false; s.girar = 0;
-  s.soldados = 0; s.fadaCarga = 0; s.fadaNivel = 0; // fadinhas: ver fadas.js
+  s.danoTotal = 0; s.danos = new Float64Array(128); s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
+  s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.fenixUsada = false; s.girar = 0;
   s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js
 
-  addArma(s, 'pistola');
   recalcular(s);
   s.perigo = perigoInicial(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
-  s.vida = s.S.vida; ganharFadas(s, s.S.soldIni); s.trocas = s.S.trocas;
+  s.trocas = s.S.trocas;
+  const tipos = Object.keys(JOIAS); for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez
+  s.vida = s.S.vida;
   for (const id of s.trazidas) pegarReliquia(s, id);
   if (save.arvore.reliquia) pegarReliquia(s, sortearReliquias(s, 1)[0]);
   return s;
@@ -79,7 +80,7 @@ export function passo(s, dt) {
   if (s.modo === 'fim') return;
   s.t += dt;
   const antes = s.x;
-  const passada = s.preso > 0 ? 4.5 : 15; if (s.preso > 0) s.preso -= dt; // enrolada ou congelada: anda devagar
+  const passada = (s.preso > 0 ? 4.5 : 15) * s.A.vel; if (s.preso > 0) s.preso -= dt; // enrolada ou congelada: anda devagar
   s.x = clamp(s.x + clamp(s.alvo - s.x, -passada * dt, passada * dt), -PISTA + 0.7, PISTA - 0.7);
   s.vx = (s.x - antes) / dt;
   const vel = s.modo === 'chefe' ? 2 : RITMO.corrida;
@@ -99,6 +100,7 @@ export function passo(s, dt) {
   montarGrade(s);
   atacar(s, dt);
   moverBalas(s, dt);
+  moverEstados(s, dt);
   moverInimigos(s, dt, vel);
   if (s.buracos.length) moverBuracos(s, dt);
   if (s.chefe) moverChefe(s, dt);

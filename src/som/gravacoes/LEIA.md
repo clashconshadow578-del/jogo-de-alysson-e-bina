@@ -12,14 +12,14 @@ O nome do arquivo diz quando ele toca: `dor.mp3`, `vitoria.mp3`, `cochicho.mp3`.
 | `perigo` | está quase sem vida |
 | `oba` | subiu de nível ou pegou portal bom |
 | `item` | caiu um item |
-| `uau` | arma evoluiu ou veio algo raro |
+| `uau` | encaixou uma joia única ou veio algo raro |
 | `vestiu` | trocou de roupa |
-| `fadas` | chegaram fadinhas |
+| `runa` | encaixou uma runa nova na arma |
 | `nham` | comeu o frango |
 | `medo` | o chefão está chegando |
 | `vitoria` | o chefão caiu |
 | `psst` | tem segredo por perto |
-| `segredo` | descobriu uma arma secreta |
+| `segredo` | descobriu uma runa secreta |
 | `presa` | a múmia enrolou ela |
 | `olha` | apareceu o Ladrão de Tesouro |
 | `triste` | o ladrão fugiu |

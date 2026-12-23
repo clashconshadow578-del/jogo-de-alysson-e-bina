@@ -10,6 +10,7 @@ export const PRESSAO = {
   folgaForca: 6,               // na estimativa de um save antigo, quanta força passa sem virar perigo
   tombo: 5,                    // níveis que caem quando você perde a vida inteira (perdeu metade, cai metade disso)
   cheia: 30,                   // com esta multidão viva na tela o perigo não sobe: você ainda não deu conta dela
+  folego: 14,                  // o perigo só sobe enquanto a arma sozinha derruba um monstro comum em até estes segundos
   calma: 7,                    // segundos do começo do ato em que nada muda (ainda não deu tempo de chegar ninguém)
   // o que cada nível faz
   hp: (n) => 1.2 ** n,

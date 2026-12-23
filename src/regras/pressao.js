@@ -1,6 +1,7 @@
 // O perigo da partida (s.perigo, um número que sobe e desce). Os valores ficam em conteudo/pressao.js.
 import { PRESSAO as P } from '../conteudo/pressao.js';
-import { multCad, multHeroi } from './atributos.js';
+import { multCad, multHeroi, danoTiro } from './arma.js';
+import { andamento } from './ato.js';
 import { RITMO } from '../conteudo/ritmo.js';
 
 // save que nunca mediu o perigo (-1): estima pela força que a Prilili já traz da loja, dos itens e das estrelas
@@ -15,7 +16,9 @@ export function medirPerigo(s, dt) {
   for (let i = 0; i < s.n; i++) if (s.ehp[i] > 0 && s.ez[i] < 0 && s.ez[i] > -RITMO.vista) { vivos++; if (s.ez[i] > z) z = s.ez[i]; }
   s.folga += (-z - s.folga) * Math.min(1, dt * 0.6);
   const antes = Math.floor(s.perigo / P.aviso);
-  const matando = s.t - s.ultMorte < 2 && vivos < P.cheia; // horda só travada (gelo, empurrão) não conta
+  // horda só travada (gelo, empurrão) não conta, e nem a que só cai por golpe que mata na hora: a arma tem que dar conta dela
+  const aguenta = danoTiro(s) * (1 + s.A.rajada) * Math.max(1, s.cadAgora) * P.folego > 8 * RITMO.hp(s.fase, andamento(s)) * P.hp(s.perigo);
+  const matando = s.t - s.ultMorte < 2 && vivos < P.cheia && aguenta;
   s.perigo = Math.max(0, s.perigo + dt * (1 + s.perigo / P.embala) * (s.folga < P.perto ? -P.desce : !matando ? 0 : s.folga > P.porta ? P.sobeJa : s.folga > P.longe ? P.sobe : 0));
   const agora = Math.floor(s.perigo / P.aviso);
   if (agora > antes && agora > s.perigoVisto) { s.perigoVisto = agora; s.fx.perigoSubiu(agora * P.aviso); }

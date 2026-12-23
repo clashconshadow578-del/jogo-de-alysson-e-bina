@@ -1,4 +1,4 @@
-// A Prilili e as fadinhas do exército.
+// A Prilili.
 import { Modelo, bola, caixa, cone, tubo, folha, cristal } from '../construtor.js';
 import { P } from '../lote.js';
 
@@ -93,18 +93,3 @@ export function asas() {
   });
   return m.geo();
 }
-
-// Versão econômica para o exército: menos triângulos, cabelão branco e varinha.
-export function fadinha() {
-  const cores = { pele: '#e6d9e6', sombra: '#a893ae', dentro: '#f59ab4', folhas: ['#6d8f4a', '#8a7a4a'], q: 7 };
-  const m = new Modelo();
-  corpo(m, cores); cabeca(m, { ...cores, orelha: 0.8, bravo: false });
-  m.poe(bola(0.39, 8), '#f4f1ff', [0, 1.64, -0.09], { e: [1, 0.95, 0.92], parte: P.cabeca, junta: [0, 1.2, 0] });
-  for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.4; m.poe(folha(0.85, 0.22, 0.12, 5), i % 2 ? '#e4dcfa' : '#f7f4ff', [Math.sin(a) * 0.3, 1.66, -0.12 - Math.cos(a) * 0.2], { r: [Math.PI + 0.16, -a, 0], parte: P.mola }); }
-  m.poe(tubo(0.04, 0.035, 0.42, 5), cores.pele, [0.25, 1.02, 0.2], { r: [1.4, 0, 0.15] });
-  m.poe(tubo(0.02, 0.028, 0.55, 5), '#7b4f33', [0.29, 1.1, 0.55], { r: [1.2, 0, 0] });
-  m.poe(cristal(0.08), '#7cf0ff', [0.29, 1.21, 0.84], { brilho: 1 });
-  return m.geo();
-}
-
-

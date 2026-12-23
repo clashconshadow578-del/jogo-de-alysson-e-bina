@@ -24,16 +24,15 @@ export const ITENS = Object.fromEntries([...CONJUNTOS, SECRETO].flatMap((c) =>
 // nome de cada atributo e se é porcentagem
 export const ATRIBUTO = {
   dano: ['Dano', 1], cad: ['Cadência', 1], crit: ['Chance de crítico', 1], critD: ['Dano crítico', 1], tam: ['Tamanho', 1], vida: ['Vida'], regen: ['Vida por segundo'],
-  arm: ['Armadura'], sorte: ['Sorte', 1], ouro: ['Moedas', 1], xp: ['Experiência', 1], ult: ['Carga do especial', 1], soldDano: ['Dano das fadinhas', 1], soldIni: ['Fadinhas no começo'],
+  arm: ['Armadura'], sorte: ['Sorte', 1], ouro: ['Moedas', 1], xp: ['Experiência', 1], ult: ['Carga do especial', 1],
 };
-const INTEIRO = { soldIni: 1 };
 
 // Toda peça tem um efeito só dela (campo mod), ligado desde o comum. A raridade aumenta a força do efeito,
 // o valor dos atributos (campo m) e quantos atributos vêm: comum 1, incomum 2, raro para cima 3.
 // Item repetido sobe o nível dele (+10% nos atributos por nível, sem limite).
 export function statsDoItem(id, rar, nivel = 0) {
   const m = RARIDADES[rar].m * (1 + 0.1 * nivel);
-  return ITENS[id].stats.slice(0, Math.min(3, rar + 1)).map(([k, v]) => [k, INTEIRO[k] ? Math.max(1, Math.round(v * m)) : v * m]);
+  return ITENS[id].stats.slice(0, Math.min(3, rar + 1)).map(([k, v]) => [k, v * m]);
 }
 // Força do efeito da peça: 1 no comum, 5 no lendário. Vestir as 4 peças do mesmo conjunto soma mais 1 em cada.
 export const forcaDoItem = (rar) => rar + 1;

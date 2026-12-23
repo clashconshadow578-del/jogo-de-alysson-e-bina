@@ -1,10 +1,10 @@
 // Faíscas, cacos, números de dano, moedas voando, raios e tremores.
 // Cada função aqui responde a um aviso que as regras mandam (s.fx.nome).
 import { MIMOS } from '../conteudo/mimos.js';
-import { FORMAS, formaDe, nomeForma } from '../conteudo/formas.js';
-import { VISUAL } from './modelos/fadas.js';
+import { RUNAS } from '../conteudo/runas/index.js';
+import { JOIAS, valorJoia } from '../conteudo/joias.js';
 import { MAGIAS, PAUSA, RELIQUIA } from './magias.js';
-import { ARCO, COR_ARMA } from './arsenal.js';
+import { ARCO, COR_RUNA } from './arsenal.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
 import { clarao } from './luz.js';
@@ -14,6 +14,7 @@ import { INIMIGOS } from '../conteudo/inimigos/index.js';
 const COR = {}; // guarda as cores já convertidas
 const cor = (h) => { if (!COR[h]) { const c = new THREE.Color(h); COR[h] = [c.r, c.g, c.b]; } return COR[h]; };
 const rnd = (a, b) => a + Math.random() * (b - a);
+const COR_EFEITO = Object.fromEntries(Object.values(RUNAS).map((r) => [r.idx, COR_RUNA[r.id][0]]));
 
 class Fila { // memória fixa, reaproveitada em círculo
   constructor(max, campos) { this.max = max; this.i = 0; for (const c of campos) this[c] = new Float32Array(max); this.t = new Float32Array(max); }
@@ -31,7 +32,7 @@ export class Efeitos {
     this.ri = new Fila(60, ['x', 'z', 'x2', 'z2', 'T', 'r', 'g', 'b', 'ceu']);
     this.t = 0; this.ultima = {};
     this.fant = new Fila(80, ['x', 'z', 'k', 'e', 'f']);
-    this.fundiu = 0; this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
+    this.treme = 0; this.parada = 0; this.recuo = 0; this.vivos = 0; this.aoPegarMoeda = null; this.hx = 0;
   }
 
   faiscas(x, y, z, h, q, f = 4, s = 0.35, T = 0.45) {
@@ -60,12 +61,27 @@ export class Efeitos {
   tremer(f) { this.treme = Math.min(1.1, Math.max(this.treme, f)); }
 
   // ---------- avisos das regras ----------
-  acerto(x, y, z, dano, crit) {
+  acerto(x, y, z, dano, crit, w) { // a vida já aparece em cima do monstro: aqui só salta o que é crítico, efeito ou um ou outro
     if (z < -48) return;
-    if (!crit && Math.random() < (this.vivos > 80 ? 0.7 : 0.25)) return; // não precisa mostrar todos
-    this.texto(num(Math.max(1, dano)), x + rnd(-0.3, 0.3), y + rnd(0.3, 0.8), z, crit ? 1.1 : 0.56, crit ? '#ffd23c' : '#ffffff', crit ? 0.8 : 0.55);
-    if (Math.random() < 0.5) this.faiscas(x, y, z + 0.3, '#ffd8a0', 2, 3, 0.25, 0.25);
+    const c = w > 127 ? COR_EFEITO[w - 128] : null; if (!crit && Math.random() < (this.vivos > 60 ? 0.94 : c ? 0.55 : 0.72)) return;
+    this.texto(num(Math.max(1, dano)), x + rnd(-0.4, 0.4), y + rnd(0.1, 0.5), z + 0.4, crit ? 1.0 : 0.5, crit ? '#ffd23c' : c || '#ffe8c8', crit ? 0.8 : 0.5);
+    if (Math.random() < 0.5) this.faiscas(x, y, z + 0.3, c || '#ffd8a0', 2, 3, 0.25, 0.25);
   }
+  // ---------- runas ----------
+  portao() { clarao(0, 4, -30, '#ff9ae8', 14, 0.9); }
+  sorteou() { this.solta(F.brilho, 0, 2, -12, '#ffe14d', 26, { v: 7, s: 0.7, gira: 4, T: 0.7 }); this.tremer(0.15); }
+  runa(id, q) {
+    const [a, b, , f] = COR_RUNA[id]; this.solta(F[f], this.hx, 1.4, -0.6, a, 22, { v: 6, s: 0.7, gira: 3, T: 1 }); this.grande(F.circulo, this.hx, 0.1, -0.4, 1, 6, a, 1, { gira: 3, preso: 1, rapido: 1 }); this.anel(this.hx, -0.4, 4.5, b, 0.5); this.faiscas(this.hx, 1.2, -0.6, a, 34, 6, 0.55, 0.8); clarao(this.hx, 2, -1, a, 11, 0.5);
+    this.texto(RUNAS[id].nome.toUpperCase() + (q > 1 ? ` ×${q}!` : '!'), this.hx * 0.4, 4.1, 0, q > 1 ? 1.15 : 0.95, a === '#ffffff' ? '#ffd23c' : a, 1.4);
+  }
+  joiaUnica(id) { const [a, b, , f] = COR_RUNA[id]; for (let k = 0; k < 2; k++) this.grande(F.circulo, this.hx, 0.1, 0.2, 1, 9 - k * 3, k ? b : a, 1.4, { gira: k ? -3 : 2, preso: 1, rapido: 1 }); this.solta(F[f], this.hx, 1.4, 0, b, 34, { v: 8, s: 0.8, gira: 3, T: 1.2 }); this.anel(this.hx, 0.2, 6, '#ff7ae0', 0.7); this.anel(this.hx, 0.2, 3.5, '#ffe27a', 0.6); this.faiscas(this.hx, 1.2, 0, '#ffb0f0', 70, 8, 0.7, 1.1); clarao(this.hx, 2, 0, '#ff9ae8', 14, 0.9); this.tremer(0.5); }
+  joia(id, v) { const j = JOIAS[id]; this.anel(this.hx, 0, 3.6, j.cor, 0.45); this.solta(F.cristal, this.hx, 1.6, 0, j.cor, 7, { v: 3.4, s: 0.5, gira: 4, T: 0.8 }); this.texto(`${valorJoia(id, v)} ${j.txt.toUpperCase()}`, this.hx * 0.6, 3.3, 0, 0.62, j.cor, 1.1); }
+  cutucao(x, z, joia) { this.grande(joia ? F.olho : F.brilho, x, 1.5, z + 0.3, 0.4, joia ? 1.9 : 1.4, '#ff6ab0', 0.3); this.faiscas(x, 1.2, z + 0.3, '#ff9ad0', 5, 5, 0.4, 0.3); }
+  eco(x, z) { if (z < -40 || Math.random() < (this.vivos > 60 ? 0.6 : 0.2)) return; this.grande(F.anel, x, 1.1, z + 0.2, 0.4, 2.2, '#8a7aff', 0.32); }
+  catapora(x, z) { this.solta(F.bola, x, 1, z, '#a8f05a', 8, { v: 3, s: 0.5, g: 1, T: 0.7 }); this.grande(F.anel, x, 0.2, z, 0.6, 4, '#a8f05a', 0.4); }
+  churrasco(x, z) { this.solta(F.chama, x, 0.9, z, '#ff7a24', 6, { v: 2.4, s: 0.9, g: -3, T: 0.6 }); this.grande(F.caveira, x, 1.6, z, 0.4, 1.2, '#ffb03c', 0.5, { vy: 1.4 }); }
+  troco(x, R) { this.grande(F.circulo, x, 0.1, 0, 1, R * 2, '#4fe06a', 0.6, { gira: 3, rapido: 1 }); this.anel(x, 0, R, '#ffd24a', 0.4); this.solta(F.brilho, x, 1.2, 0, '#ffd24a', 18, { v: R, s: 0.6, gira: 5, T: 0.6 }); this.texto('TOMA O TROCO!', x * 0.6, 3.6, 0, 0.8, '#ffd24a', 0.9); }
+  raiva(n) { if (n > 1 && Math.random() < 0.8) return; this.grande(F.anel, this.hx, 0.6, 0, 1, 3.4, '#ff2a3a', 0.3, { preso: 1 }); }
   moeda(x, z, q) {
     for (let i = 0; i < Math.min(q, 14); i++) this.mo.novo({ x, y: 0.7, z, vx: rnd(-1.8, 1.8), vy: rnd(4, 7), vz: rnd(-1.5, 1.5), t: 3, e: q > 14 ? 1.5 : 1 });
   }
@@ -85,13 +101,7 @@ export class Efeitos {
   raio(x, z, x2, z2, h = '#9e80ff') { const c = cor(h); this.ri.novo({ x, z, x2, z2, t: 0.16, T: 0.16, r: c[0], g: c[1], b: c[2], ceu: 0 }); this.faiscas(x2, 1.1, z2, '#b9a4ff', 4, 4, 0.5, 0.25); clarao(x2, 1.4, z2, '#9a7cff', 4, 0.15); }
   disparo(tipo, x) { if (tipo === 6) return; this.recuo = 1; this.fa.novo({ x: x + 0.1, y: 1.3, z: -1, vx: 0, vy: 0, vz: -2, t: 0.07, T: 0.07, r: 1, g: 0.75, b: 0.4, s: tipo === 2 ? 1.9 : 1.1, k: 0, a: 0, va: 0, G: 0, at: 0 }); if (tipo === 7) this.solta(F.bolha, x, 1.4, -0.8, '#a8f0ff', 3, { v: 1.4, s: 0.3, g: -2, T: 0.7 }); if (tipo === 8) this.solta(F.pena, x, 1.2, -0.6, '#ffffff', 5, { v: 2.4, s: 0.42, g: 1.5, gira: 2, T: 0.9 }); }
   contato(x, z) { this.cacos(x, 0.9, z, '#ffd0d8', 4, 4); this.faiscas(x, 1, z, '#ff4f6c', 5, 4, 0.5, 0.3); }
-  soldado(q) { this.texto((q > 0 ? '+' : '') + q, this.hx, 3.1, 0, 1.15, q > 0 ? '#7cf0ff' : '#ff6a7c', 0.9); if (q > 0) this.faiscas(this.hx, 1, 0.5, '#a8f4ff', 14, 4, 0.5, 0.6); }
   mimo(p) { const { cor: c, aviso } = MIMOS[p.g]; this.anel(p.x, 0, p.g === 'rosario' ? 18 : 5, c, 0.7); this.faiscas(p.x, 1, 0, c, 44, 7, 0.6, 0.9); clarao(p.x, 2, p.g === 'rosario' ? -6 : 0, c, p.g === 'rosario' ? 26 : 9, 0.7); this.texto(aviso, this.hx * 0.5, 3.6, 0, 0.95, c, 1.3); if (p.g === 'rosario') this.tremer(0.9); }
-  evoluiu(w) { const [a, b, , f] = COR_ARMA[w.id]; for (let k = 0; k < 2; k++) this.grande(F.circulo, this.hx, 0.1, 0.2, 1, 9 - k * 3, k ? b : a, 1.4, { gira: k ? -3 : 2, preso: 1, rapido: 1 }); this.solta(F[f], this.hx, 1.4, 0, b, 34, { v: 8, s: 0.8, gira: 3, T: 1.2 }); this.anel(this.hx, 0.2, 6, '#ff7ae0', 0.7); this.anel(this.hx, 0.2, 3.5, '#ffe27a', 0.6); this.faiscas(this.hx, 1.2, 0, '#ffb0f0', 70, 8, 0.7, 1.1); clarao(this.hx, 2, 0, '#ff9ae8', 14, 0.9); this.tremer(0.5); }
-  fusao(nivel) { // as fadinhas viram uma versão mais forte
-    const v = VISUAL[FORMAS[formaDe(nivel)].id], c = v.cor; this.fundiu = 1; this.grande(F.circulo, this.hx, 0.1, 0.5, 1, 7, v.cor2, 1.3, { gira: 3, preso: 1, rapido: 1 }); this.solta(F[v.figura], this.hx, 1.2, 0.5, c, 26, { v: 6, s: 0.8, T: 1.1, gira: 2 }); this.solta(F[v.figura], this.hx, 1.2, 0.5, v.cor2, 16, { v: 5, s: 0.6, T: 1.2, g: 2 }); this.anel(this.hx, 0.3, 5.5, c, 0.6); this.anel(this.hx, 0.3, 3, '#ffffff', 0.35); this.faiscas(this.hx, 1, 0.5, c, 46, 7, 0.6, 0.8);
-    clarao(this.hx, 2, 0.5, c, 11, 0.5); this.texto(nomeForma(nivel).toUpperCase() + '!', this.hx * 0.4, 4.1, 0, 0.95, c === '#ffffff' ? '#ffd23c' : c, 1.5);
-  }
   dor(d) { this.texto('-' + num(d), this.hx, 2.7, 0.3, 1, '#ff4f5e', 0.8); this.tremer(0.28 + Math.min(0.5, d / 60)); }
   bloqueio() { this.anel(this.hx, 0, 2.4, '#cfe8ff', 0.3, 1); this.texto('BLOQUEOU', this.hx, 2.8, 0, 0.8, '#cfe8ff'); }
   fenix() { this.anel(this.hx, 0, 12, '#ff9a3c', 0.8); this.faiscas(this.hx, 1, 0, '#ff9a3c', 80, 9, 0.9, 1.1); this.tremer(1); clarao(this.hx, 2, 0, '#ff9a3c', 14, 1); }
@@ -127,7 +137,7 @@ export class Efeitos {
   ladraoFugiu() { this.texto('FUGIU COM O TESOURO...', 0, 4.6, -5, 0.8, '#c8b0e0', 1.6); }
   segredo() { this.texto('???', 0, 5.4, -10, 2, '#ff7ae0', 1.8); clarao(0, 3, -24, '#ff7ae0', 16, 1.4); this.grande(F.circulo, 0, 0.1, -30, 2, 12, '#ff7ae0', 1.6, { gira: 2, rapido: 1 }); }
   portalSubiu(p) { this.anel(p.x, p.z, 2, '#ffffff', 0.2, 1.4); }
-  portal(p) { const c = p.v > 0 ? '#5cd8ff' : '#ff4a5e'; this.anel(p.x, 0, 4, c, 0.5); this.faiscas(p.x, 1.4, 0, c, 34, 5, 0.6, 0.6); clarao(p.x, 1.5, 0, c, 9, 0.4); }
+  portal(p) { const c = p.v > 0 ? JOIAS[p.g]?.cor || '#4fe08a' : '#ff4a5e'; this.anel(p.x, 0, 4, c, 0.5); this.faiscas(p.x, 1.4, 0, c, 34, 5, 0.6, 0.6); clarao(p.x, 1.5, 0, c, 9, 0.4); }
   quebrou(p) {
     const c = { bau: '#b5713f', barricada: '#8a5c38', barril: '#d8322f', idolo: '#ffc93c' }[p.t];
     this.cacos(p.x, 0.8, p.z, c, 18, 6, 0.42); if (p.t === 'bau') { this.faiscas(p.x, 1, p.z, '#ffd23c', 40, 7, 0.6, 0.8); clarao(p.x, 2, p.z, '#ffd23c', 12, 0.6); this.anel(p.x, p.z, 4, '#ffd23c', 0.5); }
@@ -138,7 +148,7 @@ export class Efeitos {
 
   // ---------- desenho ----------
   desenhar(dt, rola, L) { // rola = quanto o chão andou neste quadro; L = lotes da cena
-    this.treme = Math.max(0, this.treme - dt * 2.2); this.recuo = Math.max(0, this.recuo - dt * 11); this.fundiu = Math.max(0, this.fundiu - dt * 2.5);
+    this.treme = Math.max(0, this.treme - dt * 2.2); this.recuo = Math.max(0, this.recuo - dt * 11);
     const { fa, ca, nu, mo, an, ri, fant, gr } = this; this.t += dt;
     for (let i = 0; i < fa.max; i++) {
       if (fa.t[i] <= 0) continue;

@@ -3,7 +3,9 @@ import './estilo/base.css';
 import './estilo/hud.css';
 import './estilo/telas.css';
 import { novaPartida, passo } from './regras/partida.js';
-import { sortearCartas, escolher, proximaReliquia, pegarReliquia } from './regras/cartas.js';
+import { proximaReliquia, pegarReliquia } from './regras/premios.js';
+import { centroDa, trocarRunas, totalRunas } from './regras/runas.js';
+import { abrirLojinha } from './regras/lojinha.js';
 import { usarPoder } from './regras/ataque.js';
 import { recalcular } from './regras/atributos.js';
 import { dadosFase, dadosChefe } from './regras/diretor.js';
@@ -14,7 +16,8 @@ import { criarHud } from './telas/hud.js';
 import { mostrar, $raiz } from './telas/dom.js';
 import { telaMenu, telaAjustes } from './telas/menu.js';
 import { telaLoja, telaRebirth } from './telas/loja.js';
-import { telaCartas, telaReliquias } from './telas/cartas.js';
+import { telaReliquias } from './telas/escolhas.js';
+import { telaLojinha } from './telas/lojinha.js';
 import { telaPausa, telaFim } from './telas/fim.js';
 import { telaItemCaiu, telaArmario } from './telas/itens.js';
 import { criarEntrada } from './controle/entrada.js';
@@ -29,7 +32,8 @@ import { telaBau } from './telas/bau.js';
 import { telaMetas } from './telas/metas.js';
 import { telaAlbum, telaSegredo } from './telas/album.js';
 import { fecharPartida, bonusMetas, niveisMetas } from './progresso/metas.js';
-import { nomeArma } from './conteudo/armas/index.js';
+import { RUNAS } from './conteudo/runas/index.js';
+import { nivelArma, nomeDaArma } from './conteudo/arma.js';
 import { receberItem, equipar } from './progresso/itens.js';
 import { ITENS } from './conteudo/itens/index.js';
 import { MUTACOES } from './conteudo/mutacoes.js';
@@ -44,7 +48,7 @@ const canvas = document.getElementById('jogo');
 const save = ler(), salvar = () => gravar(save);
 let modo = 'menu'; // menu | jogo | escolha | pausa | morrendo | fim
 let metasAntes = {}; // nível das metas quando a partida começou
-let evoluida = null; // arma que acabou de evoluir: o aviso sai quando o jogo volta
+let novidade = null, corpoArma = 0; // joia única que acabou de encaixar: o aviso sai quando o jogo volta. corpoArma = o corpo da arma que ela já viu
 let s = null, guardado = 0, relogioSalvar = 0, tMorte = 0, folga = 0;
 
 const compraveis = () => Object.keys(LOJA).filter((k) => (save.loja[k] || 0) < LOJA[k].max && save.moedas >= custo(LOJA[k], save.loja[k] || 0)).length;
@@ -58,16 +62,20 @@ try { cena = new Cena(canvas, "'Barlow Condensed'"); } catch (e) {
 }
 const retrato = new Retrato(cena); usarFotos((...a) => retrato.tira(...a));
 $raiz().replaceChildren();
-const hud = criarHud({ aoPausar: pausar, aoPoder: poder });
+const noPortao = { // tocar na ficha ou apertar o número leva ela para a faixa
+  aoFaixa: (i) => { if (modo === 'jogo' && s.escolha && i < s.escolha.ops.length) entrada.correr(centroDa(s.escolha, i)); },
+  aoTrocar: () => { if (modo === 'jogo' && trocarRunas(s)) tocar('dado'); }, aoApressar: () => { if (modo === 'jogo' && s.escolha) s.escolha.pressa = true; },
+};
+const hud = criarHud({ aoPausar: pausar, aoPoder: poder, ...noPortao });
 $raiz().append(hud.raiz);
 cena.fx.aoPegarMoeda = () => { tocar('moeda'); hud.pulsoOuro(); };
-const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, meiaLargura: () => Math.tan(cena.cam.fov / 114.6) * cena.cam.aspect * cena.cam.position.length() });
+const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, ...noPortao, meiaLargura: () => Math.tan(cena.cam.fov / 114.6) * cena.cam.aspect * cena.cam.position.length() });
 
 // O que as telas fazem quando algo acontece na partida
 const telasFx = {
   dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo', mapaDe(fase).id); },
   alerta: (d) => hud.faixa(d.nome, d.titulo, 'mal'), chefe: () => clima('chefe', mapaDe(s.fase).id), furia: (d) => hud.faixa('Ficou com raiva!', `${d.nome} está mais rápido`, 'mal'),
-  evoluiu: (w) => { evoluida = nomeArma(w); }, perigoSubiu: (n) => hud.faixa(`Perigo ${n}!`, `A horda ficou mais brava. +${Math.round((PRESSAO.moedas(n) - 1) * 100)}% de moedas`, 'mal'), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
+  joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), perigoSubiu: (n) => hud.faixa(`Perigo ${n}!`, `A horda ficou mais brava. +${Math.round((PRESSAO.moedas(n) - 1) * 100)}% de moedas`, 'mal'), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
   capanga: (t) => hud.faixa(`${INIMIGOS[t].nome} Capanga!`, 'Derrube para passar de ato', 'mal'), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
   ladrao: () => hud.faixa('Ladrão de Tesouro!', 'Derrube antes que ele fuja com o saco', 'segredo'), ladraoCaiu: () => vibrar([40, 30, 40]), ladraoFugiu: () => hud.faixa('Ele fugiu!', 'O tesouro foi junto', 'mal'),
   segredo: () => { hud.faixa('Psst... Prilili!', 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
@@ -77,13 +85,15 @@ const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for 
 
 aoFalar((txt) => { if (modo === 'jogo' && s) cena.fx.fala(txt); });
 
+// a arma troca de corpo conforme junta runas
+function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s))}!`, 'Sua arma cresceu', 'bom'); return true; }
 function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `${dadosFase(s).nome}, ato ${s.ato} de ${ATOS.length}`); }
 function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); clima('jogo', f.id); ambiente(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Mapa ${s.fase}, ato 1: ${f.ato}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Mutação nova: ${m.join(' e ')}` : '')); }
 
 function jogar() {
-  ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; modo = 'jogo';
+  ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; corpoArma = 0; novidade = null; modo = 'jogo'; cena.arsenal.zerar(s);
   entrada.zerar(); entrada.ativo = true; mostrar(null); hud.ver(true); hud.comecar(s); entrarFase(); dizer('comeco');
-  if (save.partidas === 0) hud.dica('Arraste para o lado. A Prilili atira sozinha!');
+  if (save.partidas === 0) hud.dica('Corra para a faixa da runa que você quer!');
 }
 function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.moedas - guardado); guardado = s.moedas; } salvar(); }
 
@@ -103,7 +113,7 @@ function poder() { if (modo === 'jogo' && usarPoder(s)) vibrar(60); }
 
 function abrirEscolha() {
   modo = 'escolha'; entrada.ativo = false;
-  const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; if (evoluida) { hud.faixa(evoluida, 'Sua arma evoluiu!', 'bom'); vibrar([40, 40, 90]); evoluida = null; } } };
+  const voltar = () => { hud.itens(s); mostrar(null); if (!proximaEscolha()) { modo = 'jogo'; entrada.ativo = true; folga = 0.25; if (novidade) { hud.faixa(novidade.nome, novidade.desc, 'segredo'); vibrar([40, 40, 90]); novidade = null; } else novaArma(); } };
   if (s.itensPend.length) {
     const item = s.itensPend.shift(), res = receberItem(save, item);
     tocar('item'); dizer(ITENS[item.id].conjunto.secreto || save.itens[item.id] > 2 ? 'uau' : 'item');
@@ -114,16 +124,15 @@ function abrirEscolha() {
     guardarMoedas(); telaSegredo({ id, aoSeguir: () => { tocar('carta'); voltar(); } });
   } else if (s.bausPend > 0) {
     const r = abrirBau(s); guardarMoedas(); telaBau({ ...r, som: tocar, aoSeguir: () => { tocar('carta'); voltar(); } });
-  } else if (s.pendentes > 0) {
-    const sorteio = () => { const cartas = sortearCartas(s); telaCartas({ s, cartas, nivel: s.nivel, trocas: s.trocas, aoEscolher: (i) => { tocar('carta'); escolher(s, cartas[i]); voltar(); }, aoTrocar: () => { s.trocas--; tocar('toque'); sorteio(); } }); };
-    sorteio();
-  } else {
+  } else if (s.reliquiasPend > 0) {
     const { ids, doChefe } = proximaReliquia(s);
     if (!ids.length) return voltar();
     tocar('reliquia'); telaReliquias({ ids, doChefe, aoEscolher: (i) => { tocar('carta'); pegarReliquia(s, ids[i], doChefe); voltar(); } });
+  } else {
+    abrirLojinha(s); guardarMoedas(); tocar('lojinha'); telaLojinha({ s, som: tocar, aoMudar: () => { hud.itens(s); hud.atualizar(s, 0); }, aoSair: () => { tocar('carta'); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.pendentes > 0 || s.reliquiasPend > 0) { abrirEscolha(); return true; } return false; };
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.reliquiasPend > 0 || s.lojaPend) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
@@ -172,4 +181,4 @@ cena.vestir(save); aplicarSom(); ir('menu');
 requestAnimationFrame(quadro);
 
 // atalho para os testes automáticos
-window.__jogo = { get s() { return s; }, get modo() { return modo; }, save, cena, dadosChefe };
+window.__jogo = { get s() { return s; }, get modo() { return modo; }, save, cena, dadosChefe, entrada };

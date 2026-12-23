@@ -2,8 +2,36 @@
 import { h } from './dom.js';
 
 const D = {
-  // armas
-  pistola: '<path d="M2 7h19v5h-8l-1 3H9l-1 5H3l2-8H2z"/><path d="M10 13h2l-.6 1.5h-2z" fill="#0006"/>',
+  // runas
+  porrada: '<path d="M5 9c0-4 3-7 8-7 6 0 9 4 9 9 0 4-2 6-4 7v4H7v-5c-3-1-5-3-5-5 0-2 1-3 3-3z"/><path d="M5 9c3 0 5 1 5 4M7 18h11" stroke="#0007" stroke-width="1.600" fill="none"/>',
+  pressa: '<path d="M2 8h6l3 4 10 3c2 1 2 5 0 5H3c-1 0-1-1-1-2z"/><path d="M12 3h9v2h-9zM15 7h7v2h-7z" opacity=".6"/>',
+  furar: '<path d="M1 8h7v8H1zM8 6l15 6L8 18z"/><path d="m11 7.500-2 9.500M15 9l-1.500 6.500" stroke="#0007" stroke-width="1.500"/>',
+  boca: '<path d="M12 3c7 0 11 4 11 9s-4 9-11 9S1 17 1 12s4-9 11-9z"/><path d="M12 6.500c5 0 8 2.500 8 5.500s-3 5.500-8 5.500S4 15 4 12s3-5.500 8-5.500z" fill="#000a"/><path d="M7 7.500h3v3H7zM14 7.500h3v3h-3zM10.500 14h3v3h-3z"/>',
+  rajada: '<path d="M2 10c0-3 1-5 2.500-7C6 5 7 7 7 10v9H2zM9.500 7c0-3 1-4.500 2.500-6 1.500 1.500 2.500 3 2.500 6v12h-5zM17 10c0-3 1-5 2.500-7C21 5 22 7 22 10v9h-5zM2 20.500h20v2H2z"/>',
+  foco: '<path d="M12 4c6 0 9 4 11 8-2 4-5 8-11 8S3 16 1 12c2-4 5-8 11-8z"/><circle cx="12" cy="12" r="5.500" fill="#fff9"/><circle cx="12" cy="12" r="3" fill="#000c"/>',
+  balao: '<path d="M12 1c5 0 8 4 8 8 0 5-4 8-7 9l1.500 2h-5L11 18c-3-1-7-4-7-9 0-4 3-8 8-8z"/><path d="M12 20c0 2 2 1.500 1 3.500" stroke="currentColor" stroke-width="1.200" fill="none"/><ellipse cx="9" cy="7" rx="1.600" ry="2.600" fill="#fff9"/>',
+  onda: '<path d="M1 17C5 17 5 5 10 5s4 12 8 12c2 0 3-2 5-5v4c-1 3-3 5-5 5-6 0-5-12-8-12S7 21 1 21z"/><path d="M12 1h8v5h-8z" opacity=".7"/>',
+  soluco: '<path d="M4 20h16v3H4zM5 15l14 2v2L5 17zM5 10l14 2v2L5 12z" opacity=".75"/><circle cx="12" cy="5.500" r="5"/><path d="M9.500 4h1.500v2H9.500zM13 4h1.500v2H13z" fill="#000b"/>',
+  trambolho: '<path d="M9 7a3.500 3.500 0 1 1 6 0h3l5 15H1L6 7zm3-3.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z" fill-rule="evenodd"/><path d="M8 12h8v2h-3v5h-2v-5H8z" fill="#0009"/>',
+  coquinho: '<circle cx="12" cy="13" r="10"/><path d="M8 5 6 1M12 3V0M16 5l2-4" stroke="currentColor" stroke-width="1.600"/><circle cx="9" cy="11" r="1.700" fill="#000a"/><circle cx="15" cy="11" r="1.700" fill="#000a"/><circle cx="12" cy="16" r="1.900" fill="#000a"/>',
+  brasa: '<path d="M12 1c1 5 7 8 7 14a7 7 0 0 1-14 0c0-3 1-4 2.500-6 0 2 1 3 2 3 1-4 0-7 2.500-11z"/><path d="M12 13c1 2 3 3 3 5.500a3 3 0 0 1-6 0C9 16 11 15 12 13z" fill="#fff8"/>',
+  catapora: '<circle cx="12" cy="12" r="10.500"/><g fill="#0008"><circle cx="8" cy="8" r="2.200"/><circle cx="15.500" cy="6.500" r="1.500"/><circle cx="17" cy="13" r="2.300"/><circle cx="7" cy="15.500" r="1.700"/><circle cx="12.500" cy="18" r="1.900"/><circle cx="12" cy="12" r="1.200"/></g>',
+  cutucao: '<path d="M1 8h6l2-2h11c3 0 3 4 0 4h-6c4 0 4 3.500 1 3.500 3 0 2.500 3.500 0 3.500 2 0 2 3-1 3H7l-2-2H1z"/>',
+  eco: '<circle cx="5" cy="12" r="3.500"/><path d="M10 5c4 4 4 10 0 14l2 1.500c5-5 5-12 0-17z"/><path d="M15 2c6 6 6 14 0 20l2 1c7-7 7-15 0-22z" opacity=".55"/>',
+  chilique: '<circle cx="12" cy="14" r="9.500"/><path d="m5 10 5 2.500M19 10l-5 2.500" stroke="#000b" stroke-width="2"/><path d="M8 19c2-3 6-3 8 0z" fill="#000b"/><path d="M5 4 3 0M19 4l2-4M12 3V0" stroke="currentColor" stroke-width="2"/>',
+  cotovelo: '<path d="M12 21C5 16 1 12 1 7.500 1 4 4 2 6.500 2 9 2 11 3.500 12 5.500 13 3.500 15 2 17.500 2 20 2 23 4 23 7.500 23 12 19 16 12 21z"/><path d="m12 5-2.500 4 4.500 2.500-3.500 3.500 1.500 5" stroke="#000b" stroke-width="1.800" fill="none"/>',
+  fermento: '<path d="M4 13h16l-2 9H6z"/><path d="M12 3c3-2 6 0 6 3 4 0 5 6 1 6H5c-4 0-3-6 1-6 0-3 3-5 6-3z" opacity=".8"/><circle cx="12" cy="2.500" r="1.800"/>',
+  troco: '<path d="M2 9h12a5 5 0 0 1 0 10H7v-3h7a2 2 0 0 0 0-4H7v4L0 10.500 7 5v4z"/><circle cx="19" cy="6" r="4"/>',
+  sangue: '<path d="M1 5l10 4v5c-3 3-8 2-10-2zM23 5l-10 4v5c3 3 8 2 10-2z"/><circle cx="6.500" cy="11" r="1.600" fill="#000b"/><circle cx="17.500" cy="11" r="1.600" fill="#000b"/><path d="M6.500 17c1 2 1.500 2.500 1.500 3.500a1.500 1.500 0 0 1-3 0c0-1 .500-1.500 1.500-3.500z"/>',
+  casca: '<path d="M2 17C2 9 6 5 12 5s10 4 10 12z"/><path d="M1 18h22v2.500H1z"/><path d="m12 7 4 3-1.500 5h-5L8 10z" fill="#0006"/><path d="m5 7-2-4 5 2zM19 7l2-4-5 2zM12 4l-1.500-4h3z"/>',
+  surto: '<path d="M12 1a11 11 0 1 1-11 11h3a8 8 0 1 0 8-8 6 6 0 1 0 6 6h-3a3 3 0 1 1-3-3 1 1 0 1 1-1 1h3a4 4 0 1 0-2 3.500 4 4 0 0 0 6-3.500A9 9 0 0 0 12 1z" fill-rule="evenodd"/>',
+  // dinheiro da partida, joias e trecos da lojinha
+  cristal: '<path d="m12 0 7 8-7 16L5 8z"/><path d="m12 0 2.500 8L12 24z" fill="#fff6"/>',
+  joia: '<path d="M6 3h12l5 6-11 13L1 9z"/><path d="m6 3 3 6h6l3-6M1 9h22M9 9l3 13 3-13" stroke="#0006" stroke-width="1.200" fill="none"/>',
+  runa: '<path d="m12 0 9 5.500v13L12 24l-9-5.500v-13z"/><path d="M12 5v14M12 9l4.500-3M12 9 7.500 6M12 15l4.500 3M12 15l-4.500 3" stroke="#000a" stroke-width="2" fill="none"/>',
+  rolima: '<path d="M1 9h19l3 4H1z"/><circle cx="6" cy="17" r="4"/><circle cx="17" cy="17" r="4"/><circle cx="6" cy="17" r="1.500" fill="#0009"/><circle cx="17" cy="17" r="1.500" fill="#0009"/><path d="M3 4h4v5H3z" opacity=".7"/>',
+  balanca: '<path d="M11 1h2v3h8v2h-2l4 8c0 3-7 3-7 0l3-8h-6v14h5v3H6v-3h5V6H5l3 8c0 3-7 3-7 0l4-8H3V4h8z"/>',
+  coxinha: '<path d="M12 1c1 5 8 9 8 15 0 4-3 7-8 7s-8-3-8-7c0-6 7-10 8-15z"/><path d="M8 14c0 3 1 4 3 5" stroke="#fff9" stroke-width="1.800" fill="none"/>',
   escopeta: '<path d="M1 9h21v2H11v3H8l-4 5H1l3-7H1zM12 12h8v2h-8z"/>',
   bazuca: '<path d="M1 8h14v7H1zM15 6l4 2v7l-4 2zM20 10h3v3h-3zM5 15h3v5H5zM10 15h2v3h-2zM7 5h5v2H7z"/>',
   serras: '<path d="m12 1 2 4 4-2v4l4 1-2 4 3 3-4 2v4l-4-1-3 3-3-3-4 1v-4l-4-2 3-3-2-4 4-1V3l4 2z"/><circle cx="12" cy="12" r="3.4" fill="#0008"/>',
@@ -32,7 +60,6 @@ const D = {
   sorte: '<path d="M12 11C8 3 1 5 3 9c1 2 5 3 9 2zM12 11c4-8 11-6 9-2-1 2-5 3-9 2zM12 11c-8 0-9 7-5 7 3 0 5-4 5-7zM12 11c8 0 9 7 5 7-3 0-5-4-5-7z"/><path d="M11.200 12h1.600c0 4 1 7 3 10h-2c-2-3-2.600-6-2.600-10z"/>',
   ouro: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.500" fill="#0003"/><path d="M9 6.500h4.200a3.600 3.600 0 0 1 0 7.200h-1.700v3.800H9zm2.500 2.200v2.800h1.500a1.400 1.400 0 0 0 0-2.800z" fill-rule="evenodd"/>',
   xp: '<path d="M2 4c4-1 7-1 9 1v16c-2-2-5-2-9-1zM22 4c-4-1-7-1-9 1v16c2-2 5-2 9-1z"/>',
-  sold: '<path d="M11 10C7 2 1 3 1 6s4 6 9 6zM13 10c4-8 10-7 10-4s-4 6-9 6zM10 13c-5 0-7 3-6 5s5 0 7-4zM14 13c5 0 7 3 6 5s-5 0-7-4z" opacity=".7"/><circle cx="12" cy="7" r="3"/><path d="M10 11h4l1 11H9z"/>',
   troca: '<path d="M12 3a9 9 0 0 1 8 5l3-1-2 8-7-4 3-1a6 6 0 0 0-11 1L3 10a9 9 0 0 1 9-7zM12 21a9 9 0 0 1-8-5l-3 1 2-8 7 4-3 1a6 6 0 0 0 11-1l3 1a9 9 0 0 1-9 7z"/>',
   ult: '<path d="m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>',
   // relíquias
@@ -74,10 +101,10 @@ const D = {
   voltar: '<path d="M15 3 5 12l10 9 2-2-7-7 7-7z"/>',
   abate: '<path d="M12 2c6 0 9 4 9 8 0 3-1 5-3 6v4c0 1-1 2-2 2H8c-1 0-2-1-2-2v-4c-2-1-3-3-3-6 0-4 3-8 9-8z"/><path d="M8 9a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5zm8 0a2 2.500 0 1 0 0 5 2 2.500 0 0 0 0-5z" fill="#0009"/>',
 };
-const IGUAL = { constelacao: 'estrela', trevo: 'sorte', forca: 'dano', tesouro: 'ouro', soldDano: 'sold', vidaMax: 'vida' };
+const IGUAL = { constelacao: 'estrela', trevo: 'sorte', forca: 'dano', tesouro: 'ouro', vidaMax: 'vida', dadinho: 'dado' };
 
 // Foto 3D dentro da medalha. Quem tira a foto é o visual (main.js liga os dois); sem foto, fica o ícone.
-//   nivel: raridade da peça ou 1 para arma evoluída   brilho: 0 a 4, liga o anel, o halo e os raios da aura
+//   nivel: raridade da peça, ou 1 para runa com joia única   brilho: 0 a 4, liga o anel, o halo e os raios da aura
 let fotografo = null;
 export const usarFotos = (fn) => { fotografo = fn; };
 export function foto(tipo, id, nivel = 0, brilho = tipo === 'peca' ? nivel : 0, icone = id) {

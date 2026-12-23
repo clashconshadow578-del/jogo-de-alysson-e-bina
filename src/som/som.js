@@ -29,7 +29,7 @@ function ruido(dur, vol, f0, f1, tipo = 'lowpass', atraso = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   s.connect(f).connect(g).connect(saida); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
-function risada(n, vol = 0.07) { // gritinhos agudos das fadinhas (a voz da Prilili mora em voz.js)
+function risada(n, vol = 0.07) { // brilhinho agudo de festa (a voz da Prilili mora em voz.js)
   for (let i = 0; i < n; i++) { const f = 1150 + Math.random() * 750, a = i * 0.075; nota('triangle', f, f * (1.25 + Math.random() * 0.3), 0.05, vol, a); nota('sine', f * 2.02, f * 2.5, 0.045, vol * 0.45, a); }
 }
 const rnd = (v) => v * (0.92 + Math.random() * 0.16);
@@ -46,8 +46,17 @@ const SONS = {
   casca: [0.07, () => { nota('square', rnd(1900), 1300, 0.05, 0.03); ruido(0.05, 0.05, 4200, 1800, 'bandpass'); }],
   item: [0.3, () => { [392, 494, 587, 784, 988, 1175].forEach((f, i) => { nota('triangle', f, f, 0.4, 0.09, i * 0.085); nota('square', f * 2, f * 2, 0.16, 0.02, i * 0.085); }); risada(6, 0.08); }],
   mimo: [0.2, () => { [659, 880, 1319].forEach((f, i) => { nota('triangle', f, f, 0.22, 0.1, i * 0.07); nota('square', f, f, 0.08, 0.03, i * 0.07); }); risada(3, 0.07); }],
-  evoluiu: [0.3, () => { nota('sawtooth', 90, 720, 0.55, 0.12); ruido(0.6, 0.12, 400, 7000, 'bandpass'); [523, 784, 1047, 1319, 1568, 2093].forEach((f, i) => nota('square', f, f, 0.3, 0.05, 0.4 + i * 0.055)); risada(9, 0.09); }],
-  fusao: [0.25, () => { nota('sine', 260, 1300, 0.32, 0.12); [784, 988, 1175, 1568].forEach((f, i) => { nota('triangle', f, f * 1.01, 0.3, 0.08, 0.16 + i * 0.05); nota('square', f / 2, f, 0.12, 0.025, 0.16 + i * 0.05); }); risada(7, 0.09); }],
+  unica: [0.3, () => { nota('sawtooth', 90, 720, 0.55, 0.12); ruido(0.6, 0.12, 400, 7000, 'bandpass'); [523, 784, 1047, 1319, 1568, 2093].forEach((f, i) => nota('square', f, f, 0.3, 0.05, 0.4 + i * 0.055)); risada(9, 0.09); }],
+  runa: [0.15, () => { nota('square', 150, 70, 0.09, 0.14); ruido(0.07, 0.2, 2600, 500, 'bandpass'); [392, 587, 784, 1175].forEach((f, i) => { nota('triangle', f, f, 0.26, 0.1, 0.07 + i * 0.055); nota('square', f, f, 0.09, 0.03, 0.07 + i * 0.055); }); }],
+  portao: [0.3, () => { nota('sine', 98, 196, 0.6, 0.18); [294, 440, 587].forEach((f, i) => nota('triangle', f, f, 0.5, 0.06, 0.1 + i * 0.1)); ruido(0.6, 0.07, 400, 2600, 'bandpass'); }],
+  dado: [0.1, () => { for (let i = 0; i < 6; i++) nota('square', rnd(500) + i * 60, 260, 0.035, 0.06, i * 0.06); nota('triangle', 880, 1320, 0.14, 0.09, 0.38); }],
+  joia: [0.12, () => { nota('sine', 1568, 1568, 0.2, 0.06); nota('sine', 2349, 2349, 0.26, 0.05, 0.06); nota('triangle', 784, 1175, 0.12, 0.05); }],
+  lojinha: [0.3, () => { [1319, 1047, 1319, 1568].forEach((f, i) => nota('triangle', f, f, 0.24, 0.08, i * 0.1)); nota('square', 2637, 2637, 0.3, 0.015, 0.42); }],
+  cutucao: [0.09, () => { nota('triangle', rnd(300), 900, 0.05, 0.1); nota('square', 1400, 700, 0.05, 0.03, 0.03); }],
+  catapora: [0.16, () => { for (let i = 0; i < 3; i++) nota('sine', rnd(700) - i * 120, 320, 0.05, 0.06, i * 0.045); }],
+  churrasco: [0.2, () => { ruido(0.4, 0.1, 5200, 2600, 'highpass'); nota('sawtooth', 220, 70, 0.2, 0.05); }],
+  troco: [0.2, () => { nota('sine', 140, 40, 0.3, 0.28); for (let i = 0; i < 5; i++) nota('square', 1319 + i * 220, 1319 + i * 220, 0.06, 0.035, 0.05 + i * 0.04); }],
+  raiva: [0.5, () => nota('sawtooth', 130, 260, 0.2, 0.06)],
   morte: [0.05, () => { ruido(0.09, 0.09, rnd(1500), 200); nota('triangle', rnd(320), 90, 0.09, 0.06); }],
   moeda: [0.045, () => { const a = ctx.currentTime; escala = a - quandoMoeda < 0.35 ? Math.min(12, escala + 1) : 0; quandoMoeda = a; const f = 880 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][escala] / 12); nota('square', f, f, 0.045, 0.026); nota('square', f * 1.5, f * 1.5, 0.11, 0.026, 0.04); }],
   explosao: [0.07, () => { ruido(0.42, 0.28, 1300, 60); nota('sine', 130, 34, 0.34, 0.22); }],
@@ -73,7 +82,7 @@ const SONS = {
   compra: [0.05, () => { nota('square', 988, 988, 0.06, 0.05); nota('square', 1319, 1319, 0.18, 0.05, 0.06); }],
   rebirth: [0.5, () => { for (let i = 0; i < 14; i++) nota('triangle', 262 * 2 ** (i * 2.5 / 12), 262 * 2 ** (i * 2.5 / 12), 0.5, 0.06, i * 0.06); risada(12, 0.09); }],
   toque: [0.03, () => nota('triangle', 420, 560, 0.05, 0.06)],
-  // armas novas
+  // runas
   bolhas: [0.1, () => { for (let i = 0; i < 3; i++) nota('sine', rnd(420) + i * 90, 1100, 0.07, 0.07, i * 0.05); }],
   galinha: [0.2, () => { [0, 0.09, 0.18].forEach((a) => nota('sawtooth', 620, 430, 0.05, 0.05, a)); nota('sawtooth', 560, 1150, 0.13, 0.07, 0.28); nota('sawtooth', 1150, 640, 0.12, 0.06, 0.41); }],
   arco: [0.3, () => [262, 330, 392, 494, 587, 698, 880].forEach((f, i) => nota('triangle', f, f * 2, 0.9 - i * 0.06, 0.05, i * 0.04))],
@@ -112,7 +121,7 @@ export function tocar(id) {
 }
 
 // Que som cada aviso das regras faz
-const DISPARO = ['tiro', 'escopeta', 'bazuca', 'vagalume', 'bumerangue', 'laser', , 'bolhas', 'galinha', 'arco']; // na ordem do número que a arma manda em fx.disparo
+const DISPARO = ['tiro', 'escopeta', 'bazuca', 'vagalume', 'bumerangue', 'laser', , 'bolhas', 'galinha', 'arco']; // na ordem do número que a regra manda em fx.disparo
 export const somFx = {
   acerto: () => tocar('acerto'), casca: () => tocar('casca'), morte: () => tocar('morte'), explosao: () => tocar('explosao'), nevasca: () => tocar('gelo'), raio: () => tocar('raio'),
   disparo: (k) => tocar(DISPARO[k]), estrela: () => tocar('estrela'), grito: () => tocar('grito'), buraco: () => tocar('buraco'), magia: (id) => tocar(`m_${id.split('_')[0]}`),
@@ -120,5 +129,6 @@ export const somFx = {
   porrada: () => tocar('pancada'), acordou: () => tocar('pedra'), escudou: () => tocar('casca'), totem: () => tocar('totem'), prendeu: () => tocar('enrola'), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('golpe'), furia: () => tocar('chefe'), chefeMorto: () => tocar('chefeMorto'),
   capanga: () => tocar('capanga'), perigoSubiu: () => tocar('perigoso'), atoVencido: () => tocar('ato'),
-  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'), fusao: () => tocar('fusao'), mimo: () => tocar('mimo'), evoluiu: () => tocar('evoluiu'),
+  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'), mimo: () => tocar('mimo'),
+  portao: () => tocar('portao'), sorteou: () => tocar('dado'), runa: () => tocar('runa'), joiaUnica: () => tocar('unica'), joia: () => tocar('joia'), cutucao: () => tocar('cutucao'), catapora: () => tocar('catapora'), churrasco: () => tocar('churrasco'), troco: () => tocar('troco'), raiva: (n) => n === 1 && tocar('raiva'),
 };

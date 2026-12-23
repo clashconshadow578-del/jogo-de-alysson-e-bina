@@ -13,7 +13,7 @@ export const novoSave = () => ({
   reliquias: [], // ficaram da última partida e valem na próxima
   conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
-  segredos: {}, // armas secretas já descobertas: { chinelo: 1 }
+  segredos: {}, // runas secretas já descobertas: { chinelo: 1 }
   bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true,
 });
 
@@ -26,6 +26,7 @@ export function carregarSave(txt) {
     for (const k of ['moedas', 'estrelas', 'rebirths', 'ganhasNaVida', 'chefeNaVida', 'caos'])
       if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
     if (!Number.isFinite(base.perigo) || base.perigo < 0) base.perigo = -1;
+    if (base.loja.sold) { base.loja.joia = Math.max(base.loja.joia || 0, base.loja.sold); } delete base.loja.sold; // as Recrutas viraram Porta-joias, mesmo preço e mesmo nível
     base.reliquias = Array.isArray(base.reliquias) ? [...new Set(base.reliquias)].filter((id) => Object.hasOwn(RELIQUIAS, id)) : [];
   } catch { /* save estragado: começa do zero */ }
   const novo = novoSave().conta;

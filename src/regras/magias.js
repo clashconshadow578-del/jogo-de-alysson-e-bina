@@ -1,11 +1,11 @@
 // Ferramentas para os efeitos dos itens (conteudo/itens/*.js). Cada peça tem o seu, e todo efeito
 // avisa a tela com s.fx.magia('<id da peça>', x, z, ...): o desenho fica em visual/magias.js.
-import { multHeroi } from './atributos.js';
+import { danoTiro } from './arma.js';
 import { maisPerto } from './grade.js';
 import { ferir } from './dano.js';
 
 export const MAGIA = 254; // dano que veio de efeito: não dispara outro efeito de acerto
-export const forca = (s) => multHeroi(s) * (1 + 0.08 * s.nivel); // cresce com o nível, para o item não ficar fraco no fim da partida
+export const forca = (s) => 0.12 * danoTiro(s); // cresce junto com a arma: quem manda no estrago é ela
 
 // relógio de cada efeito: devolve true a cada t segundos (o primeiro vem na metade do tempo)
 export function cada(s, k, dt, t) {

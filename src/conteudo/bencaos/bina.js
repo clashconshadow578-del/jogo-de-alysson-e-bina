@@ -1,5 +1,5 @@
 import { PISTA } from '../fases.js';
-import { multHeroi } from '../../regras/atributos.js';
+import { danoTiro } from '../../regras/arma.js';
 
 export default {
   id: 'bina', nome: 'Bina', passiva: '+10% de cadência e +20% de sorte',
@@ -13,6 +13,6 @@ export default {
     if (s.chefe && s.rng() < 0.6) { x = s.chefe.x; z = s.chefe.z + 1; }
     else if (s.n) { const k = Math.floor(s.rng() * s.n); if (s.ez[k] > -40 && s.ez[k] < 0) { x = s.ex[k]; z = s.ez[k]; } }
     s.fx.bombaCaindo(x, z);
-    s.bombas.push({ x, z, r: 2.8 * s.S.tam, d: 34 * multHeroi(s), t: 0.35, w: 254 });
+    s.bombas.push({ x, z, r: 2.8 * s.S.tam, d: 7 * danoTiro(s), t: 0.35, w: 254 });
   },
 };

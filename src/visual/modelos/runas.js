@@ -1,17 +1,16 @@
-// As armas que flutuam em volta da Prilili e os tiros que têm corpo. A chave é o id usado em conteudo/armas.
-// Cada desenho recebe (m, evo): a versão evoluída é outra arma, não só a mesma maior. Cabe numa caixa de 1 metro, centro na origem.
+// As peças que as runas encaixam na arma e os tiros que têm corpo. A chave é o id usado em conteudo/runas.
+// Cada desenho recebe (m, evo): com a joia única (evo) a peça é outra, não só a mesma maior. Cabe numa caixa de 1 metro, centro na origem.
+// As runas que mexem no próprio tiro ficam em modelos/canos.js
 import { Modelo, bola, caixa, cone, cristal, rosca, folha, tubo, pedra } from '../construtor.js';
 import { P } from '../lote.js';
 import { liga, DEITA } from './pecas.js';
+import { CANOS3D, CORPOS } from './canos.js';
 
 const O = [0, 0, 0], G = { parte: P.gira, junta: O }, ARCO = ['#ff3f4a', '#ff8a2a', '#ffe14d', '#4fe06a', '#38b0ff', '#6a5cff', '#c84fff'];
 const deita = (m, a, b, h, c, z, op = {}, x = 0, y = 0, q = 10) => m.poe(tubo(a, b, h, q), c, [x, y, z], { r: DEITA, ...op });
 
-export const ARMAS3D = {
-  pistola(m, evo) {
-    if (!evo) { m.poe(caixa(0.16, 0.2, 0.7), '#4a5068', [0, 0.1, 0]); m.poe(caixa(0.13, 0.36, 0.18), '#8a4f2a', [0, -0.15, -0.2], { r: [-0.25, 0, 0] }); m.poe(caixa(0.17, 0.05, 0.72), '#ffc93c', [0, 0.02, 0], { brilho: 0.2 }); deita(m, 0.05, 0.05, 0.16, '#17131c', 0.4, {}, 0, 0.12); return; }
-    for (let i = 0; i < 6; i++) { const a = i * 1.047; deita(m, 0.05, 0.05, 0.75, '#c0c8d8', 0.25, G, Math.sin(a) * 0.13, 0.05 + Math.cos(a) * 0.13, 7); } deita(m, 0.24, 0.24, 0.12, '#ffc93c', 0.5, { brilho: 0.4 }, 0, 0.05); m.poe(caixa(0.34, 0.34, 0.5), '#3a3f4d', [0, 0.05, -0.3]); m.poe(caixa(0.2, 0.3, 0.3), '#c8401f', [0.24, -0.1, -0.3]); for (let i = 0; i < 5; i++) m.poe(tubo(0.03, 0.03, 0.18, 5), '#ffe14d', [0.36, -0.05 - i * 0.07, -0.3 + Math.sin(i) * 0.05], { r: DEITA, brilho: 0.5 });
-  },
+export const RUNAS3D = {
+  ...CANOS3D,
   escopeta(m, evo) {
     if (!evo) { m.par((l) => deita(m, 0.075, 0.075, 0.8, '#5a6270', 0.15, {}, l * 0.08, 0.08)); m.poe(caixa(0.2, 0.16, 0.34), '#8a4f2a', [0, -0.02, 0.1]); m.poe(caixa(0.13, 0.24, 0.5), '#6b3a1c', [0, -0.08, -0.42], { r: [0.25, 0, 0] }); return; }
     m.poe(caixa(0.34, 0.26, 0.6), '#8a2416', [0, 0.08, 0.05]); m.poe(caixa(0.32, 0.1, 0.42), '#c8401f', [0, 0.24, 0.42], { r: [-0.22, 0, 0] }); m.poe(caixa(0.3, 0.09, 0.4), '#6a1a10', [0, -0.06, 0.4], { r: [0.22, 0, 0] }); m.poe(bola(0.15, 8), '#ffb02e', [0, 0.08, 0.5], { brilho: 1.3 }); m.par((l) => { m.poe(cone(0.06, 0.34, 5), '#ffe0a0', [l * 0.15, 0.32, -0.1], { r: [-0.9, 0, 0] }); m.poe(bola(0.05, 6), '#ffe14d', [l * 0.16, 0.24, 0.3], { brilho: 1.2 }); for (let i = 0; i < 3; i++) m.poe(cone(0.03, 0.1, 4), '#ffffff', [l * 0.12, 0.17, 0.42 + i * 0.09], { r: [Math.PI, 0, 0] }); }); m.poe(caixa(0.14, 0.28, 0.45), '#4a1a16', [0, -0.08, -0.42], { r: [0.3, 0, 0] });
@@ -78,11 +77,14 @@ export const ARMAS3D = {
 };
 // tiros que têm corpo próprio, além das armas acima
 export const TIROS3D = {
+  coco(m) { m.poe(bola(0.42, 11), '#7a4a26', O, G); for (let i = 0; i < 9; i++) { const a = i * 0.7; m.poe(caixa(0.03, 0.03, 0.5), '#a8743f', [Math.sin(a) * 0.4, Math.cos(a) * 0.4, 0], G); } for (let i = 0; i < 3; i++) m.poe(bola(0.07, 6), '#2a160a', [Math.sin(i * 2.094) * 0.15, Math.cos(i * 2.094) * 0.15, 0.38], G); },
+  balao(m) { m.poe(bola(0.42, 12), '#ff5a7c', [0, 0, 0.05], { e: [1, 1, 1.2], brilho: 0.35 }); m.poe(cone(0.1, 0.14, 6), '#d8304f', [0, 0, -0.5], { r: DEITA }); m.poe(bola(0.1, 7), '#ffffff', [-0.16, 0.24, 0.28], { brilho: 0.8 }); },
   foguete(m) { deita(m, 0.13, 0.13, 0.5, '#e9e2d8', 0, {}, 0, 0, 7); m.poe(cone(0.14, 0.26, 7), '#ff3f5c', [0, 0, 0.36], { r: DEITA, brilho: 0.2 }); m.poe(caixa(0.44, 0.04, 0.16), '#ff3f5c', [0, 0, -0.2]); m.poe(caixa(0.04, 0.44, 0.16), '#ff3f5c', [0, 0, -0.2]); },
   pintinho(m) { m.poe(bola(0.24, 9), '#ffe14d', [0, 0, 0], { brilho: 0.3 }); m.poe(bola(0.17, 8), '#ffe14d', [0, 0.24, 0.1], { brilho: 0.3 }); m.poe(cone(0.05, 0.12, 4), '#ff8a2a', [0, 0.23, 0.29], { r: DEITA }); m.par((l) => { m.poe(bola(0.035, 5), '#120a10', [l * 0.08, 0.28, 0.24]); m.poe(folha(0.24, 0.16, 0.05, 5), '#ffc93c', [l * 0.2, 0.02, 0], { r: [-1.8, 0, l * 0.4], parte: P.pata, junta: [l * 0.2, 0, l * 0.1] }); m.poe(tubo(0.02, 0.02, 0.16, 4), '#ff8a2a', [l * 0.08, -0.28, 0], { parte: l < 0 ? P.pernaE : P.pernaD, junta: [l * 0.08, -0.2, 0] }); }); },
   aranhinha(m) { m.poe(bola(0.2, 9), '#4b2352', [0, 0.2, -0.12]); m.poe(bola(0.13, 8), '#6a3474', [0, 0.18, 0.14]); m.poe(cristal(0.08), '#ff4f9a', [0, 0.38, -0.12], { brilho: 1 }); m.par((l) => { m.poe(bola(0.035, 5), '#ff4f9a', [l * 0.06, 0.24, 0.25], { brilho: 1.2 }); for (let i = 0; i < 4; i++) { const z = 0.2 - i * 0.12, j = { parte: P.pata, junta: [l * 0.1, 0.18, z] }; liga(m, [l * 0.1, 0.18, z], [l * 0.34, 0.36, z * 1.5], 0.025, 0.02, '#2b1230', j, 4); liga(m, [l * 0.34, 0.36, z * 1.5], [l * 0.48, 0, z * 2], 0.02, 0.006, '#2b1230', j, 4); } }); },
   pedregulho(m) { m.poe(pedra(0.95), '#7b7f8c', [0, 0, 0], { parte: P.pernaE, junta: O }); for (let i = 0; i < 5; i++) { const a = i * 1.26; m.poe(caixa(0.12, 0.4, 0.05), '#3cf0d0', [Math.sin(a) * 0.86, Math.cos(a * 2) * 0.3, Math.cos(a) * 0.86], { r: [0, a, 0.4], brilho: 1, parte: P.pernaE, junta: O }); } },
 };
 const monta = (fn, evo) => { const m = new Modelo(); fn(m, evo); return m.geo(); };
-export const modeloArma = (id, evo) => monta(ARMAS3D[id], evo);
+export const modeloRuna = (id, evo) => monta(RUNAS3D[id], evo);
+export const modeloCorpo = (k) => monta(CORPOS[k]);
 export const modeloTiro = (id) => monta(TIROS3D[id]);
