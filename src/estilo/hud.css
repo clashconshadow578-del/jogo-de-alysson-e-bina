@@ -9,7 +9,11 @@
 .barra { height: 13px; border-radius: 7px; padding: 3px; background: rgb(20 8 24 / .78); }
 .barra b { display: block; height: 100%; border-radius: 4px; background: var(--osso); transform-origin: 0 50%; }
 .barra.capanga b { background: linear-gradient(#ffc56b, #f0862e); transition: transform .1s; }
-.atos { display: flex; justify-content: center; gap: 5px; margin-top: 5px; } .atos i { width: 16px; height: 6px; border-radius: 3px; background: rgb(20 8 24 / .7); } .atos i:last-child { width: 24px; } .atos .foi { background: var(--osso); } .atos .agora { background: #ffc93c; animation: ato-pisca 1.4s infinite; }
+.linha-atos { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 5px; min-height: 20px; }
+.perigo-nv { --cor: color-mix(in oklab, #ffc93c, #ff3d4f calc(var(--q, 0) * 100%)); display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 4px; border-radius: 10px; background: rgb(20 8 24 / .78); color: var(--cor); font-size: 15px; font-weight: 800; line-height: 18px; }
+.perigo-nv[hidden] { display: none; } .perigo-nv em { font-style: normal; } .perigo-nv svg { width: 15px; height: 15px; }
+.perigo-nv.sobe { animation: perigo-sobe .45s; } @keyframes perigo-sobe { 30% { transform: scale(1.35); } }
+.atos { display: flex; justify-content: center; gap: 5px; } .atos i { width: 16px; height: 6px; border-radius: 3px; background: rgb(20 8 24 / .7); } .atos i:last-child { width: 24px; } .atos .foi { background: var(--osso); } .atos .agora { background: #ffc93c; animation: ato-pisca 1.4s infinite; }
 @keyframes ato-pisca { 50% { background: #ff8a3c; } }
 .barra.chefe { height: 21px; border-radius: 10px; } .barra.chefe b { background: linear-gradient(#ff6b7c, var(--sangue)); border-radius: 7px; transition: transform .1s; }
 .placar { justify-self: end; display: grid; justify-items: end; gap: 1px; font-size: 19px; font-weight: 800; line-height: 1.15; }

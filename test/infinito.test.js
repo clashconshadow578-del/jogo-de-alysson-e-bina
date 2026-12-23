@@ -56,7 +56,7 @@ test('mimos: frango cura, relógio segura a horda, rosário limpa a tela', () =>
   const pega = (g, antes) => { const s = nova(); s.armas = []; antes(s); soltarMimo(s, g, 0, -2); for (let q = 0; q < 40 && s.objetos.length; q++) passo(s, 1 / 60); assert.equal(s.objetos.length, 0); return s; };
   assert.ok(pega('frango', (s) => { s.vida = 10; }).vida >= 39);
   const c = pega('relogio', () => {}); const i = inimigo(c, 0, 4, -30, 0, 0), z = c.ez[i]; for (let q = 0; q < 60; q++) passo(c, 1 / 60); assert.ok(c.ez[i] - z < 1);
-  const r = pega('rosario', (s) => { for (let k = 0; k < 40; k++) inimigo(s, 0, k % 4, -20 - k, 0, 0); inimigo(s, 0, 0, -40, 1); }); assert.equal(r.n, 1); assert.ok(r.eelite[0] && r.ehp[0] < r.emax[0]); assert.equal(r.abates, 40);
+  const r = pega('rosario', (s) => { for (let k = 0; k < 40; k++) inimigo(s, 0, k % 4, -10 - k * 0.3, 0, 0); inimigo(s, 0, 0, -20, 1); }); assert.equal(r.n, 1); assert.ok(r.eelite[0] && r.ehp[0] < r.emax[0]); assert.equal(r.abates, 40);
   const longe = nova(); longe.armas = []; longe.x = longe.alvo = -4; longe.vida = 10; soltarMimo(longe, 'frango', 4, -2); for (let q = 0; q < 240; q++) passo(longe, 1 / 60); assert.equal(longe.objetos.length, 0); assert.ok(longe.vida < 11);
 });
 

@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { ic } from './icones.js';
 import { num } from './formato.js';
 import { dadosFase, capangaDe } from '../regras/diretor.js';
+import { nivelPerigo } from '../regras/pressao.js';
 import { ATOS } from '../conteudo/atos.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
@@ -15,7 +16,7 @@ export function criarHud({ aoPausar, aoPoder }) {
     h('div', { class: 'xp' }, el('xp', 'b'), el('nivel', 'span')),
     h('div', { class: 'topo' },
       h('button', { class: 'redondo', 'aria-label': 'Pausar', onclick: aoPausar }, ic('pausa')),
-      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b')), el('atos', 'div', { class: 'atos' }, ATOS.map(() => h('i')))),
+      h('div', { class: 'meio' }, el('fase', 'span', { class: 'fase' }), el('barra', 'div', { class: 'barra' }, el('prog', 'b')), h('div', { class: 'linha-atos' }, el('atos', 'div', { class: 'atos' }, ATOS.map(() => h('i'))), el('perigo', 'span', { class: 'perigo-nv', title: 'Perigo', hidden: true }, ic('perigo'), el('perigoN', 'em')))),
       h('div', { class: 'placar' }, el('caixaOuro', 'span', { class: 'ouro' }, ic('ouro'), el('ouro', 'em')), h('span', {}, ic('abate'), el('abates', 'em')), h('span', { class: 'dps' }, h('small', {}, 'DPS'), el('dps', 'em')))),
     el('itens', 'div', { class: 'itens' }),
     h('div', { class: 'baixo' },
@@ -47,6 +48,7 @@ export function criarHud({ aoPausar, aoPoder }) {
       else if (c >= 0) { por('fase', `Capanga: ${INIMIGOS[s.etipo[c]].nome}`); larg('prog', s.ehp[c] / s.emax[c]); }
       else { por('fase', dadosFase(s).ato); larg('prog', s.modo === 'corrida' ? s.ft / RITMO.duracao(s.fase) : 1); }
       if (v.tipo !== tipo) { v.tipo = tipo; t.barra.className = `barra ${tipo}`; }
+      const pg = nivelPerigo(s); if (v.pg !== pg) { t.perigo.hidden = !pg; t.perigoN.textContent = pg; t.perigo.style.setProperty('--q', Math.min(1, pg / 30)); if (pg > (v.pg ?? 0)) { t.perigo.classList.remove('sobe'); void t.perigo.offsetWidth; t.perigo.classList.add('sobe'); } v.pg = pg; }
       if (v.ato !== s.ato) { v.ato = s.ato; [...t.atos.children].forEach((p, i) => { p.className = i < s.ato - 1 ? 'foi' : i === s.ato - 1 ? 'agora' : ''; }); }
       larg('vida', s.vida / s.S.vida); larg('vidaAtraso', s.vida / s.S.vida); por('vidaTxt', `${Math.ceil(s.vida)} / ${Math.ceil(s.S.vida)}`);
       const baixa = s.vida < s.S.vida * 0.3; if (v.baixa !== baixa) { v.baixa = baixa; raiz.classList.toggle('perigo', baixa); }

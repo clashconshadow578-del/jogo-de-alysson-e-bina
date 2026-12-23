@@ -101,7 +101,7 @@ export function distrair(vida, dt) { if ((ocio -= dt * (vida < 0.3 ? 2.6 : 1)) >
 
 export const vozFx = {
   dor: () => dizer('dor'), nivel: () => dizer('oba'), evoluiu: () => dizer('uau'), fenix: () => dizer('uau'), fusao: () => dizer('fadas'), soldado: (q) => q > 0 && dizer('fadas'), portal: (p) => p.v > 0 && dizer('oba'),
-  mimo: (p) => dizer(p.g === 'frango' ? 'nham' : p.g === 'embrulho' ? 'oba' : 'uau'), alerta: () => dizer('medo'), capanga: () => dizer('olha'), atoVencido: () => dizer('vitoria'), chefeMorto: () => dizer('vitoria'), fim: () => dizer('fim'), poder: () => dizer('grito'), grito: () => dizer('grito'),
+  mimo: (p) => dizer(p.g === 'frango' ? 'nham' : p.g === 'embrulho' ? 'oba' : 'uau'), alerta: () => dizer('medo'), capanga: () => dizer('olha'), perigoSubiu: () => dizer('medo'), atoVencido: () => dizer('vitoria'), chefeMorto: () => dizer('vitoria'), fim: () => dizer('fim'), poder: () => dizer('grito'), grito: () => dizer('grito'),
   prendeu: () => dizer('presa'), ladrao: () => dizer('olha'), ladraoCaiu: () => dizer('uau'), ladraoFugiu: () => dizer('triste'), segredo: () => dizer('psst'), magia: (id) => id === 'segredo_cabeca' && dizer('psst'),
 };
 export const MOMENTOS_DA_VOZ = Object.keys(MOMENTOS);

@@ -110,7 +110,7 @@ export class Cena {
     const a = this.cam.aspect, k = this.menu, e = Math.min(1, Math.max(0, (a - 0.6) / 0.8)); // 0 = celular em pé, 1 = tela deitada
     const mix = (x, y, t) => x + (y - x) * t;
     // jogo
-    const y = mix(12.2, 9.2, e), z = mix(8.4, 9.2, e), alvoZ = mix(-9.2, -6.6, e), hx = s ? s.x : 0;
+    const y = mix(12.2, 9.2, e), z = mix(8.4, 9.2, e), alvoZ = mix(-9.2, -7.7, e), hx = s ? s.x : 0;
     const dist = (y * y + z * (z - alvoZ)) / Math.hypot(y, z - alvoZ);
     const fovJ = Math.min(86, Math.max(48, 2 * Math.atan(5.3 / dist / a) * 57.3));
     // menu: de frente para a Prilili

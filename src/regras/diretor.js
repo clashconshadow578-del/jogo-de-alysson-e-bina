@@ -10,15 +10,17 @@ import { inimigo, onda } from './hordas.js';
 import { curar } from './atributos.js';
 import { ATOS, CAPANGA } from '../conteudo/atos.js';
 import { atoDe, andamento } from './ato.js';
+import { medirPerigo } from './pressao.js';
+import { PRESSAO } from '../conteudo/pressao.js';
 
 export function diretor(s, dt) {
   const dur = RITMO.duracao(s.fase);
   if (s.modo === 'corrida') {
-    s.ft += dt;
+    s.ft += dt; medirPerigo(s, dt);
     const t = s.ft / dur, u = andamento(s);
     if ((s.proxOnda -= dt) <= 0) {
       s.proxOnda = RITMO.intervalo(s.fase, u);
-      onda(s, RITMO.onda(s.fase, u) * (0.7 + s.rng() * 0.6));
+      onda(s, RITMO.onda(s.fase, u) * PRESSAO.onda(s.perigo) * (0.7 + s.rng() * 0.6));
     }
     if ((s.proxObjeto -= dt) <= 0) { s.proxObjeto = RITMO.objeto; sortearObjeto(s); }
     if (s.eliteEm === 0 && atoDe(s).elite && t > 0.55) { s.eliteEm = 1; inimigo(s, tipoElite(s), (s.rng() * 2 - 1) * 3, LONGE, 1); }
@@ -27,7 +29,7 @@ export function diretor(s, dt) {
   } else if (s.modo === 'limpando') {
     s.pausaFase -= dt;
     if (atoDe(s).chefe) { if (s.pausaFase <= 0 || (s.n === 0 && s.pausaFase < 7)) entrarChefe(s); }
-    else if (s.pausaFase <= 0 || s.n === 0) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; curar(s, s.S.vida * 0.1); s.fx.atoVencido(s.ato); }
+    else if (s.pausaFase <= 0 || s.n === 0) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.1); s.fx.atoVencido(s.ato); }
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
       const mudou = s.ato >= ATOS.length; if (mudou) { s.fase++; s.ato = 1; } else s.ato++;

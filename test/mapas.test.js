@@ -44,7 +44,7 @@ test('comportamentos: siri tem casca, jujuba divide, baiacu espinha, cupcake cur
   const s = nova(); s.armas = []; const i = inimigo(s, T.siri, 0, -20, 0, 0), hp = s.ehp[i]; ferir(s, i, 1e9, 0); assert.equal(s.ehp[i], hp); ferir(s, i, 1e9, 0); assert.ok(s.ehp[i] <= 0);
   const j = nova(); const k = inimigo(j, T.jujuba, 0, -20, 0, 0); ferir(j, k, 1e9, 0); passo(j, 1 / 60); assert.equal(j.n, 2); for (let q = 0; q < 2; q++) ferir(j, q, 1e9, 0); passo(j, 1 / 60); assert.equal(j.n, 0);
   const b = nova(); ferir(b, inimigo(b, T.baiacu, 0, -20, 0, 0), 1e9, 0); assert.equal(b.tn, 5);
-  const c = nova(); c.armas = []; inimigo(c, T.cupcake, 0, -40, 0, 0); const f = inimigo(c, 0, 0.8, -40, 0, 0); c.ev[f] = c.ev[0]; c.ehp[f] = 1; anda(c, 2.5, () => { c.vida = 1e9; }); assert.ok(c.ehp[1] > 1.5);
+  const c = nova(); c.armas = []; inimigo(c, T.cupcake, 0, -26, 0, 0); const f = inimigo(c, 0, 0.8, -26, 0, 0); c.ev[f] = c.ev[0]; c.ehp[f] = 1; anda(c, 2.5, () => { c.vida = 1e9; }); assert.ok(c.ehp[1] > 1.5);
   const n = nova(); n.armas = []; inimigo(n, T.nuvem, 0, -22, 0, 0); let viu = 0; anda(n, 4, () => { n.vida = 100; viu = Math.max(viu, n.perigos[0]?.T || 0); }); assert.ok(viu > 1);
 });
 

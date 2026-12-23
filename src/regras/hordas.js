@@ -2,6 +2,7 @@
 import { INIMIGOS, ELITE, T } from '../conteudo/inimigos/index.js';
 import { PISTA, mapaDe, voltaDe, CHANCE_VISITA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { PRESSAO } from '../conteudo/pressao.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
@@ -15,11 +16,11 @@ import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
   const i = s.n++, d = INIMIGOS[tipo];
-  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
+  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * PRESSAO.hp(s.perigo) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   s.er[i] = d.r * (elite ? ELITE.escala : 1);
-  s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1);
+  s.ev[i] = d.vel * (0.85 + s.rng() * 0.3) * (elite ? 0.6 : 1) * PRESSAO.vel(s.perigo);
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
   s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
@@ -71,6 +72,7 @@ export function moverInimigos(s, dt, vel) {
     const tipo = etipo[i], d = INIMIGOS[tipo];
     let v = vel + ev[i];
     if (d.mover) v = d.mover(s, i, dt, v, lento);
+    if (ekz[i] < 0 && ez[i] < -RITMO.empurra) ekz[i] = 0;
     ez[i] += (v * lento + ekz[i]) * dt;
     ekz[i] *= Math.max(0, 1 - 7 * dt);
     if (!d.voa && !d.reto && ez[i] > -26 && ez[i] < 0) ex[i] += clamp(s.x - ex[i], -1, 1) * Math.min(2.4, 0.9 + ev[i] * 0.3) * lento * dt;

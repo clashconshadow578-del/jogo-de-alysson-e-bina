@@ -1,3 +1,4 @@
+import { RITMO } from '../ritmo.js';
 import { moeda, CHEFE } from '../../regras/dano.js';
 
 export default {
@@ -9,7 +10,7 @@ export default {
       let x, z;
       if (s.chefe && !s.chefe.entrando && (!s.n || s.rng() < 0.5)) { x = s.chefe.x + (s.rng() - 0.5) * 2; z = s.chefe.z + 1; }
       else {
-        let k = -1; for (let q = 0; q < 6 && s.n; q++) { const i = Math.floor(s.rng() * s.n); if (s.ehp[i] > 0 && s.ez[i] < 0 && (k < 0 || s.ez[i] > s.ez[k])) k = i; } // prefere quem está perto
+        let k = -1; for (let q = 0; q < 6 && s.n; q++) { const i = Math.floor(s.rng() * s.n); if (s.ehp[i] > 0 && s.ez[i] < 0 && s.ez[i] > -RITMO.vista && (k < 0 || s.ez[i] > s.ez[k])) k = i; } // prefere quem está perto
         if (k === CHEFE) return;
         x = s.ex[k]; z = s.ez[k] + 1.2;
       }

@@ -1,6 +1,7 @@
 // Grade espacial: acha vizinhos sem comparar todo mundo com todo mundo.
 import { GX, GZ } from './memoria.js';
 import { CHEFE } from './dano.js';
+import { RITMO } from '../conteudo/ritmo.js';
 import { clamp } from './util.js';
 
 const CEL = 2, GX0 = -9, GZ0 = -70; // tamanho da célula e canto da grade
@@ -19,7 +20,7 @@ export function montarGrade(s) {
 export function maisPerto(s, x, z, alcance, fora = null) {
   let m = alcance * alcance, k = -2;
   for (let i = 0; i < s.n; i++) {
-    if (s.ehp[i] <= 0 || s.ez[i] > 1) continue;
+    if (s.ehp[i] <= 0 || s.ez[i] > 1 || s.ez[i] < -RITMO.vista) continue;
     const dx = s.ex[i] - x, dz = s.ez[i] - z, d = dx * dx + dz * dz;
     if (d < m && !(fora && fora.includes(i))) { m = d; k = i; }
   }
@@ -38,7 +39,7 @@ export function perto(s, x, z, r, fn) {
       const c = a * GX + b;
       for (let k = s.gIni[c]; k < s.gIni[c + 1]; k++) {
         const i = s.gItem[k];
-        if (s.ehp[i] <= 0) continue;
+        if (s.ehp[i] <= 0 || s.ez[i] < -RITMO.vista) continue;
         const dx = s.ex[i] - x, dz = s.ez[i] - z, R = r + s.er[i];
         if (dx * dx + dz * dz < R * R && fn(i) === true) return;
       }

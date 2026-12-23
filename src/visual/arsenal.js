@@ -6,6 +6,7 @@ import { Lote, material } from './lote.js';
 import { B } from '../regras/balas.js';
 import { modeloArma, modeloTiro, TIROS3D } from './modelos/armas.js';
 import { VISUAL } from './modelos/fadas.js';
+import { RITMO } from '../conteudo/ritmo.js';
 import { FORMAS, formaDe } from '../conteudo/formas.js';
 
 // arma: [cor 1, cor 2, desenho do encantamento (ver lote.js), figura que a evoluída solta]
@@ -18,6 +19,7 @@ export const COR_ARMA = {
 export const ARCO = ['#ff3040', '#ff8020', '#ffe030', '#40e060', '#30a8ff', '#6a50ff', '#d048ff'].map((c) => new THREE.Color(c).toArray());
 const RGB = {}; const rgb = (h) => (RGB[h] ||= new THREE.Color(h).toArray());
 const { sin, cos, atan2, min, max, PI } = Math;
+const FIM = RITMO.vista + 1; // onde os feixes acabam: junto com o alcance das armas
 
 export class Arsenal {
   constructor(cena, lotes) {
@@ -59,12 +61,12 @@ export class Arsenal {
         const l = a + (fora ? 0.35 : -0.35); L.brilhos.poe(F.risco, X + cos(l) * R, 0.7, sin(l) * R, w.r * 2.6, -l, 0.35, 0.55, 1, w.evo ? 0.25 : 0.7, w.evo ? 0.25 : 0.85);
       }
       if (w.id === 'laser' && w.ativo > 0) {
-        const k = min(1, w.ativo * 6) * (0.9 + sin(t * 60) * 0.1), c = w.evo ? [1, 0.12, 0.16] : [1, 0.25, 0.7]; L.brilhos.poe(F.risco, X, 1.1, -30, 66, 0, w.larg * 5 / 66 * k, 1.5, c[0], c[1], c[2]); L.brilhos.poe(F.risco, X, 1.15, -30, 64, 0, w.larg * 1.9 / 64 * k, 2, 1, 0.8, 0.9); L.brilhos.poe(F.brilho, X, 1.3, -1.2, 2.4 * k, t * 4, 1, 1, c[0], c[1], c[2]);
-        if (w.evo) for (let q = 0; q < 14; q++) { const z = -((t * 26 + q * 3.2) % 45), a = z * 0.6 + t * 6; for (const l of [0, PI]) L.brilhos.poe(q % 7 ? F.bola : F.caveira, X + sin(a + l) * w.larg * 1.5, 1.2 + cos(a + l) * 0.5, z, q % 7 ? 0.5 : 0.8, 0, 1, 0.9, 1, q % 7 ? 0.3 : 0.75, 0.25); }
+        const k = min(1, w.ativo * 6) * (0.9 + sin(t * 60) * 0.1), c = w.evo ? [1, 0.12, 0.16] : [1, 0.25, 0.7]; L.brilhos.poe(F.risco, X, 1.1, -FIM / 2, FIM * 1.1, 0, w.larg * 4 / (FIM * 1.1) * k, 0.8, c[0], c[1], c[2]); L.brilhos.poe(F.risco, X, 1.15, -FIM / 2, FIM * 1.05, 0, w.larg * 1.2 / (FIM * 1.05) * k, 1.1, 1, 0.8, 0.9); L.brilhos.poe(F.brilho, X, 1.3, -1.2, 2.4 * k, t * 4, 1, 1, c[0], c[1], c[2]);
+        if (w.evo) for (let q = 0; q < 14; q++) { const z = -((t * 26 + q * FIM / 14) % FIM), a = z * 0.6 + t * 6; for (const l of [0, PI]) L.brilhos.poe(q % 7 ? F.bola : F.caveira, X + sin(a + l) * w.larg * 1.5, 1.2 + cos(a + l) * 0.5, z, q % 7 ? 0.5 : 0.8, 0, 1, 0.9, 1, q % 7 ? 0.3 : 0.75, 0.25); }
       }
       if (w.id === 'arcoiris' && w.ativo > 0) {
-        const k = min(1, w.ativo * 5), T = 46, larg = w.larg * 2.6 * k;
-        for (const l of w.evo ? [1, -1] : [1]) { const a = -w.ang * l, g = Math.tan(w.ang * l), cx = X + T / 2 * g; ARCO.forEach((c, i) => { const o = (i - 3) / 7 * larg; L.brilhos.poe(F.risco, cx + o, 1.05 + i * 0.01, -T / 2, T / cos(a) * 1.25, a, larg * 0.42 / T, 0.95, c[0], c[1], c[2]); }); for (let q = 0; q < 6; q++) { const z = -((t * 30 + q * 7.5) % T), c = ARCO[(q * 3 + Math.floor(t * 4)) % 7]; L.brilhos.poe(w.evo ? F.coracao : F.brilho, X - z * g + sin(q * 5 + t) * larg * 0.5, 1.5, z, 0.65, q, 1, 1, c[0] * 0.6 + 0.4, c[1] * 0.6 + 0.4, c[2] * 0.6 + 0.4); } }
+        const k = min(1, w.ativo * 5), T = FIM, larg = w.larg * 2.6 * k;
+        for (const l of w.evo ? [1, -1] : [1]) { const a = -w.ang * l, g = Math.tan(w.ang * l), cx = X + T / 2 * g; ARCO.forEach((c, i) => { const o = (i - 3) / 7 * larg; L.brilhos.poe(F.risco, cx + o, 1.05 + i * 0.01, -T / 2, T / cos(a) * 1.25, a, larg * 0.25 / T, 0.5, c[0], c[1], c[2]); }); for (let q = 0; q < 6; q++) { const z = -((t * 30 + q * T / 6) % T), c = ARCO[(q * 3 + Math.floor(t * 4)) % 7]; L.brilhos.poe(w.evo ? F.coracao : F.brilho, X - z * g + sin(q * 5 + t) * larg * 0.5, 1.5, z, 0.65, q, 1, 1, c[0] * 0.6 + 0.4, c[1] * 0.6 + 0.4, c[2] * 0.6 + 0.4); } }
         L.brilhos.poe(F.bola, X, 1.2, -1, 2.4 * k, 0, 1, 0.6, 1, 0.9, 1);
       }
       if (w.id === 'drone') for (let p = 0; p < (w.evo ? 4 : 2); p++) { const a = t * 2.5 + p * PI / (w.evo ? 2 : 1); L.brilhos.poe(F.bola, X + cos(a) * 1.5, 2 + sin(t * 4 + p) * 0.25, sin(a) * 0.9, 0.85, 0, 1, 1, w.evo ? 1 : 0.6, 1, w.evo ? 0.35 : 0.3); if (w.evo) L.brilhos.poe(F.flor, X + cos(a) * 1.5, 2 + sin(t * 4 + p) * 0.25, sin(a) * 0.9, 0.42, t * 2, 1, 1, 0.3, 0.95, 0.35); }

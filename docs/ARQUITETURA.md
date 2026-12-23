@@ -24,6 +24,8 @@ test/          Testes automáticos
 | Preço ou efeito de um upgrade da loja | `src/conteudo/loja.js` |
 | Estrelas, árvore do rebirth, níveis de caos | `src/conteudo/rebirth.js` |
 | Dificuldade geral (vida, dano e tempo por mapa) | `src/conteudo/ritmo.js` |
+| Perigo: quando sobe, quando desce e o que ele piora | `src/conteudo/pressao.js` |
+| Até onde as armas alcançam (`vista`) e empurram (`empurra`) | `src/conteudo/ritmo.js` |
 | O que acontece em cada um dos 5 atos, e o capanga | `src/conteudo/atos.js` |
 | Monstros de um mapa e o nome dos atos | `src/conteudo/fases.js` |
 | Como descobrir cada arma secreta | `src/conteudo/segredos.js` |

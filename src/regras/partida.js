@@ -3,6 +3,8 @@
 import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { PRESSAO } from '../conteudo/pressao.js';
+import { perigoInicial } from './pressao.js';
 import { criarMemoria, compactar } from './memoria.js';
 import { recalcular, curar } from './atributos.js';
 import { addArma, sortearReliquias, pegarReliquia } from './cartas.js';
@@ -57,6 +59,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.slotsLivro = 4 + (save.arvore.slotLivro || 0);
   s.gate = { dano: 0, cad: 0, ouro: 0 }; // bônus dos portais
 
+  s.perigo = 0; s.perigoVisto = 0; s.folga = PRESSAO.longe; s.ultMorte = -9; s.perigoAto1 = -1; // ver pressao.js
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
   s.danoTotal = 0; s.danoSold = 0; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.soldCd = 0; s.fenixUsada = false; s.girar = 0;
@@ -65,6 +68,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
 
   addArma(s, 'pistola');
   recalcular(s);
+  s.perigo = perigoInicial(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
   s.vida = s.S.vida; ganharFadas(s, s.S.soldIni); s.trocas = s.S.trocas;
   for (const id of s.trazidas) pegarReliquia(s, id);
   if (save.arvore.reliquia) pegarReliquia(s, sortearReliquias(s, 1)[0]);

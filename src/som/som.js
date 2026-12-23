@@ -64,6 +64,7 @@ const SONS = {
   alerta: [0.5, () => { for (let i = 0; i < 3; i++) { nota('sawtooth', 220, 208, 0.34, 0.09, i * 0.46); nota('sawtooth', 233, 220, 0.34, 0.09, i * 0.46); } }],
   chefe: [0.5, () => { nota('sawtooth', 92, 32, 1.3, 0.26); ruido(1.2, 0.24, 560, 60); }],
   capanga: [0.5, () => { [147, 139, 147, 110].forEach((f, i) => nota('sawtooth', f, f * 0.98, i === 3 ? 0.5 : 0.14, 0.1, i * 0.15)); ruido(0.4, 0.2, 300, 60); }],
+  perigoso: [0.5, () => { [98, 104, 98, 117].forEach((f, i) => nota('sawtooth', f, f * 1.06, 0.2, 0.09, i * 0.12)); ruido(0.5, 0.14, 900, 120); }],
   ato: [0.5, () => { [392, 523, 659, 784].forEach((f, i) => nota('square', f, f, i === 3 ? 0.4 : 0.12, 0.06, i * 0.1)); nota('sine', 196, 98, 0.5, 0.2); }],
   chefeMorto: [0.5, () => { ruido(1.5, 0.36, 2400, 40); nota('sine', 160, 24, 1.3, 0.3); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => nota('square', f, f, 0.32, 0.06, 0.35 + i * 0.1)); risada(9, 0.09); }],
   golpe: [0.1, () => { nota('sine', 110, 30, 0.26, 0.24); ruido(0.16, 0.16, 800, 90); }],
@@ -118,6 +119,6 @@ export const somFx = {
   ladrao: () => tocar('ladrao'), ladraoFugiu: () => tocar('fugiu'), ladraoCaiu: () => tocar('segredo'), segredo: () => tocar('segredo'), levantou: () => tocar('ossos'), espirro: () => tocar('espirro'), arremesso: () => tocar('arremesso'), acendeu: () => tocar('pavio'),
   porrada: () => tocar('pancada'), acordou: () => tocar('pedra'), escudou: () => tocar('casca'), totem: () => tocar('totem'), prendeu: () => tocar('enrola'), contato: () => tocar('golpe'), dor: () => tocar('dor'), bloqueio: () => tocar('carta'), fenix: () => tocar('rebirth'), fim: () => tocar('fim'),
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('golpe'), furia: () => tocar('chefe'), chefeMorto: () => tocar('chefeMorto'),
-  capanga: () => tocar('capanga'), atoVencido: () => tocar('ato'),
+  capanga: () => tocar('capanga'), perigoSubiu: () => tocar('perigoso'), atoVencido: () => tocar('ato'),
   perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => tocar(p.v > 0 ? 'portal' : 'portalRuim'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : 'morte'), poder: () => tocar('poder'), fusao: () => tocar('fusao'), mimo: () => tocar('mimo'), evoluiu: () => tocar('evoluiu'),
 };

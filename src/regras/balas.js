@@ -1,7 +1,8 @@
 // Balas do grupo: criar, mover e acertar.
 import { PISTA } from '../conteudo/fases.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
-import { MAX_BALA, LONGE } from './memoria.js';
+import { MAX_BALA } from './memoria.js';
+import { RITMO } from '../conteudo/ritmo.js';
 import { CHEFE } from './dano.js';
 import { baterObjeto, carregarPortal } from './objetos.js';
 import { explodir, ferir } from './dano.js';
@@ -43,7 +44,7 @@ export function moverBalas(s, dt) {
     } else if (k === B.foguete) bvz[b] -= 14 * dt;
     else if (k === B.bolha) bvx[b] += Math.sin(bl[b] * 5 + b) * 6 * dt;
     bx[b] += bvx[b] * dt; bz[b] += bvz[b] * dt;
-    if (bl[b] <= 0 || bz[b] < LONGE - 2 || bz[b] > 6 || Math.abs(bx[b]) > PISTA + 1.5) { bl[b] = 0; continue; }
+    if (bl[b] <= 0 || bz[b] < -RITMO.vista - 1 || bz[b] > 6 || Math.abs(bx[b]) > PISTA + 1.5) { bl[b] = 0; continue; }
 
     const raio = EXPLODE[k] ? 0.4 : s.br[b], x = bx[b], z = bz[b];
     perto(s, x, z, raio, (i) => {
@@ -83,7 +84,7 @@ export function bateu(s, b, i) {
   if (EXPLODE[k]) { s.bl[b] = 0; estourar(s, b); return true; }
   if (i !== CHEFE && (k === B.bolha || k === B.lasca || (k === B.chinelo && evo))) s.elento[i] = 1.6;
   if (k === B.chinelo) s.bt[b] = 0; // já procura o próximo
-  if (i !== CHEFE) s.ekz[i] -= INIMIGOS[s.etipo[i]].pesado || s.eelite[i] ? 0.15 : 0.9;
+  if (i !== CHEFE && s.ekz[i] > -2.2) s.ekz[i] -= INIMIGOS[s.etipo[i]].pesado || s.eelite[i] ? 0.15 : 0.9;
   ferir(s, i, s.bd[b], s.bw[b]);
   if (--s.bp[b] < 0) { s.bl[b] = 0; if (k === B.bolha && evo) explodir(s, s.bx[b], s.bz[b], 1.8 * s.br[b], s.bd[b] * 1.5, s.bw[b]); return true; }
   return false;

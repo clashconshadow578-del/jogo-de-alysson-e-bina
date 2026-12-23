@@ -1,3 +1,4 @@
+import { RITMO } from '../ritmo.js';
 import { bala, B } from '../../regras/balas.js';
 import { cada, temAlvo, proximos, lugar, bater, forca, MAGIA } from '../../regras/magias.js';
 
@@ -7,7 +8,7 @@ export default {
     cabeca: {
       nome: 'Bobes da Trovoada', stats: [['critD', 0.12], ['cad', 0.04], ['ult', 0.06]],
       mod: { nome: 'Tempestade Particular', desc: (f) => `A cada 3 segundos cai raio do céu em ${f} ${f > 1 ? 'monstros' : 'monstro'}`,
-        sempre(s, dt, f) { if (!s.n || !cada(s, 'nuvem_cabeca', dt, 3)) return; for (let k = 0; k < f; k++) { const i = Math.floor(s.rng() * s.n); if (s.ehp[i] <= 0 || s.ez[i] < -36) continue; s.fx.magia('nuvem_cabeca', s.ex[i], s.ez[i]); bater(s, i, 24); } } },
+        sempre(s, dt, f) { if (!s.n || !cada(s, 'nuvem_cabeca', dt, 3)) return; for (let k = 0; k < f; k++) { const i = Math.floor(s.rng() * s.n); if (s.ehp[i] <= 0 || s.ez[i] < -RITMO.vista) continue; s.fx.magia('nuvem_cabeca', s.ex[i], s.ez[i]); bater(s, i, 24); } } },
     },
     corpo: {
       nome: 'Robe de Nuvem', stats: [['vida', 14], ['ult', 0.07], ['regen', 0.2]],

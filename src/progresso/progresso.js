@@ -8,7 +8,8 @@ import { SEGREDOS } from '../conteudo/segredos.js';
 export const novoSave = () => ({
   v: 1, moedas: 0, loja: {}, arvore: {}, estrelas: 0, rebirths: 0,
   ganhasNaVida: 0, chefeNaVida: 0,            // zeram a cada rebirth
-  melhorFase: 0, melhorAto: 0, partidas: 0, abates: 0, moedasTotal: 0,
+  melhorFase: 0, melhorAto: 0, perigo: -1, // perigo no fim do ato 1 da última partida (-1 = nunca medido): ver conteudo/pressao.js
+  partidas: 0, abates: 0, moedasTotal: 0,
   reliquias: [], // ficaram da última partida e valem na próxima
   conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
@@ -24,6 +25,7 @@ export function carregarSave(txt) {
     for (const k in base) if (typeof s[k] === typeof base[k] && s[k] !== null) base[k] = s[k];
     for (const k of ['moedas', 'estrelas', 'rebirths', 'ganhasNaVida', 'chefeNaVida', 'caos'])
       if (!Number.isFinite(base[k]) || base[k] < 0) base[k] = 0;
+    if (!Number.isFinite(base.perigo) || base.perigo < 0) base.perigo = -1;
     base.reliquias = Array.isArray(base.reliquias) ? [...new Set(base.reliquias)].filter((id) => Object.hasOwn(RELIQUIAS, id)) : [];
   } catch { /* save estragado: começa do zero */ }
   const novo = novoSave().conta;
@@ -60,7 +62,7 @@ export function rebirth(s) {
   if (!g) return 0;
   s.estrelas += g;
   s.rebirths++;
-  s.moedas = 0; s.ganhasNaVida = 0; s.chefeNaVida = 0;
+  s.moedas = 0; s.ganhasNaVida = 0; s.chefeNaVida = 0; if (s.perigo > 0) s.perigo *= 0.5; // a loja zerou, a horda dá uma colher de chá
   const guarda = 0.08 * (s.arvore.heranca || 0);
   for (const k in s.loja) s.loja[k] = Math.floor(s.loja[k] * guarda);
   return g;

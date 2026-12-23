@@ -10,6 +10,8 @@ A Prilili corre pelos mapas e atira sozinha. Você só desvia, escolhe o portal 
 - **Evolução de armas**: arma no nível 7 mais o livro certo vira uma versão absurda. São 16 receitas; a carta avisa qual livro combina, e cada evolução tem o seu visual.
 - **Baús** com roleta de 1, 3 ou 5 prêmios, e presentes que caem no chão: frango cura, relógio congela, rosário limpa a tela.
 - **10 mapas de 5 atos**: catacumba, praia, caverna de cogumelos, reino das nuvens, fornalha, fundo do mar, ruínas, terra dos doces, cripta gelada e espaço. A luz muda a cada ato, quatro capangas fecham os atos e o chefão espera no quinto. Depois do décimo a jornada não acaba mais, só piora.
+- **Perigo**: se a horda morre longe demais, ela fica mais brava, mais rápida e mais cheia, e paga mais moedas. Se ela chega perto ou machuca a Prilili, acalma. O número ao lado da chama, no alto da tela, mostra o nível.
+- **Ninguém morre escondido**: as armas só alcançam quem já apareceu na tela.
 - **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
 - **Armas e itens secretos**: quatro armas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.
 - **Mutações**: do mapa 2 em diante os monstros vêm gigantes, turbinados, cascudos, cuspidores, regenerantes ou com duas cabeças.

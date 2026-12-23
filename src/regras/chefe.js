@@ -2,6 +2,7 @@
 import { ATAQUES } from '../conteudo/chefes/ataques.js';
 import { PISTA, FASES } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { PRESSAO } from '../conteudo/pressao.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
 import { clamp } from './util.js';
@@ -12,7 +13,7 @@ import { sortearItem } from './itens.js';
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
-  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos);
+  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo);
   s.modo = 'chefe'; s.cs.antes = s.recebido;
   s.chefe = { d, x: 0, z: LONGE, r: d.r, hp, max: hp, flash: 0, entrando: true, t: 0, cd: 1.6, ataque: 0, alvoX: 0, furia: false, seq: null, anim: 0 };
   s.fx.chefe(d);

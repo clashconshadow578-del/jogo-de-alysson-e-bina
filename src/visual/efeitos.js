@@ -119,6 +119,7 @@ export class Efeitos {
   escudou(x, z) { this.grande(F.bolha, x, 0.9, z, 0.8, 2, '#3cf0d0', 0.5); }
   totem(x, z) { this.grande(F.circulo, x, 0.1, z, 2, 10.5, '#3cf0d0', 0.8, { gira: 1.5, rapido: 1 }); this.grande(F.runa, x, 3.6, z, 0.6, 1.6, '#8afff0', 0.7, { vy: 0.8 }); }
   prendeu(k) { const neve = k !== 1; this.texto(neve ? 'CONGELOU!' : 'ENROLOU!', this.hx, 3.3, 0, 0.8, neve ? '#a8e4ff' : '#e6dcc0', 0.8); this.solta(neve ? F.floco : F.gota, this.hx, 1.2, 0.2, neve ? '#c8f4ff' : '#e6dcc0', 12, { v: 3, s: 0.5, gira: 4 }); }
+  perigoSubiu() { clarao(0, 4, -26, '#ff3d4f', 20, 1.2); this.tremer(0.3); }
   capanga() { clarao(0, 3, -30, '#ff5a3c', 16, 1); this.tremer(0.35); }
   atoVencido() { this.anel(0, -3, 11, '#ffc93c', 0.8); this.cacos(0, 2.2, -4, '#ffe28a', 40, 9, 0.6); clarao(0, 3, -4, '#ffe0a0', 14, 0.9); }
   ladrao() { this.texto('LADRÃO DE TESOURO!', 0, 5, -6, 1.1, '#ffc93c', 2); clarao(0, 3, -30, '#ffc93c', 14, 1); }

@@ -27,7 +27,7 @@ export default {
     mao: {
       nome: 'Varinha do Puf', stats: [['dano', 0.15], ['critD', 0.16], ['tam', 0.06]],
       mod: { nome: 'Puf!', desc: (f) => `Tiros têm ${pct(0.8 * f)}% de chance de fazer o monstro sumir na hora`,
-        acertar(s, i, dano, w, f) { if (s.eelite[i] || s.rng() >= 0.008 * f) return dano; s.fx.magia('segredo_mao', s.ex[i], s.ez[i]); return Math.max(dano, s.ehp[i] * 1.01); } },
+        acertar(s, i, dano, w, f) { if (s.eelite[i] || s.t < (s.relogio.adeus || 0) || s.rng() >= 0.008 * f) return dano; s.relogio.adeus = s.t + 0.5; s.fx.magia('segredo_mao', s.ex[i], s.ez[i]); return Math.max(dano, s.ehp[i] * 1.01); } },
     },
   },
 };

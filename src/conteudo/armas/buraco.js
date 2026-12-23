@@ -1,3 +1,4 @@
+import { RITMO } from '../ritmo.js';
 import { abrirBuraco } from '../../regras/buracos.js';
 
 export default {
@@ -8,7 +9,7 @@ export default {
     for (let p = 0; p < Math.min(3, proj); p++) {
       let x = s.x, z = -16, melhor = 0; // abre onde tem mais gente
       for (let q = 0; q < 8 && s.n; q++) {
-        const i = Math.floor(s.rng() * s.n); if (s.ehp[i] <= 0 || s.ez[i] > -5 || s.ez[i] < -34) continue;
+        const i = Math.floor(s.rng() * s.n); if (s.ehp[i] <= 0 || s.ez[i] > -5 || s.ez[i] < -RITMO.vista) continue;
         let g = 0; for (let j = 0; j < s.n; j += 1 + (s.n >> 7)) if (Math.abs(s.ex[j] - s.ex[i]) < 3 && Math.abs(s.ez[j] - s.ez[i]) < 3) g++;
         if (g > melhor) { melhor = g; x = s.ex[i]; z = s.ez[i]; }
       }

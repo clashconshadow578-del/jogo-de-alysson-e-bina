@@ -35,6 +35,7 @@ import { ITENS } from './conteudo/itens/index.js';
 import { MUTACOES } from './conteudo/mutacoes.js';
 import { LOJA } from './conteudo/loja.js';
 import { FASES, mapaDe } from './conteudo/fases.js';
+import { PRESSAO } from './conteudo/pressao.js';
 import { ATOS } from './conteudo/atos.js';
 import { INIMIGOS } from './conteudo/inimigos/index.js';
 import { RELIQUIAS } from './conteudo/reliquias.js';
@@ -66,7 +67,7 @@ const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, meiaLar
 const telasFx = {
   dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo', mapaDe(fase).id); },
   alerta: (d) => hud.faixa(d.nome, d.titulo, 'mal'), chefe: () => clima('chefe', mapaDe(s.fase).id), furia: (d) => hud.faixa('Ficou com raiva!', `${d.nome} está mais rápido`, 'mal'),
-  evoluiu: (w) => { evoluida = nomeArma(w); }, novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
+  evoluiu: (w) => { evoluida = nomeArma(w); }, perigoSubiu: (n) => hud.faixa(`Perigo ${n}!`, `A horda ficou mais brava. +${Math.round((PRESSAO.moedas(n) - 1) * 100)}% de moedas`, 'mal'), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
   capanga: (t) => hud.faixa(`${INIMIGOS[t].nome} Capanga!`, 'Derrube para passar de ato', 'mal'), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
   ladrao: () => hud.faixa('Ladrão de Tesouro!', 'Derrube antes que ele fuja com o saco', 'segredo'), ladraoCaiu: () => vibrar([40, 30, 40]), ladraoFugiu: () => hud.faixa('Ele fugiu!', 'O tesouro foi junto', 'mal'),
   segredo: () => { hud.faixa('Psst... Prilili!', 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
