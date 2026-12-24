@@ -38,7 +38,7 @@ const matCeu = (glsl) => new THREE.ShaderMaterial({
     varying vec3 vDir; uniform vec3 uNeblina, uTopo; uniform float uTempo, uNoite, uEclipse, uEscuro; ${RUIDO}
     // noite e eclipse, por cima do céu de qualquer mapa aberto
     vec3 escurece(vec3 c, vec3 d, vec3 base) {
-      c = mix(c, base + (c - base) * 0.16, max(uNoite, uEclipse));
+      c = mix(c, base + (c - base) * 0.16, max(uNoite * 0.86, uEclipse));
       vec2 q = vec2(atan(d.x, -d.z) * 2.2, d.y * 3.2); float alto = smoothstep(-0.20, -0.08, d.y);
       for (int i = 1; i < 3; i++) { vec2 u = q * (9.0 + float(i) * 8.0), k = floor(u); float r = h(k + float(i) * 17.0); vec2 f = fract(u) - 0.5 - (vec2(h(k + 2.0), h(k + 5.0)) - 0.5) * 0.6; c += vec3(0.9, 0.95, 1.0) * uNoite * alto * step(0.78, r) * smoothstep(0.13, 0.0, length(f)) * (0.6 + 0.4 * sin(uTempo * 2.0 + r * 60.0)) * 1.4; }
       vec2 m = vec2(d.x / -d.z, d.y / -d.z) - vec2(0.11, -0.085); float l = length(m), lua = uNoite * (1.0 - uEclipse);
@@ -46,8 +46,14 @@ const matCeu = (glsl) => new THREE.ShaderMaterial({
       vec2 s = vec2(d.x / -d.z, d.y / -d.z) - vec2(0.0, -0.10); l = length(s); float a = atan(s.y, s.x), coroa = 0.75 + 0.25 * sin(a * 9.0 + uTempo * 0.7) * sin(a * 5.0 - uTempo * 0.5);
       c += S(1.0, 0.30, 0.34) * uEclipse * coroa * (exp(-max(0.0, l - 0.055) * 17.0) * 1.5); return mix(c, S(0.10, 0.01, 0.06), uEclipse * smoothstep(0.057, 0.054, l));
     }
-    float nuvens(vec3 d, float q) { if (d.y < -0.02) return 0.0; vec2 p = d.xz / (d.y + 0.16) * q + uTempo * 0.03; float n = ruido(p * 1.3) * 0.6 + ruido(p * 3.1) * 0.28 + ruido(p * 6.7) * 0.12; return smoothstep(0.50, 0.72, n) * smoothstep(-0.02, 0.05, d.y); }
-    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)), base = c; ${glsl} if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c *= 1.0 - 0.84 * uEscuro; c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
+    // nuvens de algodão em pé no horizonte: y0 = altura da base, alt = até onde sobem, k = quantas cabem. Devolve (quanto cobre, quanto de luz)
+    vec2 cumulo(float a, float y, float y0, float alt, float k, float s) {
+      float x = a * k + s, m = ruido(vec2(x * 0.9, s)), H = alt * smoothstep(0.30, 0.85, m), gomo = 0.0;
+      for (int i = 0; i < 3; i++) { float f = 2.3 + float(i) * 2.9, u = x * f + float(i) * 1.7, q = fract(u) - 0.5; gomo += sqrt(max(0.0, 0.25 - q * q)) * (0.6 + 0.8 * h(vec2(floor(u), s + float(i)))) / (1.0 + float(i) * 0.9); }
+      float topo = y0 + H * (0.45 + 0.62 * gomo) , cobre = smoothstep(0.0035, -0.0025, y - topo) * smoothstep(y0 - 0.02, y0 + 0.012, y) * step(0.004, H);
+      float bola = ruido(vec2(x * 5.0, (y - y0) * k * 5.0 + s)) * 0.6 + ruido(vec2(x * 11.0, (y - y0) * k * 11.0)) * 0.4; return vec2(cobre, clamp((y - y0) / max(0.004, topo - y0) * 0.75 + (bola - 0.42) * 0.9, 0.0, 1.0));
+    }
+    void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.21, 0.09, d.y)), base = c; if (d.y > -0.42) { ${glsl} c = mix(uNeblina, c, smoothstep(-0.42, -0.33, d.y)); } if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c *= 1.0 - 0.84 * uEscuro; c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
       ${PARA_TELA}
     }`,
 });

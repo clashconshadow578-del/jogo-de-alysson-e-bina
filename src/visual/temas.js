@@ -11,7 +11,7 @@ export const TEMAS = {
   cripta: { neblina: '#0c1c38', topo: '#061030', amb: '#5878a8', tocha: '#8fd0ff', piso: '#9cc0dc', parede: '#86a8c8', veio: '#c8f4ff', veioForca: 0.2, tapete: '#2f4fa8', chama: '#a8e4ff' },
   fornalha: { neblina: '#260706', topo: '#1c0606', amb: '#6a3230', tocha: '#ff6a2a', piso: '#6a4a48', parede: '#5e3f3e', veio: '#ff5a14', veioForca: 1.25, tapete: null, chama: '#ff7a24' },
   praia: { neblina: '#a8e2ee', topo: '#2f9be0', amb: '#9aa6b8', sol: '#ffe9c4', fim: 62, cobre: 0.8, dir: [0.5, 0.76, 0.4] },
-  ceu: { neblina: '#dbe6ff', topo: '#4f8ff0', amb: '#a8b4dc', sol: '#ffeedd', fim: 62, cobre: 0.95, dir: [0.5, 0.78, 0.38] },
+  ceu: { neblina: '#bcd0ff', topo: '#3f80f0', amb: '#a8b4dc', sol: '#ffeedd', fim: 62, cobre: 0.95, dir: [0.5, 0.78, 0.38] },
   mar: { neblina: '#0e5a7c', topo: '#38b4d0', amb: '#3f86a0', sol: '#8edbe0', fim: 56, cobre: 0.25, semCeu: 1, dir: [0.28, 0.9, 0.3], feixe: 0.34 },
   doces: { neblina: '#ffc8e4', topo: '#b48aff', amb: '#c09ab8', sol: '#ffe6d0', fim: 62, cobre: 0.8, dir: [0.46, 0.78, 0.42] },
   espaco: { neblina: '#160c38', topo: '#05030f', amb: '#6a5a9c', sol: '#b8b0ff', fim: 70, cobre: 0.1, semCeu: 1, dir: [0.55, 0.7, 0.45] },
