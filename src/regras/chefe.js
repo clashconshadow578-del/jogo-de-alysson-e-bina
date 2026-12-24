@@ -16,6 +16,7 @@ import { cristal } from './lojinha.js';
 import { limparEstados } from './estados.js';
 import { limparAlvos } from './alvos.js';
 import { baterVida } from './trombada.js';
+import { alerta } from './tarefas.js';
 
 // casa = onde ele para   piso = vida em que cada etapa acaba   cena = segundos de rugido, sem levar dano   verso = segundos de cada verso do canto
 export const LUTA = { casa: -22, piso: [2 / 3, 1 / 3, 0], anda: 13, passo: 0.55, chega: 2.2, cena: 1.7, verso: 2.6, exposto: 2, casca: 0.25, unica: [7, 0.4, 0.4], cada: [15, 13, 9.5], fala: 10,
@@ -25,7 +26,7 @@ export const LIM = PISTA - 0.7; // até onde a Prilili anda para cada lado
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
-  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo);
+  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo) * (1 + alerta(s)); // quem fugiu contou tudo para ele
   limparEstados(s, MAX_INI); s.modo = 'chefe'; s.cs.antes = s.recebido; soltar(s);
   s.chefe = {
     d, x: 0, y: 0, z: LONGE, r: d.r, hp, max: hp, flash: 0, entrando: true, t: 0, cd: 1.6, ataque: 0, alvoX: 0, furia: false, seq: null, anim: 0,

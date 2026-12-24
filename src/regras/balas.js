@@ -5,6 +5,7 @@ import { MAX_BALA } from './memoria.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CHEFE } from './dano.js';
 import { baterObjeto, carregarPortal } from './objetos.js';
+import { baterSelo } from './tarefas.js';
 import { explodir, ferir } from './dano.js';
 import { maisPerto, perto } from './grade.js';
 import { runaPorNumero } from '../conteudo/runas/index.js';
@@ -65,7 +66,7 @@ export function moverBalas(s, dt) {
     }
     for (const p of s.objetos) {
       if (s.bprop[b] === p.id || Math.abs(p.z - z) > 0.7 || Math.abs(p.x - x) > p.w + raio) continue;
-      if (p.t === 'portal') { s.bprop[b] = p.id; carregarPortal(s, p); }
+      if (p.t === 'portal') { s.bprop[b] = p.id; carregarPortal(s, p); } else if (p.t === 'selo') { s.bprop[b] = p.id; baterSelo(s, p); }
       else if (p.hp > 0) {
         s.bprop[b] = p.id;
         if (EXPLODE[k]) { bl[b] = 0; estourar(s, b); } // a explosão já machuca o objeto

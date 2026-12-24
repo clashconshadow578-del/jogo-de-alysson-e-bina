@@ -12,11 +12,11 @@ export const novoSave = () => ({
   melhorFase: 0, melhorAto: 0, perigo: -1, // perigo no fim do ato 1 da última partida (-1 = nunca medido): ver conteudo/pressao.js
   partidas: 0, abates: 0, moedasTotal: 0,
   reliquias: [], // ficaram da última partida e valem na próxima
-  conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, fusao: 0, minutos: 0 }, // para as metas
+  conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, tarefas: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
   armas: {}, arma: 'pistolinha', azar: {}, heroinas: {}, heroina: 'prilili', // armas iniciais e personagens: ver arsenal.js
   segredos: {}, // runas secretas já descobertas: { chinelo: 1 }
-  bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true,
+  bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true, luz: true,
 });
 
 export function carregarSave(txt) {

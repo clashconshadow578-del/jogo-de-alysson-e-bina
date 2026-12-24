@@ -7,7 +7,6 @@ import { correr, calar, dar, semTela, vencerChefe } from '../tools/ajuda-testes.
 import { usarPoder } from '../src/regras/ataque.js';
 import { inimigo } from '../src/regras/hordas.js';
 import { ferir, apanhar } from '../src/regras/dano.js';
-import { passarPortal, carregarPortal } from '../src/regras/objetos.js';
 import { ATAQUES } from '../src/conteudo/chefes/ataques.js';
 import { RUNAS } from '../src/conteudo/runas/index.js';
 import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
@@ -29,7 +28,7 @@ test('cada inimigo comum morto vale exatamente 1 moeda', () => {
 });
 
 test('inimigo que passa batido não dá moeda', () => {
-  const s = nova(); s.proxOnda = s.proxObjeto = 1e9; calar(s);
+  const s = nova(); s.proxMonstro = s.proxObjeto = 1e9; calar(s);
   inimigo(s, 0, 4.5, 7.5); rodar(s, 1);
   assert.equal(s.n, 0); assert.equal(s.moedas, 0);
 });
@@ -46,7 +45,7 @@ test('morrer encerra a partida e a Fênix salva uma única vez', () => {
 
 test('toda runa de ataque causa dano, com e sem a joia única', () => {
   for (const r of Object.values(RUNAS)) if (r.tiro || r.sempre || r.acertar) for (const joia of [false, true]) {
-    const s = nova(); s.proxOnda = s.proxObjeto = 1e9; dar(s, r.id, 1, joia);
+    const s = nova(); s.proxMonstro = s.proxObjeto = 1e9; dar(s, r.id, 1, joia);
     for (let i = 0; i < 40; i++) { const k = inimigo(s, 0, (i % 9) - 4, -7 - (i % 8) * 2); s.ed[k] = 0; s.ev[k] = -3.5; s.ehp[k] = s.emax[k] = 1e6; }
     rodar(s, 14); assert.ok(s.danos[r.idx] > 0, `${r.id} ${joia}`);
   }
@@ -85,30 +84,11 @@ test('todas as relíquias podem ser pegas e acabam', () => {
   assert.equal(Object.keys(s.reliquias).length, Object.keys(RELIQUIAS).length); assert.deepEqual(sortearReliquias(s, 3), []); rodar(s, 5);
 });
 
-const portal = (g, v) => ({ id: 7, t: 'portal', g, v, falta: RITMO.portal[g].tiros(0), sobe: 0, par: 1, x: 0, w: 2.45, z: -9, hp: 0, flash: 0 });
-test('portal sobe enquanto leva tiro, sem limite, e conta tudo ao atravessar', () => {
-  const s = nova(), p = portal('dano', 2.4), dano = s.S.dano; let antes = 0;
-  for (let k = 0; k < 6; k++) { for (let i = 0; i < 9000; i++) carregarPortal(s, p); assert.ok(p.v > antes + 1.5, `parou em ${p.v}`); antes = p.v; }
-  passarPortal(s, p); assert.equal(s.joias.dano.v, p.v); assert.ok(s.S.dano > dano * 1.2);
-});
-
-test('cada tiro conta um, o que falta bate com o que aparece, e dano e cadência sobem de 0,3 em 0,3', () => {
-  for (const g of ['dano', 'cad', 'ult', 'vida']) {
-    const s = nova(), p = portal(g, 2.4); let q = p.falta; assert.ok(q > 1);
-    for (let n = 1; n < 8; n++) { for (; q > 1; q--) { carregarPortal(s, p); assert.equal(p.falta, q - 1); assert.equal(p.sobe, n - 1); } carregarPortal(s, p); assert.equal(p.sobe, n); assert.ok(Math.abs(p.v - 2.4 - 0.3 * n) < 1e-6); q = p.falta; }
-    const antes = s.S[g]; passarPortal(s, p); assert.ok(s.S[g] > antes);
-  }
-  const s = nova(), m = portal('dano', -0.3); for (let i = m.falta; i > 0; i--) carregarPortal(s, m); assert.equal(m.v, 0.3); // de negativo vai para positivo
-  for (const g in RITMO.portal) for (let n = 0; n < 200; n++) assert.ok(RITMO.portal[g].tiros(n + 1) >= RITMO.portal[g].tiros(n));
-  const tipos = new Set(), b = nova(); for (let i = 0; i < 900; i++) { b.proxOnda = 1e9; b.nObjeto = 0; b.proxObjeto = 0; b.ft = 1; b.objetos.length = 0; passo(b, 1 / 60); for (const o of b.objetos) { tipos.add(o.g); if (o.g === 'dano' && o.v > 0) assert.ok(o.v < 4); } }
-  assert.deepEqual([...tipos].sort(), ['arm', 'cad', 'cura', 'dano', 'regen', 'ult', 'vida']);
-});
-
 test('não dá para passar entre os dois portais sem pegar nenhum', () => {
   for (const x of [0, -0.04, 0.04, 4.3, -4.3]) {
-    const s = nova(); s.proxOnda = s.proxObjeto = 1e9; calar(s); s.x = s.alvo = x;
-    for (const lado of [-2.5, 2.5]) s.objetos.push({ id: s.prox++, t: 'portal', g: 'arm', v: 3, falta: 10, sobe: 0, par: 99, x: lado, w: 2.45, z: -3, hp: 0, flash: 0 });
-    rodar(s, 2); assert.equal(s.S.arm, 3, `x=${x}`); assert.equal(s.objetos.length, 0);
+    const s = nova(); s.proxMonstro = s.proxObjeto = 1e9; calar(s); s.x = s.alvo = x;
+    for (const lado of [-2.5, 2.5]) s.objetos.push({ id: s.prox++, t: 'portal', g: 'grandao', v: 3, falta: 10, sobe: 0, par: 99, x: lado, w: 2.45, z: -3, hp: 0, flash: 0 });
+    rodar(s, 2); assert.equal(s.dons.grandao.v, 3, `x=${x}`); assert.equal(s.objetos.length, 0);
   }
 });
 

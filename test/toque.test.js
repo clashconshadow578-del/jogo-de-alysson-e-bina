@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
 import { inimigo } from '../src/regras/hordas.js';
 import { entrarChefe, LUTA } from '../src/regras/chefe.js';
-import { apanhar, defesa } from '../src/regras/dano.js';
+import { apanhar, defesa, ferir } from '../src/regras/dano.js';
 import { opcoes } from '../src/regras/runas.js';
-import { passarPortal } from '../src/regras/objetos.js';
+import { ganharDom } from '../src/regras/dons.js';
 import { recalcular } from '../src/regras/atributos.js';
 import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
@@ -15,7 +15,7 @@ import { novoSave } from '../src/progresso/progresso.js';
 import { semente } from '../src/regras/util.js';
 import { correr, calar, dar, forte } from '../tools/ajuda-testes.js';
 
-const nova = (save = novoSave(), sd = 1) => { const s = calar(correr(novaPartida({ save, rng: semente(sd) }))); s.proxOnda = s.proxObjeto = 1e9; s.S.regen = 0; return s; };
+const nova = (save = novoSave(), sd = 1) => { const s = calar(correr(novaPartida({ save, rng: semente(sd) }))); s.proxMonstro = s.proxObjeto = 1e9; s.S.regen = 0; return s; };
 const anda = (s, seg, f) => { for (let q = 0; q < seg * 60 && s.modo !== 'fim'; q++) { f?.(q); passo(s, 1 / 60); } };
 const poe = (s, tipo, vida, x = 0, z = -4, elite = 0) => { const i = inimigo(s, tipo, x, z, elite, 0); s.ehp[i] = s.emax[i] = vida; s.ev[i] = 4; return i; };
 const noFim = (s, i, vida) => { entrarChefe(s); const b = s.chefe; b.entrando = false; b.cena = 0; b.z = LUTA.perto; b.d = CHEFES[i]; b.etapa = 3; b.furia = true; b.max = vida * 4; b.hp = vida; b.desce = 0.95; return b; };
@@ -57,7 +57,7 @@ test('todo chefão que encosta: tira a vida que tem, morre se ela aguenta e mata
 test('a vida não cresce sozinha de ato em ato: só pelo que o jogador escolhe', () => {
   const s = nova(), v = s.S.vida; for (let f = 1; f <= 10; f++) for (let a = 1; a <= 5; a++) { s.fase = f; s.ato = a; recalcular(s); assert.equal(s.S.vida, v); }
   dar(s, 'fermento'); assert.ok(Math.abs(s.S.vida - v * 1.6) < 1e-6); dar(s, 'fermento'); assert.ok(Math.abs(s.S.vida - v * 1.6 ** 2) < 1e-6, 'multiplica a cada cópia');
-  const p = nova(); passarPortal(p, { id: 1, t: 'portal', g: 'vida', v: 50, falta: 1, sobe: 0, x: 0, z: 0, w: 2, flash: 0 }); assert.ok(Math.abs(p.S.vida - v * 1.5) < 1e-6);
+  const p = nova(); ganharDom(p, 'coracao', 10); for (let k = 0; k < 60; k++) { assert.equal(p.S.vida, v); const i = inimigo(p, 0, 0, -9, 0, 0); ferir(p, i, 1e9, 0); passo(p, 1 / 60); } assert.ok(Math.abs(p.S.vida - v * 1.1) < 1e-6, 'Coração Guloso: a cada 60 mortes');
   const l = novoSave(); l.loja.vida = 10; assert.ok(Math.abs(nova(l).S.vida - v * 1.1 ** 10) < 1e-6);
 });
 

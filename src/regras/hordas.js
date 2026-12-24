@@ -13,12 +13,13 @@ import { golpe } from './arma.js';
 import { limparEstados } from './estados.js';
 import { andamento, atoDe } from './ato.js';
 import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
+import { escapou } from './tarefas.js';
 
 // mut = mutações dele; sem dizer nada, sorteia (elite já é especial e não muta)
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
   const i = s.n++, d = INIMIGOS[tipo];
-  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (elite ? ELITE.hp : 1);
+  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (1 + s.pacto.vida) * (elite ? ELITE.hp : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   const porte = RITMO.porte * (elite ? ELITE.escala : 1); s.er[i] = d.r * porte; limparEstados(s, i);
@@ -26,15 +27,16 @@ export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutac
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
   s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0; s.evolta[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
-  s.eesc[i] = porte; mutar(s, i, mut); s.ecasca[i] += d.casca || 0;
+  s.eesc[i] = porte; s.emissao[i] = 0; s.egolpe[i] = 1; mutar(s, i, mut); s.ecasca[i] += d.casca || 0; if (s.pacto.vel) s.ev[i] = (RITMO.corrida + s.ev[i]) * (1 + s.pacto.vel) - RITMO.corrida;
   return i;
 }
 
 // Quem mora no mapa desta fase. Da segunda volta em diante, de vez em quando aparece visita de outro mapa.
-export function sortearTipo(s) {
+//   leve = só os que vêm aos montes
+export function sortearTipo(s, leve = false) {
   const { bichos } = mapaDe(s.fase), ja = Object.keys(bichos).slice(0, atoDe(s).bichos); // os tipos vão chegando ato por ato
   if (voltaDe(s.fase) > 1 && s.rng() < CHANCE_VISITA) { const i = Math.floor(s.rng() * INIMIGOS.length); return INIMIGOS[i].sozinho ? 0 : i; }
-  const peso = (d) => (ja.includes(d.id) ? bichos[d.id] : 0);
+  const peso = (d) => (ja.includes(d.id) && !(leve && d.horda) ? bichos[d.id] : 0);
   let tot = 0;
   for (const d of INIMIGOS) tot += peso(d);
   let k = s.rng() * tot;
@@ -44,19 +46,21 @@ export function sortearTipo(s) {
 // os dois mais comuns do mapa: é quem o chefão chama
 export const tropa = (s) => Object.keys(mapaDe(s.fase).bichos).slice(0, 2).map((id) => T[id]);
 
-export function onda(s, qtd) {
-  const r = s.rng, tipo = sortearTipo(s), forma = Math.floor(r() * 5);
-  if (INIMIGOS[tipo].horda) qtd = INIMIGOS[tipo].horda(qtd);
-  qtd = Math.max(1, Math.round(qtd));
-  const cx = (r() * 2 - 1) * (PISTA - 1.4);
-  for (let i = 0; i < qtd; i++) {
-    let x, z;
-    if (forma === 0) { x = (r() * 2 - 1) * PISTA; z = -r() * 10; }                                    // solto
-    else if (forma === 1) { x = ((i % 9) / 8 * 2 - 1) * (PISTA - 0.6); z = -Math.floor(i / 9) * 1.3; } // linha
-    else if (forma === 2) { x = cx + ((i % 3) - 1) * 1.05; z = -Math.floor(i / 3) * 1.15; }           // coluna
-    else if (forma === 3) { const l = Math.ceil(i / 2) * (i % 2 ? 1 : -1); x = cx * 0.4 + l * 0.6; z = -Math.abs(l) * 0.9; } // cunha
-    else { const a = r() * 6.28, d = Math.sqrt(r()) * (0.8 + Math.sqrt(qtd) * 0.45); x = cx + Math.cos(a) * d; z = Math.sin(a) * d - 3; } // bolo
-    inimigo(s, tipo, x, LONGE + z);
+// O rio de monstros: nasce um de cada vez, sem parar, e cada vez mais rápido. parte = 0 a 1 (menos gente enquanto passa um portão)
+// Quem é pesado vale por vários: depois dele a fila espera mais.
+// TETO = quantos dos que atiram cabem na tela. Contas feitas na primeira vez, porque os módulos de conteúdo se importam em roda.
+let VALE = null, TETO = null;
+const pesar = () => { VALE = INIMIGOS.map((d) => (d.horda ? Math.max(1, 4 / Math.max(0.5, d.horda(4))) : 1)); TETO = INIMIGOS.map((d) => (d.horda ? 3 * Math.min(12, d.horda(1e9)) : Infinity)); };
+export function brotar(s, dt, parte = 1) {
+  if (!VALE) pesar();
+  const ritmo = RITMO.fluxo(s.fase, andamento(s)) * PRESSAO.onda(s.perigo) * (1 + s.pacto.gente) * parte; if (ritmo <= 0) return;
+  s.proxMonstro -= dt;
+  for (let q = 0; s.proxMonstro <= 0 && q < 40; q++) {
+    let tipo = sortearTipo(s); if (TETO[tipo] < Infinity) { let vivos = 0; for (let i = 0; i < s.n; i++) if (s.etipo[i] === tipo) vivos++; if (vivos >= TETO[tipo]) tipo = sortearTipo(s, true); }
+    // metade vem espalhada; a outra metade, num veio que serpenteia pela pista
+    const veio = Math.sin(s.dist * 0.045) * (PISTA - 1.5) + Math.sin(s.dist * 0.113 + 2) * 0.9, r = s.rng, x = r() < 0.5 ? (r() * 2 - 1) * PISTA : veio + (r() + r() - 1) * 1.7;
+    if (inimigo(s, tipo, x, LONGE - r() * 3) >= 0) s.nascidos++;
+    s.proxMonstro += VALE[tipo] / ritmo;
   }
 }
 
@@ -95,9 +99,9 @@ export function moverInimigos(s, dt, vel) {
       if (s.eelite[i]) { if (testa) cabecada(s, ex[i], ez[i], testa); if (ehp[i] <= 0) continue; trombar(s, i, tipo); if (espinho) explodir(s, s.ex[i], s.ez[i], 2.6, golpe(s, 0, 10), s.runas.casca.idx); if (s.modo === 'fim') return; continue; }
       const vida = ehp[i]; ehp[i] = 0; if (testa) cabecada(s, ex[i], ez[i], testa); s.fx.contato(ex[i], ez[i], tipo);
       if (espinho) explodir(s, ex[i], ez[i], 2.6, golpe(s, 0, 10), s.runas.casca.idx);
-      baterVida(s, vida, tipo);
+      baterVida(s, vida * s.egolpe[i], tipo);
       if (s.modo === 'fim') return;
     } else if (s.eelite[i]) { if (ez[i] > 1.5) errar(s, i); } // elite nunca passa batido
-    else if (ez[i] > 8) ehp[i] = 0; // passou batido: sem moeda
+    else if (ez[i] > 8) { ehp[i] = 0; escapou(s, i); } // passou batido: sem moeda, e o chefão fica sabendo
   }
 }

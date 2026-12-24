@@ -2,6 +2,7 @@
 //   veio = cor que brilha entre as pedras   veioForca = 0 apaga   tapete = cor ou null
 // Mapas abertos (chão, céu e enfeites em mundos/): neblina = cor do horizonte   topo = cor do alto do céu   sol = luz que vem de cima
 //   fim = distância em que a neblina fecha   cobre = quanto as luzes tapam o fundo (em fundo claro, sem isso elas somem)
+//   dir = para que lado fica a luz que faz sombra [x, y, z]   feixe = força dos raios de luz no ar
 //   semCeu = não ganha lua nem estrelas de noite (debaixo d'água, espaço)
 export const TEMAS = {
   catacumba: { neblina: '#160a18', amb: '#4b3a5e', tocha: '#ff9a4a', piso: '#83728a', parede: '#7a6885', veio: '#ff4f9a', veioForca: 0, tapete: '#a3203f', enfeite: 'ossos', chama: '#ffa23c' },
@@ -9,11 +10,11 @@ export const TEMAS = {
   ruinas: { neblina: '#10131f', amb: '#4a5872', tocha: '#5fd8ff', piso: '#8a8b82', parede: '#7f8580', veio: '#3cf0d0', veioForca: 0.4, tapete: null, enfeite: 'runa', chama: '#6ce6ff' },
   cripta: { neblina: '#0c1c38', amb: '#5878a8', tocha: '#8fd0ff', piso: '#9cc0dc', parede: '#86a8c8', veio: '#c8f4ff', veioForca: 0.2, tapete: '#2f4fa8', enfeite: 'gelo', chama: '#a8e4ff' },
   fornalha: { neblina: '#260706', amb: '#6a3230', tocha: '#ff6a2a', piso: '#6a4a48', parede: '#5e3f3e', veio: '#ff5a14', veioForca: 1.25, tapete: null, enfeite: 'brasa', chama: '#ff7a24' },
-  praia: { neblina: '#a8e2ee', topo: '#2f9be0', amb: '#9aa6b8', sol: '#ffe9c4', fim: 62, cobre: 0.8 },
-  ceu: { neblina: '#dbe6ff', topo: '#4f8ff0', amb: '#a8b4dc', sol: '#ffeedd', fim: 62, cobre: 0.95 },
-  mar: { neblina: '#0e5a7c', topo: '#38b4d0', amb: '#3f86a0', sol: '#7ec8d0', fim: 56, cobre: 0.25, semCeu: 1 },
-  doces: { neblina: '#ffc8e4', topo: '#b48aff', amb: '#c09ab8', sol: '#ffe6d0', fim: 62, cobre: 0.8 },
-  espaco: { neblina: '#160c38', topo: '#05030f', amb: '#6a5a9c', sol: '#b8b0ff', fim: 70, cobre: 0.1, semCeu: 1 },
+  praia: { neblina: '#a8e2ee', topo: '#2f9be0', amb: '#9aa6b8', sol: '#ffe9c4', fim: 62, cobre: 0.8, dir: [0.5, 0.76, 0.4] },
+  ceu: { neblina: '#dbe6ff', topo: '#4f8ff0', amb: '#a8b4dc', sol: '#ffeedd', fim: 62, cobre: 0.95, dir: [0.5, 0.78, 0.38] },
+  mar: { neblina: '#0e5a7c', topo: '#38b4d0', amb: '#3f86a0', sol: '#8edbe0', fim: 56, cobre: 0.25, semCeu: 1, dir: [0.28, 0.9, 0.3], feixe: 0.34 },
+  doces: { neblina: '#ffc8e4', topo: '#b48aff', amb: '#c09ab8', sol: '#ffe6d0', fim: 62, cobre: 0.8, dir: [0.46, 0.78, 0.42] },
+  espaco: { neblina: '#160c38', topo: '#05030f', amb: '#6a5a9c', sol: '#b8b0ff', fim: 70, cobre: 0.1, semCeu: 1, dir: [0.55, 0.7, 0.45] },
 };
 
 // A luz muda de um ato para o outro, dentro do mesmo mapa. Cada cor daqui puxa a cor do tema: [para onde, quanto de 0 a 1].
@@ -22,10 +23,10 @@ export const TEMAS = {
 export const LUZ_DO_ATO = {
   aberto: [
     {},
-    { neblina: ['#ffdf9e', 0.45], topo: ['#4aa4f0', 0.3], sol: ['#ffc46a', 0.55] },                                                              // fim de tarde
-    { neblina: ['#ff8f5e', 0.72], topo: ['#6a3fae', 0.72], amb: ['#a0709a', 0.6], sol: ['#ff8a4a', 0.75], cobre: 0.6 },                          // pôr do sol
-    { neblina: ['#1d2f66', 0.86], topo: ['#070a26', 0.92], amb: ['#26326e', 0.85], sol: ['#4f69c8', 0.9], cobre: 0.3, noite: 1 },                // noite
-    { neblina: ['#4a0d2c', 0.88], topo: ['#12020f', 0.94], amb: ['#4a1c40', 0.85], sol: ['#c22f4e', 0.9], cobre: 0.3, noite: 0.5, eclipse: 1 },  // eclipse
+    { neblina: ['#ffdf9e', 0.45], topo: ['#4aa4f0', 0.3], sol: ['#ffc46a', 0.55], dir: [0.7, 0.58, 0.42] },                                                              // fim de tarde
+    { neblina: ['#ff8f5e', 0.72], topo: ['#6a3fae', 0.72], amb: ['#a0709a', 0.6], sol: ['#ff8a4a', 0.75], cobre: 0.6, dir: [0.84, 0.44, 0.3] },                          // pôr do sol
+    { neblina: ['#1d2f66', 0.86], topo: ['#070a26', 0.92], amb: ['#26326e', 0.85], sol: ['#6f8cf0', 0.9], cobre: 0.3, noite: 1, dir: [-0.5, 0.74, 0.4] },                // noite
+    { neblina: ['#4a0d2c', 0.88], topo: ['#12020f', 0.94], amb: ['#4a1c40', 0.85], sol: ['#d23a58', 0.9], cobre: 0.3, noite: 0.5, eclipse: 1, dir: [-0.42, 0.72, -0.4] },  // eclipse
   ],
   mar: [ // descendo cada vez mais fundo
     {},

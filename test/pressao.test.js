@@ -23,7 +23,7 @@ test('nenhuma runa, item, explosão ou mimo fere quem ainda não apareceu na tel
     let longe = 0, acertos = 0; const s = nova(novoSave(), ouvir({ acerto: (x, y, z) => { acertos++; if (z < -RITMO.vista - 0.01) longe++; } }));
     dar(s, id, 5, joia); if (id !== 'pressa') dar(s, 'pressa', 3);
     for (let q = 0; q < 40 * 4; q++) {
-      s.proxOnda = s.proxObjeto = 1e9; s.vida = 1e9; s.ft = 1; s.n = 0; s.chefe = null;
+      s.proxMonstro = s.proxObjeto = 1e9; s.vida = 1e9; s.ft = 1; s.n = 0; s.chefe = null;
       for (let k = 0; k < 40; k++) { const i = inimigo(s, 0, (k % 9) - 4, -2 - k * 1.5, 0, 0); s.ehp[i] = s.emax[i] = 1e12; }
       passo(s, 1 / 40);
     }
@@ -38,13 +38,13 @@ test('itens lendários também respeitam a vista', () => {
   for (const id in ITENS) {
     const v = novoSave(); v.itens[id] = 4; v.equip[ITENS[id].espaco] = id;
     let longe = 0; const s = nova(v, ouvir({ acerto: (x, y, z) => { if (z < -RITMO.vista - 0.01) longe++; } })); calar(s);
-    for (let q = 0; q < 40 * 9; q++) { s.proxOnda = s.proxObjeto = 1e9; s.vida = 1e9; s.ft = 1; s.n = 0; for (let k = 0; k < 30; k++) { const i = inimigo(s, 0, (k % 9) - 4, -2 - k * 2, 0, 0); s.ehp[i] = s.emax[i] = 1e12; } passo(s, 1 / 40); }
+    for (let q = 0; q < 40 * 9; q++) { s.proxMonstro = s.proxObjeto = 1e9; s.vida = 1e9; s.ft = 1; s.n = 0; for (let k = 0; k < 30; k++) { const i = inimigo(s, 0, (k % 9) - 4, -2 - k * 2, 0, 0); s.ehp[i] = s.emax[i] = 1e12; } passo(s, 1 / 40); }
     assert.equal(longe, 0, id);
   }
 });
 
 test('perigo sobe com a horda morrendo longe, desce com ela perto e cai quando a Prilili apanha', () => {
-  const roda = (z, matando, forca = 40) => { const s = nova(forte(novoSave(), 200)); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; for (let q = 0; q < 40 * 20; q++) { s.proxOnda = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
+  const roda = (z, matando, forca = 40) => { const s = nova(forte(novoSave(), 200)); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; for (let q = 0; q < 40 * 20; q++) { s.proxMonstro = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
   assert.ok(roda(-40, true) > 14); assert.ok(roda(-17, true) > 11); assert.equal(roda(-11, true), 10); assert.ok(roda(-3, true) < 5);
   assert.ok(roda(-40, true, 0) < 14, 'arma fraca que só vence por golpe de sorte para de subir o perigo');
   assert.equal(roda(-40, false), 10, 'horda só parada lá longe não conta');

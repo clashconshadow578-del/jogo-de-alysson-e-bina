@@ -4,9 +4,14 @@ Um jogo de Alysson e Bina. Runner de tiro roguelike em 3D para navegador, no cel
 
 A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, escolhe a faixa e monta uma arma que começa pistolinha e termina Fim do Mundo Portátil.
 
+- **O caminho até o chefão tem tarefa.** Cada ato tem três trechos, e cada trecho pede uma coisa: derrubar monstros, pegar almas, quebrar selos, tomar chaves, ficar dentro da luz da lua ou proteger um ovo. Sem cumprir, o portão fica trancado e a horda engrossa. Só desviar não passa mais.
+- **Quem foge avisa o chefão**: cada monstro que passa por você deixa o chefão com mais vida.
+- **Os monstros não vêm em ondas**: é um rio que só engrossa, do primeiro passo da partida até o fim.
+- **Portais com dons**: ricochete, tiro gêmeo, pipoca, choque, embalo, vampira e mais dez. Mudam o jeito de jogar, valem até o fim da partida e somam. Alguns são **pactos**: o dom vem bem mais forte, mas os monstros também ganham alguma coisa até o fim do mapa.
+- **Sombra e luz de verdade**: o sol faz sombra, o molhado reflete, as janelas da masmorra jogam luar no chão. Dá para desligar em Ajustes, e em aparelho fraco o jogo alivia sozinho.
 - **Cada inimigo comum morto dá 1 moeda, e ela é sua para sempre**, mesmo morrendo. Elites e baús dão mais.
 - **Upgrades** permanentes comprados com moedas.
-- **Uma arma só, feita de runas**: nos portões do começo e depois de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
+- **Uma arma só, feita de runas**: nos portões do começo e no fim de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
 - **20 armas iniciais**, cada uma com tiro, som e skill próprios: a Pistolinha, 8 exclusivas da loja de estrelas (na tela Rebirth) e 11 que só caem de chefão, como o Tentáculo do Polvo e o Lança-Teia. A chance é de 2% por chefão vencido e sobe meio ponto cada vez que não cai. Repetida sobe o nível da arma.
 - **Escorpião Rei**: aparece de surpresa do mapa 2 em diante, e só ele carrega a cauda venenosa.
 - **9 personagens** para escolher, cada uma com poder, asas e voz: umas se ganham vencendo mapas, outras se compram com estrelas.
@@ -23,7 +28,7 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 - **Ninguém morre escondido**: as armas só alcançam quem já apareceu na tela.
 - **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
 - **Runas e itens secretos**: quatro runas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.
-- **Mutações**: do mapa 2 em diante os monstros vêm gigantes, turbinados, cascudos, cuspidores, regenerantes ou com duas cabeças.
+- **Monstros com efeito**: poucos, desde o primeiro mapa. Veloz (o dobro da velocidade), Brabo (o dobro do dano), Parrudo (o dobro da vida), Dourado (paga mais), Berrante (apressa os vizinhos), cascudo, cuspidor, regenerante e de duas cabeças.
 - **Portais sem limite**: enquanto leva tiro, o número não para de subir, e o portal mostra quantos tiros faltam para a próxima subida.
 - **Itens de chefão** para vestir na Prilili: 44 peças (cabeça, corpo, asas e mão), cinco raridades, e cada peça com o seu efeito, a sua magia e a sua aura. Ficam para sempre, e repetido sobe o nível da peça.
 - **Relíquias** com efeitos únicos ao derrotar chefões. Cada relíquia de chefão tem 30% de chance de ir com você para a próxima partida.

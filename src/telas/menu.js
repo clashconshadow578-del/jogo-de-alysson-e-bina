@@ -41,7 +41,7 @@ export function telaAjustes({ save, mudar, aoApagar, voltar }) {
   let certeza = false;
   const chave = (k, nome) => h('button', { class: 'chave', role: 'switch', 'aria-checked': String(save[k]), onclick: (e) => { mudar(k); e.currentTarget.setAttribute('aria-checked', String(save[k])); } }, nome, h('i'));
   mostrar(h('section', { class: 'tela lista curta' }, h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, 'Ajustes')),
-    h('div', { class: 'rolar' }, chave('som', 'Efeitos sonoros'), chave('musica', 'Música'), chave('voz', 'Voz da Prilili'), chave('vibrar', 'Vibração'),
+    h('div', { class: 'rolar' }, chave('som', 'Efeitos sonoros'), chave('musica', 'Música'), chave('voz', 'Voz da Prilili'), chave('vibrar', 'Vibração'), chave('luz', 'Sombras e luzes realistas'),
       h('p', { class: 'nota' }, 'No PC: mexa o mouse ou use A e D. Espaço solta o poder, P pausa. No portão, 1 a 5 escolhe a faixa, Enter passa logo e R sorteia de novo. No celular: arraste o dedo ou toque na runa.'),
       h('p', { class: 'nota' }, 'O progresso fica salvo neste navegador.'),
       h('button', { class: 'botao perigo', onclick: (e) => { if (certeza) aoApagar(); else { certeza = true; e.currentTarget.textContent = 'Toque de novo para apagar tudo'; } } }, 'Apagar progresso'))));

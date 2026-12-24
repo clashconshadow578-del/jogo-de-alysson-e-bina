@@ -26,6 +26,8 @@ import { moverPerigos } from './perigos.js';
 import { moverBuracos } from './buracos.js';
 import { moverZonas } from './zonas.js';
 import { verSegredos } from './segredos.js';
+import { novaTarefa } from './tarefas.js';
+import { semPreco } from './dons.js';
 import { clamp } from './util.js';
 
 // fx = avisos para quem desenha e toca som. Sem ninguém ouvindo, cada aviso não faz nada.
@@ -44,13 +46,15 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0;
   s.fase = 1; s.ato = 1; s.ft = 0; // fase = mapa (depois do 10 recomeça mais fundo); ato = 1 a 5 dentro dele
   s.modo = 'runas'; // runas (portão para escolher) | corrida | limpando | chefe | vitoria | fim
-  s.proxOnda = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = 0; s.escorpiaoEm = 0; s.pausaFase = 0; s.venceu = false;
+  s.trecho = 1; s.tranca = 0; s.tarefa = null; s.ultTarefas = []; s.fugas = 0; s.nascidos = 0; // o trecho do ato, a tarefa dele, há quanto tempo o portão está trancado, e quem fugiu neste mapa: ver tarefas.js
+  s.dons = {}; s.pacto = semPreco(); s.nPortal = 0; s.ultDons = []; s.cresce = { dano: 0, vida: 0 }; // o que os portais deram e o que os pactos cobram: ver dons.js
+  s.proxMonstro = 1; s.proxObjeto = 5; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = 0; s.escorpiaoEm = 0; s.pausaFase = 0; s.venceu = false;
 
   s.nivel = 1; s.xp = 0; s.xpPrec = RITMO.xp(1);
   s.portoes = 2 + (save.arvore.comeco || 0); s.escolha = null; // portões de runa que ainda vão passar, e o que está passando agora: ver runas.js
   s.cristais = 0; s.lojaPend = false; s.loja = null; s.trecos = {}; // a lojinha: ver lojinha.js
   s.bausPend = 0;                        // baús esperando abrir
-  s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, runas: 0 }; // para as metas
+  s.conta = { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, runas: 0, tarefas: 0, dons: 0 }; // para as metas
   s.mortos = {};                         // quantos de cada monstro caíram
   s.cs = { escutou: 0, idolos: 0, perfeitos: [], antes: 0, olha: 0 }; // contadores dos segredos: ver segredos.js
   s.achados = []; s.segredosPend = [];   // armas secretas achadas nesta partida, e as que falta mostrar
@@ -71,7 +75,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js
 
   recalcular(s);
-  s.perigo = perigoInicial(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
+  s.perigo = perigoInicial(s); novaTarefa(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
   s.trocas = s.S.trocas;
   const tipos = ['dano', 'cad']; for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez
   s.vida = s.S.vida;

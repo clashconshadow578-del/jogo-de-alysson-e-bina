@@ -19,7 +19,7 @@ import { novoSave, carregarSave } from '../src/progresso/progresso.js';
 import { correr, calar, dar, semTela, forte } from '../tools/ajuda-testes.js';
 
 const crua = (extra = {}, sd = 1) => novaPartida({ save: { ...novoSave(), ...extra }, rng: semente(sd) });
-const nova = (extra, sd) => { const s = correr(crua(extra, sd)); s.proxOnda = s.proxObjeto = 1e9; return s; };
+const nova = (extra, sd) => { const s = correr(crua(extra, sd)); s.proxMonstro = s.proxObjeto = 1e9; return s; };
 const anda = (s, seg, cada) => { for (let q = 0; q < seg * 60 && s.modo !== 'fim'; q++) { s.ft = Math.min(s.ft, 1); cada?.(q); passo(s, 1 / 60); } };
 const alvo = (s, x = 0, z = -9, hp = 1e9) => { const i = inimigo(s, 0, x, z, 0, 0); s.ehp[i] = s.emax[i] = hp; s.ev[i] = -4; s.ed[i] = 0; return i; };
 

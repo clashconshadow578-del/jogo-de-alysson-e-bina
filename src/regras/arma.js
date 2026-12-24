@@ -40,10 +40,10 @@ export function montarArma(s, R) {
 
 export function multHeroi(s) {
   const falta = 1 - Math.max(0, Math.min(1, s.vida / s.S.vida));
-  return s.S.dano * (s.runas.fermento?.joia ? 1.2 ** Math.max(0, Math.log2(s.S.vida / 100)) : 1) * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
+  return s.S.dano * (1 + s.cresce.dano) * (s.runas.fermento?.joia ? 1.2 ** Math.max(0, Math.log2(s.S.vida / 100)) : 1) * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
 }
 // cadência que não vem das runas: loja, itens, especial, açúcar
-export const multCad = (s) => s.S.cad * (s.refrao > 0 ? 1.3 : 1) * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
+export const multCad = (s) => s.S.cad * (s.refrao > 0 ? 1.3 : 1) * (s.tarefa?.dentro ? 1.25 : 1) * (s.embalo ? 1 + s.embalo * s.embaloF : 1) * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
 const cheia = (s) => s.vida >= s.S.vida * 0.98;
 
 // dano de um tiro agora

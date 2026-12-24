@@ -13,6 +13,8 @@ import { dadosFase } from '../regras/diretor.js';
 import { totalRunas } from '../regras/runas.js';
 import { danoTiro, cadencia } from '../regras/arma.js';
 import { defesa } from '../regras/dano.js';
+import { DONS, PRECOS } from '../conteudo/dons.js';
+import { valorDom } from '../regras/dons.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
@@ -20,9 +22,9 @@ import { nivelDaArma } from '../progresso/arsenal.js';
 
 const arma = (s) => nomeDaArma(totalRunas(s), ARMAS[s.arma].nome);
 
-// quanto cada runa bateu. s.danos[0] é o tiro puro, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
+// quanto cada runa bateu. s.danos[0] é o tiro puro, 123 é dom de portal, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
 function danoPorRuna(s) {
-  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
+  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ['Portais', 'rajada', s.danos[123]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
   if (!l.length) return null; const m = l[0][2];
   return h('div', { class: 'danos' }, l.map(([n, i, v]) => h('div', {}, ic(i), h('span', {}, n), h('div', { class: 'tira' }, h('b', { style: `width:${Math.max(2, v / m * 100)}%` })), h('em', {}, num(v)))));
 }
@@ -38,6 +40,8 @@ export function telaPausa({ s, continuar, sair }) {
       h('p', { class: 'arma-nome' }, arma(s)),
       h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Vida máxima', num(S.vida)), dado('Armadura', `${num(S.arm)} (segura ${pct(1 - defesa(s))})`), dado('Sorte', pct(S.sorte))),
       h('ul', { class: 'reliquias runas' }, [[ARMAS[s.arma].skill, 'estrela'], [HEROINAS[s.heroina].skill, 'cabeca']].filter(([k]) => k).map(([k, i]) => h('li', {}, ic(i), h('span', {}, h('strong', {}, k.nome), typeof k.desc === 'function' ? k.desc(forcaDaSkill(nivelDaArma(s.save, s.arma))) : k.desc)))),
+      Object.keys(s.dons).length ? h('ul', { class: 'reliquias runas' }, Object.keys(s.dons).map((id) => h('li', {}, ic(DONS[id].icone), h('span', {}, h('strong', {}, `${DONS[id].nome} ${valorDom(s.dons[id].v)}`), DONS[id].desc(valorDom(s.dons[id].v)))))) : null,
+      Object.keys(PRECOS).some((k) => s.pacto[k]) ? h('p', { class: 'nota' }, 'Pactos deste mapa: ' + Object.keys(PRECOS).filter((k) => s.pacto[k]).map((k) => `${PRECOS[k].txt.toLowerCase()}${s.pacto[k] > PRECOS[k].v * 1.5 ? ` ×${Math.round(s.pacto[k] / PRECOS[k].v)}` : ''}`).join(', ')) : null,
       s.lista.length ? h('ul', { class: 'reliquias runas' }, [...s.lista].sort((a, b) => b.n - a.n).map(ficha)) : null, danoPorRuna(s),
       Object.keys(s.livros).length ? h('p', { class: 'nota' }, Object.keys(s.livros).map((id) => `${LIVROS[id].nome} ${s.livros[id].nivel}`).join(', ')) : null,
       Object.keys(s.save.equip).length ? h('p', { class: 'nota' }, 'Vestindo: ' + Object.values(s.save.equip).map((id) => `${ITENS[id].nome}${s.save.itemNivel[id] ? ` +${s.save.itemNivel[id]}` : ''} (${RARIDADES[s.save.itens[id]].nome.toLowerCase()})`).join(', ')) : null,
@@ -59,6 +63,6 @@ export function telaFim({ s, recorde, guardadas, metas, compraveis, denovo, loja
     h('div', { class: 'rolar' },
       metas.length ? h('ul', { class: 'reliquias sorteio' }, metas.map((m) => h('li', { class: 'ficou' }, ic('trofeu'), h('span', {}, h('strong', {}, `Meta batida: ${METAS[m.id].nome} ${m.para}`), `${pctMeta(m.para - m.de)} de dano e moedas para sempre`)))) : null,
       sorteio.length ? h('ul', { class: 'reliquias sorteio' }, sorteio.map((id) => { const ficou = guardadas.includes(id); return h('li', { class: ficou ? 'ficou' : '' }, ic(id), h('span', {}, h('strong', {}, RELIQUIAS[id].nome), ficou ? 'Vai com você para a próxima partida!' : 'Ficou para trás')); })) : null,
-      h('dl', { class: 'dados' }, dado('Tempo', tempo(s.t)), dado('Monstros', num(s.abates)), dado('Runas', totalRunas(s))), danoPorRuna(s)),
+      h('dl', { class: 'dados' }, dado('Tempo', tempo(s.t)), dado('Monstros', num(s.abates)), dado('Tarefas', s.conta.tarefas), dado('Portais', s.conta.dons), dado('Runas', totalRunas(s))), danoPorRuna(s)),
     h('footer', {}, h('button', { class: `botao ${n ? 'jogar' : ''}`, autofocus: !!n, onclick: loja }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null), h('button', { class: `botao ${n ? '' : 'jogar'}`, autofocus: !n, onclick: denovo }, 'Jogar de novo'), h('button', { class: 'botao fraco', onclick: menu }, 'Menu'))));
 }

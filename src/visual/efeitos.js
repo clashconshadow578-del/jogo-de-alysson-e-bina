@@ -11,6 +11,8 @@ import { GOLPES } from './golpes.js';
 import { CARA, SKILL, SKILL_HEROI, PAUSA_ARMA } from './armas.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
+import { AVISOS_TAREFA } from './tarefas.js';
+import { AVISOS_DOM } from './portais.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 
 const COR = {}; // guarda as cores já convertidas
@@ -147,8 +149,6 @@ export class Efeitos {
   ladraoCaiu(x, z) { this.parada = 0.25; this.solta(F.estrela, x, 1.4, z, '#ffd24a', 50, { v: 9, s: 0.8, gira: 5, T: 1.3 }); this.grande(F.circulo, x, 0.1, z, 1, 9, '#ff7ae0', 1.3, { gira: 3, rapido: 1 }); this.texto('ITEM SECRETO!', x * 0.5, 4, z + 2, 1.2, '#ff7ae0', 1.6); clarao(x, 2, z, '#ffd24a', 18, 1); this.tremer(0.6); }
   ladraoFugiu() { this.texto('FUGIU COM O TESOURO...', 0, 4.6, -5, 0.8, '#c8b0e0', 1.6); }
   segredo() { this.texto('???', 0, 5.4, -10, 2, '#ff7ae0', 1.8); clarao(0, 3, -24, '#ff7ae0', 16, 1.4); this.grande(F.circulo, 0, 0.1, -30, 2, 12, '#ff7ae0', 1.6, { gira: 2, rapido: 1 }); }
-  portalSubiu(p) { this.anel(p.x, p.z, 2, '#ffffff', 0.2, 1.4); }
-  portal(p) { const c = p.v > 0 ? JOIAS[p.g]?.cor || '#4fe08a' : '#ff4a5e'; this.anel(p.x, 0, 4, c, 0.5); this.faiscas(p.x, 1.4, 0, c, 34, 5, 0.6, 0.6); clarao(p.x, 1.5, 0, c, 9, 0.4); }
   quebrou(p) {
     if (p.t === 'alvo') return this.alvoCaiu(p);
     const c = { bau: '#b5713f', barricada: '#8a5c38', barril: '#d8322f', idolo: '#ffc93c' }[p.t];
@@ -224,3 +224,5 @@ export class Efeitos {
   }
 }
 Object.assign(Efeitos.prototype, GOLPES);
+// os avisos das tarefas e dos portais moram nos arquivos delas
+Object.assign(Efeitos.prototype, AVISOS_TAREFA, AVISOS_DOM);

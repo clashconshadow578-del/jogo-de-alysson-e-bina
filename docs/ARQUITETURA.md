@@ -24,6 +24,10 @@ test/          Testes automáticos
 | Preço ou efeito de um upgrade da loja | `src/conteudo/loja.js` |
 | Estrelas, árvore do rebirth, níveis de caos | `src/conteudo/rebirth.js` |
 | Dificuldade geral (vida, dano e tempo por mapa) | `src/conteudo/ritmo.js` |
+| Tarefas de cada trecho, quanto pedem e quantos trechos tem um ato | `src/conteudo/tarefas.js` |
+| Quanto quem foge deixa o chefão mais forte (`FUGA`) | `src/conteudo/tarefas.js` |
+| Quantos monstros por segundo (`fluxo`) e o tamanho do caminho (`duracao`) | `src/conteudo/ritmo.js` |
+| Dons dos portais, pactos e os preços deles | `src/conteudo/dons.js` |
 | Perigo: quando sobe, quando desce e o que ele piora | `src/conteudo/pressao.js` |
 | Até onde as armas alcançam (`vista`) e empurram (`empurra`) | `src/conteudo/ritmo.js` |
 | O que acontece em cada um dos 5 atos, e o capanga | `src/conteudo/atos.js` |
@@ -52,7 +56,7 @@ test/          Testes automáticos
 | Quanto tiro o portal pede para subir | `src/conteudo/ritmo.js` (`portal`) |
 | Itens de chefão e as modificações | `src/conteudo/itens/<conjunto>.js` |
 | Chance de item raro | `src/conteudo/itens/index.js` |
-| Mutações e a chance de aparecerem | `src/conteudo/mutacoes.js` |
+| Efeitos dos monstros (veloz, brabo, parrudo...) e a chance de virem | `src/conteudo/mutacoes.js` |
 | Presentes do chão (frango, relógio, rosário) | `src/conteudo/mimos.js` |
 | Chance de 3 ou 5 prêmios no baú | `src/regras/bau.js` |
 | Metas e o bônus de cada uma | `src/conteudo/metas.js` |
@@ -63,6 +67,11 @@ test/          Testes automáticos
 | Tiro, boca do cano e efeito das skills | `src/visual/armas.js` |
 | Tela de escolher personagem e arma, e a loja de armas | `src/telas/arsenal.js` |
 | Cor e luz de um mapa, e de cada ato | `src/visual/temas.js` |
+| Sombra que o sol faz: nitidez, área e força | `src/visual/sombras.js` |
+| Como a luz bate em tudo: brilho, reflexo, tochas, luar das janelas | `src/visual/luz.js` |
+| Contraste, luz que vaza e cantos escuros da imagem final | `src/visual/lente.js` |
+| Raios de luz no ar | `src/visual/feixes.js` |
+| Desenho e efeito dos portais, e das tarefas | `src/visual/portais.js` e `src/visual/tarefas.js` |
 | Chão, céu e enfeites de um mapa aberto | `src/visual/mundos/` |
 | Aura de cada peça e de cada raridade | `src/visual/auras.js` |
 | Onde cada peça encaixa na arma, cores e balas | `src/visual/arsenal.js` |

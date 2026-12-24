@@ -1,6 +1,6 @@
 // Texto dentro do mundo 3D (números de dano, portais, baús) desenhado de uma vez só.
 import * as THREE from 'three';
-import { U, VERT_COMUM } from './luz.js';
+import { U, VERT_COMUM, PARA_TELA } from './luz.js';
 
 const LETRAS = '0123456789+-×%.,!?ABCDEFGHIJKLMNOPQRSTUVWXYZÇÃÁÂÉÊÍÓÔÕÚÑÀ$★ ', COL = 10, CEL = 96;
 const LIN = Math.ceil(LETRAS.length / COL);
@@ -37,7 +37,7 @@ export class Letras {
       fragmentShader: /* glsl */`
         uniform sampler2D uTex; varying vec2 vUv; varying vec4 vCor;
         void main() { vec4 t = texture2D(uTex, vUv); if (t.a < 0.02) discard; gl_FragColor = vec4(t.rgb * vCor.rgb, t.a * vCor.a);
-          #include <colorspace_fragment>
+          ${PARA_TELA}
         }`,
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 9; cena.add(this.mesh);

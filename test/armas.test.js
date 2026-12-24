@@ -17,10 +17,10 @@ import { CHEFES } from '../src/conteudo/chefes/index.js';
 import { novoSave, carregarSave, rebirth } from '../src/progresso/progresso.js';
 import { comprarArma, custoDaArma, escolherArma, receberArma, nivelDaArma, comprarHeroina, escolherHeroina, heroinaLivre } from '../src/progresso/arsenal.js';
 
-const com = (arma, heroina = 'prilili', nivel = 1, fx) => { const save = novoSave(); save.armas[arma] = nivel; save.arma = arma; save.heroina = heroina; save.melhorFase = 9; const s = novaPartida({ save, rng: semente(7), ...(fx && { fx }) }); s.modo = 'corrida'; s.proxOnda = s.proxObjeto = 1e9; s.escolha = null; s.portoes = 0; return s; };
+const com = (arma, heroina = 'prilili', nivel = 1, fx) => { const save = novoSave(); save.armas[arma] = nivel; save.arma = arma; save.heroina = heroina; save.melhorFase = 9; const s = novaPartida({ save, rng: semente(7), ...(fx && { fx }) }); s.modo = 'corrida'; s.proxMonstro = s.proxObjeto = 1e9; s.escolha = null; s.portoes = 0; return s; };
 const espiao = () => { const viu = []; return [viu, new Proxy({}, { get: (_, nome) => (...a) => { viu.push([nome, ...a]); } })]; };
 const alvo = (s, x, z, hp = 1e6, tipo = 0) => { const i = inimigo(s, tipo, x, z, 0, 0); s.ehp[i] = s.emax[i] = hp; s.ev[i] = -4; return i; };
-const anda = (s, t, cada) => { for (let k = 0; k < t * 60; k++) { s.proxOnda = s.proxObjeto = 1e9; cada?.(k); passo(s, 1 / 60); } };
+const anda = (s, t, cada) => { for (let k = 0; k < t * 60; k++) { s.proxMonstro = s.proxObjeto = 1e9; cada?.(k); passo(s, 1 / 60); } };
 
 test('toda arma atira, acerta e a skill dela sai (com aviso para a tela)', () => {
   for (const id in ARMAS) {

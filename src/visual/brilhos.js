@@ -1,6 +1,6 @@
 // Quadradinhos luminosos: balas, magias, faíscas, auras, sombras e avisos no chão. Tudo em um desenho só.
 import * as THREE from 'three';
-import { U, VERT_COMUM } from './luz.js';
+import { U, VERT_COMUM, PARA_TELA } from './luz.js';
 
 // Até 9: deitadas no chão (menos a bola). De 10 em diante: figuras que olham sempre para a câmera.
 export const F = {
@@ -28,7 +28,7 @@ const vert = /* glsl */`
 `;
 const frag = /* glsl */`
   varying vec2 vUv; varying vec4 vCor; varying float vForma;
-  uniform float uSombra, uTempo, uCobre;
+  uniform float uSombra, uTempo, uCobre, uContato;
   float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
   float cheio(float d) { return smoothstep(0.045, -0.045, d); }
   float gomo(float a, float n) { float t = 6.2832 / n; return mod(a + t * 0.5, t) - t * 0.5; }
@@ -69,7 +69,7 @@ const frag = /* glsl */`
       vec2 f = figura(vUv, vForma); if (f.x * vCor.a < 0.004) discard;
       c = f.y < 0.0 ? c * 0.15 : mix(c, vec3(1.0), clamp(f.y, 0.0, 1.0)); f.x = min(1.0, f.x) * min(1.0, vCor.a);
       gl_FragColor = vec4(c, 1.0);
-      #include <colorspace_fragment>
+      ${PARA_TELA}
       gl_FragColor = vec4(gl_FragColor.rgb * f.x, f.x * 0.88); // a transparência entra depois do ajuste de cor, senão várias figuras juntas viram um borrão branco
       return;
     }
@@ -77,12 +77,12 @@ const frag = /* glsl */`
     else if (vForma < 2.5) a = (smoothstep(0.80, 0.95, d) * 0.8 + smoothstep(0.35, 0.95, d) * 0.12) * smoothstep(1.0, 0.965, d);
     else { vec2 b = 1.0 - abs(vUv); float m = smoothstep(0.0, 0.12, b.x); a = m * smoothstep(0.0, 0.15, b.y) * (0.4 + 0.6 * smoothstep(0.35, 0.0, b.x)) * (0.75 + 0.25 * sin(vUv.y * 40.0 - uTempo * 14.0)); }
     if (vForma > 2.5) { a = min(1.0, a * vCor.a * 0.8); gl_FragColor = vec4(vCor.rgb, 1.0); // aviso de golpe: tapa o chão, para dar para ler em qualquer mapa
-      #include <colorspace_fragment>
+      ${PARA_TELA}
       gl_FragColor = vec4(gl_FragColor.rgb * a, a * 0.9); return; }
-    if (uSombra > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, min(1.0, a * 1.7) * vCor.a * uSombra); return; }
+    if (uSombra > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, min(1.0, a * 1.7) * vCor.a * uSombra * uContato); return; }
     // uCobre: nos mapas claros a luz também tapa um pouco o que está atrás, senão ela some no fundo
     gl_FragColor = vec4(c * a * vCor.a, min(1.0, a * vCor.a) * uCobre);
-    #include <colorspace_fragment>
+    ${PARA_TELA}
   }
 `;
 

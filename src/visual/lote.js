@@ -1,7 +1,8 @@
 // Lote = um modelo desenhado centenas de vezes em UMA chamada só para a placa de vídeo.
 // É o segredo do desempenho: 1.000 esqueletos custam quase o mesmo que 1.
 import * as THREE from 'three';
-import { U, VERT_COMUM, FRAG_COMUM } from './luz.js';
+import { U, VERT_COMUM, FRAG_COMUM, PARA_TELA } from './luz.js';
+import { cenaSombra } from './sombras.js';
 
 // Partes que o shader mexe sozinho (caminhar, bater asa, balançar orelha...)
 export const P = { fixo: 0, pernaE: 1, pernaD: 2, bracoE: 3, bracoD: 4, asaE: 5, asaD: 6, mola: 7, cabeca: 8, gira: 9, pata: 10, boca: 11, garra: 12, cobra: 13, tampa: 14, rola: 15 }; // de 11 em diante só os chefões usam: queixo, braço que bate, coisa que serpenteia, queixo de cima e pedra que rola
@@ -10,6 +11,7 @@ const vert = /* glsl */`
   attribute vec4 cor, junta, iPos, iDados, iCor;
   varying vec4 vCor; varying vec3 vNor; varying vec2 vFx; varying vec3 vPeca;
   ${VERT_COMUM}
+  uniform mat4 uLuzMat;
   mat3 rx(float a) { float s = sin(a), c = cos(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   mat3 ry(float a) { float s = sin(a), c = cos(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
   mat3 rz(float a) { float s = sin(a), c = cos(a); return mat3(c,s,0., -s,c,0., 0.,0.,1.); }
@@ -49,12 +51,16 @@ const vert = /* glsl */`
     #endif
     mat3 r = ry(iDados.x);
     vPeca = position; vCor = vec4(cor.rgb * iCor.rgb, cor.a); vNor = r * n; vFx = iDados.zw;
-    gl_Position = projetar(r * p * iPos.w + iPos.xyz);
+    #ifdef SOMBRA
+      gl_Position = uLuzMat * vec4(r * p * iPos.w + iPos.xyz, 1.0);
+    #else
+      gl_Position = projetar(r * p * iPos.w + iPos.xyz);
+    #endif
   }
 `;
 const frag = /* glsl */`
   varying vec4 vCor; varying vec3 vNor; varying vec2 vFx;
-  uniform float uAlfa;
+  uniform float uAlfa; uniform vec2 uPele;
   ${FRAG_COMUM}
   #ifdef ENCANTO
     // o brilho encantado que corre por cima do acessório: cada conjunto tem o seu desenho (ver auras.js)
@@ -87,7 +93,8 @@ const frag = /* glsl */`
   void main() {
     vec3 n = normalize(vNor), v = normalize(cameraPosition - vMundo);
     float borda = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-    vec3 c = vCor.rgb * iluminar(n);
+    gAberto = mix(0.62, 1.0, smoothstep(0.0, 1.1, vMundo.y)); gAspero = uPele.x; gEspec = uPele.y; // perto do chão chega menos luz de volta
+    vec3 c = vCor.rgb * iluminar(n) + gReflexo * mix(vec3(1.0), vCor.rgb, 0.35);
     #ifdef CHEFE
       float m1 = rc(vPeca * 2.3 + 7.0), m2 = rc(vPeca * 7.5), pele = (0.42 + 0.75 * m1) * (0.72 + 0.5 * m2); // pele encardida: manchas grandes e porosidade
       c = mix(c * pele, c, min(1.0, vCor.a * 1.5));
@@ -109,18 +116,23 @@ const frag = /* glsl */`
     c = mix(c, vec3(0.45, 0.85, 1.5) * (0.35 + c), vFx.y * 0.65); // congelado
     c = mix(c, vec3(1.7, 1.55, 1.5), vFx.x * 0.8);       // levou tiro
     gl_FragColor = vec4(finalizar(c), uAlfa * (1.0 + borda * 0.8));
-    #include <colorspace_fragment>
+    ${PARA_TELA}
   }
 `;
 
 // encanto = { forma, forca, tam, vel, a, b }: só as peças raras usam   chefe = a cor do contorno: só os chefões usam
-export function material({ alfa = 1, quica = false, dois = false, encanto = null, chefe = null } = {}) {
+// aspero e espelho = como a luz bate nele: 0.5 e 0.12 é pano e osso; metal e vidro são mais lisos e espelham mais
+export function material({ alfa = 1, quica = false, dois = false, encanto = null, chefe = null, aspero = 0.5, espelho = 0.14 } = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa }, ...(encanto && { uEnc: { value: new THREE.Vector4(encanto.forma, encanto.forca, encanto.tam, encanto.vel) }, uEncA: { value: new THREE.Color(encanto.a) }, uEncB: { value: new THREE.Color(encanto.b) } }), ...(chefe && { uAura: { value: new THREE.Color(chefe) } }) },
+    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa }, uPele: { value: new THREE.Vector2(aspero, espelho) }, ...(encanto && { uEnc: { value: new THREE.Vector4(encanto.forma, encanto.forca, encanto.tam, encanto.vel) }, uEncA: { value: new THREE.Color(encanto.a) }, uEncB: { value: new THREE.Color(encanto.b) } }), ...(chefe && { uAura: { value: new THREE.Color(chefe) } }) },
     defines: { ...(quica && { QUICA: 1 }), ...(encanto && { ENCANTO: 1 }), ...(chefe && { CHEFE: 1 }) }, transparent: alfa < 1, depthWrite: alfa >= 1,
     side: dois || alfa < 1 ? THREE.DoubleSide : THREE.FrontSide,
   });
 }
+
+// o mesmo monstro, visto do sol: só a silhueta interessa
+const vultos = {};
+const vulto = (mat) => { const { QUICA, CHEFE } = mat.defines, k = `${!!QUICA}${!!CHEFE}`; return (vultos[k] ||= new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', uniforms: U, defines: { SOMBRA: 1, ...(QUICA && { QUICA: 1 }), ...(CHEFE && { CHEFE: 1 }) }, side: THREE.DoubleSide, colorWrite: false })); };
 
 export class Lote {
   constructor(cena, geo, mat, max, ordem = 0) {
@@ -138,7 +150,10 @@ export class Lote {
     this.mesh.frustumCulled = false; this.mesh.renderOrder = ordem;
     g.instanceCount = 0;
     cena.add(this.mesh);
+    if (mat.depthWrite && !cena.userData.semSombra) { this.vulto = new THREE.Mesh(g, vulto(mat)); this.vulto.frustumCulled = false; cenaSombra.add(this.vulto); } // o que é transparente não faz sombra
   }
+
+  semSombra() { if (this.vulto) { cenaSombra.remove(this.vulto); this.vulto = null; } return this; }
 
   // posição + escala | rotação, fase da animação, brilho do tiro, gelo | cor + achatamento
   poe(x, y, z, e = 1, rot = 0, fase = 0, flash = 0, gelo = 0, r = 1, g = 1, b = 1, alt = 1) {
@@ -150,7 +165,7 @@ export class Lote {
   }
 
   envia() {
-    this.g.instanceCount = this.n; this.mesh.visible = this.n > 0;
+    this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.vulto) this.vulto.visible = this.n > 0;
     if (this.n) for (const a of [this.aP, this.aD, this.aC]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true; }
     this.n = 0;
   }

@@ -13,7 +13,7 @@ import { LOJA } from '../src/conteudo/loja.js';
 import { novoSave, carregarSave, comprar, custo } from '../src/progresso/progresso.js';
 import { nivelMeta, totalMetas, bonusMetas, fecharPartida } from '../src/progresso/metas.js';
 
-const nova = (save = novoSave(), sd = 1, bonus) => { const s = novaPartida({ save, rng: semente(sd), bonus }); s.proxOnda = s.proxObjeto = 1e9; return correr(s); };
+const nova = (save = novoSave(), sd = 1, bonus) => { const s = novaPartida({ save, rng: semente(sd), bonus }); s.proxMonstro = s.proxObjeto = 1e9; return correr(s); };
 
 test('baú dá 1, 3 ou 5 prêmios, entrega na hora e nunca fica devendo', () => {
   const q = { 1: 0, 3: 0, 5: 0 }, s = nova(novoSave(), 9);
@@ -48,7 +48,7 @@ test('sempre existe upgrade para comprar, com moeda e com estrela', () => {
 });
 
 test('fase 60 ainda roda com números gigantes', () => {
-  const v = novoSave(); v.arvore.constelacao = 700; const s = nova(v, 3); s.fase = 60; s.proxOnda = 0; s.proxObjeto = 0; let vivos = 0;
+  const v = novoSave(); v.arvore.constelacao = 700; const s = nova(v, 3); s.fase = 60; s.proxMonstro = 0; s.proxObjeto = 0; let vivos = 0;
   for (let q = 0; q < 60 * 20; q++) { s.vida = s.S.vida = 1e9; semTela(s); passo(s, 1 / 60); vivos = Math.max(vivos, s.n); }
   assert.ok(vivos > 50); for (let i = 0; i < s.n; i++) assert.ok(Number.isFinite(s.ehp[i]) && s.ehp[i] > 1e25, String(s.ehp[i])); assert.ok(Number.isFinite(s.moedas));
 });

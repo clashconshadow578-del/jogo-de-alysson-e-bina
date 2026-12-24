@@ -1,7 +1,7 @@
 // Atalhos que os testes dividem.
 import { ganharRuna, encaixarJoia } from '../src/regras/runas.js';
 
-export const correr = (s) => { s.modo = 'corrida'; s.portoes = 0; s.escolha = null; return s; }; // pula os portões de runa do começo
+export const correr = (s) => { s.modo = 'corrida'; s.portoes = 0; s.escolha = null; s.tarefa.feito = true; return s; }; // pula os portões de runa e a tarefa do começo
 export const calar = (s) => { s.cd = 1e9; return s; };                                          // a arma não atira
 export const dar = (s, id, q = 1, joia = false) => { ganharRuna(s, id, q); if (joia) encaixarJoia(s, id); return s.runas[id]; };
 // a vida dela bate com a dos monstros: para testar outra coisa, uma Prilili que aguenta qualquer trombada

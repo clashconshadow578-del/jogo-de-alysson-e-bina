@@ -10,6 +10,23 @@
 .barra b { display: block; height: 100%; border-radius: 4px; background: var(--osso); transform-origin: 0 50%; }
 .barra.capanga b { background: linear-gradient(#ffc56b, #f0862e); transition: transform .1s; }
 .linha-atos { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 5px; min-height: 20px; }
+.linha-atos .metros { font-size: 16px; font-weight: 800; line-height: 1; color: var(--osso); } .linha-atos .metros:empty { display: none; }
+.fuga { display: inline-flex; align-items: center; gap: 3px; font-size: 16px; font-weight: 800; line-height: 1; color: #ff9aa6; } .fuga[hidden] { display: none; } .fuga em { font-style: normal; } .fuga svg { width: 15px; height: 15px; }
+.barra { position: relative; } .marcas i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #14060c; } .barra.chefe .marcas, .barra.capanga .marcas { display: none; }
+.barra.trancada b { background: linear-gradient(#ff8290, #e8334a); } .barra.trancada { animation: tranca .5s infinite alternate; } @keyframes tranca { to { box-shadow: 0 0 0 3px #ff4a5e; } }
+/* a tarefa do trecho: sem ela o portão não abre */
+.tarefa { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 8px; margin-top: 7px; padding: 5px 10px 9px 7px; border-radius: 10px; background: rgb(28 13 31 / .82); text-align: left; overflow: hidden; transition: background .3s; }
+.tarefa .ti { display: grid; color: var(--c); } .tarefa .ti svg { width: 23px; height: 23px; } .tarefa .tt { font-size: 17px; font-weight: 700; line-height: 1.02; } .tarefa em { font-size: 21px; font-weight: 800; font-style: normal; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tarefa .tb { position: absolute; inset: auto 0 0; height: 5px; background: rgb(0 0 0 / .45); } .tarefa .tb b { display: block; height: 100%; background: var(--c); transform-origin: 0 50%; transform: scaleX(0); transition: transform .15s; }
+.tarefa.feita { --c: #7dffa8 !important; background: rgb(18 60 38 / .85); } .tarefa.feita .ti, .tarefa.feita .tb b { color: #7dffa8; background-color: #7dffa8; } .tarefa.feita .ti { background: none; } .tarefa.trancada { background: rgb(110 14 34 / .92); } .tarefa.pulo { animation: pulo .3s; }
+.no-chefe .tarefa, .no-portao .tarefa { display: none; }
+.faixa.tarefa-nova { padding: 8px 16px 11px; } .faixa.tarefa-nova strong { color: #ffe27a; font-size: clamp(30px, 7vw, 46px); } .faixa.tarefa-nova span { display: block; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+/* painel dos dois portais */
+.portais { position: absolute; top: calc(190px + var(--cima)); left: 8px; right: 8px; margin-inline: auto; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; animation: aparece .25s; } .portais[hidden] { display: none; }
+.ficha-dom { padding: 8px 10px 9px; border-radius: 12px; background: rgb(28 13 31 / .86); border-top: 4px solid var(--c); opacity: .78; transition: opacity .12s, transform .12s, box-shadow .12s; } .ficha-dom.on { opacity: 1; transform: translateY(3px); box-shadow: 0 0 0 2px var(--c); }
+.ficha-dom .cab { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 7px; } .ficha-dom .cab svg { width: 24px; height: 24px; color: var(--c); } .ficha-dom strong { font: 800 21px/1 var(--titulo); } .ficha-dom em { grid-column: 1 / -1; font-size: 25px; font-weight: 800; font-style: normal; line-height: 1.05; color: var(--c); font-variant-numeric: tabular-nums; }
+.ficha-dom p { margin: 2px 0 0; font-size: 16px; line-height: 1.12; } .ficha-dom small { display: flex; gap: 5px; margin-top: 5px; font-size: 15px; font-weight: 700; line-height: 1.1; color: #ff9aa6; } .ficha-dom small svg { flex: none; width: 16px; height: 16px; } .ficha-dom small.tem { color: #c9b8d0; } .ficha-dom.pacto { background: rgb(66 8 24 / .9); }
+.no-portais .itens { opacity: 0; } .no-portais .faixa { top: 58%; }
 .perigo-nv { --cor: color-mix(in oklab, #ffc93c, #ff3d4f calc(var(--q, 0) * 100%)); display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 4px; border-radius: 10px; background: rgb(20 8 24 / .78); color: var(--cor); font-size: 15px; font-weight: 800; line-height: 18px; }
 .perigo-nv[hidden] { display: none; } .perigo-nv em { font-style: normal; } .perigo-nv svg { width: 15px; height: 15px; }
 .perigo-nv.sobe { animation: perigo-sobe .45s; } @keyframes perigo-sobe { 30% { transform: scale(1.35); } }
@@ -93,5 +110,6 @@
 .tinta i::after { content: ''; position: absolute; left: 44%; top: 78%; width: 13%; height: 70%; border-radius: 0 0 50% 50%; background: #0b0510; }
 @media (max-height: 560px) and (orientation: landscape) { .fala { top: calc(72px + var(--cima)); font-size: 30px; } .fala.entra, .fala.furia, .fala.volta, .fala.canto { font-size: 36px; } .placa { bottom: 14%; } .placa strong { font-size: 74px; } .no-chefe .topo .fase { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .fala b, .olhar.o2 strong { animation: letra .2s forwards; } }
+@media (orientation: landscape) and (max-height: 560px) { .portais { top: calc(12px + var(--cima)); left: 12px; right: auto; margin: 0; width: 250px; grid-template-columns: 1fr; top: calc(82px + var(--cima)); gap: 6px; } .ficha-dom { padding: 5px 9px 7px; } .ficha-dom .cab { grid-template-columns: auto 1fr auto; } .ficha-dom em { grid-column: auto; font-size: 19px; } .ficha-dom strong { font-size: 18px; } .ficha-dom p, .ficha-dom small { font-size: 15px; } .tarefa { margin-top: 4px; padding: 3px 9px 7px 6px; } .tarefa .tt { font-size: 16px; } .tarefa em { font-size: 18px; } }
 /* celular deitado: o aviso do golpe fica pequeno e em cima, para não tapar a luta */
-@media (max-height: 480px) { .no-chefe .faixa { top: 74px; padding-block: 3px; } .no-chefe .faixa strong { font-size: 26px; } .no-chefe .faixa span { font-size: 16px; } }
+@media (max-height: 480px) { .faixa.tarefa-nova { top: 132px; padding-block: 3px 5px; } .faixa.tarefa-nova strong { font-size: 27px; } .faixa.tarefa-nova span { font-size: 15px; } .no-chefe .faixa { top: 74px; padding-block: 3px; } .no-chefe .faixa strong { font-size: 26px; } .no-chefe .faixa span { font-size: 16px; } }

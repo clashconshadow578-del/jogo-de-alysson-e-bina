@@ -22,11 +22,11 @@ export const MUNDOS = {
       vec2 u = vec2(ax - 1.1, fract(p.y / 1.5 + step(0.0, p.x) * 0.5) - 0.5); c *= 1.0 - 0.16 * smoothstep(0.34, 0.26, length(u * vec2(1.7, 1.0))) * perto; // pegadas
       c = mix(c, S(0.42, 0.66, 0.30) * (0.8 + 0.4 * ruido(p * vec2(7.0, 2.0))), smoothstep(-12.0, -14.5, p.x + ruido(p * 0.35) * 3.5));
       float mar = p.x - 10.0 - sin(p.y * 0.16) * 1.3 - sin(uTempo * 0.8) * 1.1 - ruido(p * 0.8 + uTempo * 0.2);
-      c *= mix(1.0, 0.74, smoothstep(-1.8, 0.0, mar));
+      float molhada = smoothstep(-2.4, -0.2, mar); c *= mix(1.0, 0.62, molhada); asp = mix(0.88, 0.24, molhada); esp = mix(0.08, 0.45, molhada); n = relevo(n, (ruido(p * vec2(2.2, 6.0)) * 0.05 + ruido(p * 9.0) * 0.012) * perto, 1.0 - molhada);
       if (mar > 0.0) {
         c = mix(S(0.56, 0.92, 0.86), S(0.08, 0.60, 0.78), smoothstep(0.0, 9.0, mar));
         float w = sin(mar * 1.15 - uTempo * 1.3 + ruido(p * 0.5) * 4.0); c += 0.5 * smoothstep(0.86, 1.0, w) + 0.9 * smoothstep(0.9, 0.0, mar) * smoothstep(0.25, 0.6, ruido(p * 2.2 - uTempo * 0.4));
-        e += smoothstep(0.80, 0.86, ruido(p * 3.0 + uTempo * 0.7)) * 0.6;
+        e += smoothstep(0.80, 0.86, ruido(p * 3.0 + uTempo * 0.7)) * 0.6; asp = 0.13; esp = 0.7; n = normalize(vec3((ruido(p * 1.3 + uTempo * 0.6) - 0.5) * 0.35, 1.0, (ruido(p * 1.3 - uTempo * 0.5 + 9.0) - 0.5) * 0.35));
       }`,
     ceu: /* glsl */`
       float sol = max(dot(d, normalize(vec3(-0.25, 0.10, -1.0))), 0.0); c += S(1.0, 0.86, 0.5) * (smoothstep(0.9985, 0.9992, sol) * 2.0 + pow(sol, 90.0) * 0.6);
@@ -42,7 +42,7 @@ export const MUNDOS = {
       if (ax < 5.55) {
         vec2 u = p / 1.85; u.x += 0.5 * mod(floor(u.y), 2.0); vec2 k = floor(u), f = min(fract(u), 1.0 - fract(u)); float r = h(k + 3.0);
         c = mix(S(0.50, 0.60, 0.88), S(0.60, 0.66, 0.92), r) * (0.92 + 0.14 * ruido(p * 4.0)); c = mix(c, S(0.86, 0.88, 1.0), smoothstep(0.05, 0.02, min(f.x, f.y)) * 0.8);
-        float ouro = smoothstep(5.05, 5.12, ax) * smoothstep(5.5, 5.42, ax); c = mix(c, S(1.0, 0.80, 0.30), ouro); e += ouro * 0.35;
+        asp = 0.3; esp = 0.42; float ouro = smoothstep(5.05, 5.12, ax) * smoothstep(5.5, 5.42, ax); c = mix(c, S(1.0, 0.80, 0.30), ouro); e += ouro * 0.35;
         float estr = smoothstep(0.16, 0.10, length(fract(p / vec2(1.85, 5.55) + vec2(0.5, 0.5)) * vec2(1.85, 5.55) - vec2(0.92, 2.77)) * (0.6 + 0.3 * sin(atan(fract(p.x / 1.85 + 0.5) * 1.85 - 0.92, fract(p.y / 5.55 + 0.5) * 5.55 - 2.77) * 5.0))); c = mix(c, S(1.0, 0.86, 0.46), estr * 0.8);
       }
       n = normalize(n + vec3(q - 0.5, 0.0, ruido(p * 0.8 + 5.0) - 0.5) * 0.7 * step(5.55, ax));`,
@@ -58,7 +58,7 @@ export const MUNDOS = {
       c = mix(S(0.46, 0.62, 0.60), S(0.66, 0.74, 0.62), g) * 0.8; c = mix(c, S(0.34, 0.50, 0.58), smoothstep(5.8, 5.2, ax) * 0.75);
       float a = ruido(p * 0.75 + vec2(uTempo * 0.5, uTempo * 0.3)), b2 = ruido(p * 0.95 - vec2(uTempo * 0.35, uTempo * 0.45) + 9.0), luz = pow(1.0 - abs(a - b2), 14.0);
       e += luz * 0.55; c += luz * 0.12; float borda = smoothstep(5.25, 5.4, ax) * smoothstep(5.75, 5.6, ax) * step(0.42, fract(p.y / 0.9)); c = mix(c, S(1.0, 0.55, 0.62), borda * 0.85);
-      c *= 1.0 - 0.10 * step(0.7, ruido(p * 17.0)) * perto; n = normalize(n + vec3(0.0, 0.0, g - 0.5) * 0.8);`,
+      c *= 1.0 - 0.10 * step(0.7, ruido(p * 17.0)) * perto; n = normalize(n + vec3(0.0, 0.0, g - 0.5) * 0.8); n = relevo(n, (g * 0.09 + ruido(p * 6.0) * 0.02) * perto, 1.0); asp = 0.6; esp = 0.2;`,
     ceu: /* glsl */`
       float r = atan(d.x, -d.z) * 9.0; float raio = pow(ruido(vec2(r + uTempo * 0.15, uTempo * 0.1)), 2.0) * smoothstep(-0.12, 0.35, d.y); c += S(0.45, 0.95, 1.0) * raio * 0.5;`,
     lados: [['coral', 3.6, 6.4, 8.6, 0.8, 1.35, 0.85], ['alga', 2.9, 6.6, 11, 0.7, 1.3, 0.85], ['ostra', 13, 6.3, 6.9, 0.8, 1, 0.8, { olha: 1 }], ['ancora', 23, 7.4, 9, 0.9, 1.2, 0.8], ['barco', 41, 11.5, 14, 1.1, 1.4, 1], ['coral', 4.4, 10, 24, 1.4, 2.6, 0.85]],
@@ -76,7 +76,7 @@ export const MUNDOS = {
       c = mix(c, S(0.70, 0.96, 0.84) * (0.86 + 0.2 * ruido(p * 1.5)), smoothstep(12.0, 14.0, ax + ruido(p * 0.3) * 4.0));
       float pinga = 5.15 + 0.32 * sin(p.y * 1.3 + sign(p.x) * 2.0) + 0.22 * sin(p.y * 3.1), choc = smoothstep(pinga + 0.04, pinga - 0.04, ax);
       vec2 w = vec2(p.x + 0.9, p.y) / 1.8; vec2 q = min(fract(w), 1.0 - fract(w)); float quina = min(q.x, q.y); vec3 ch = S(0.42, 0.24, 0.17) * (0.86 + 0.22 * h(floor(w))); ch *= 1.0 + 0.5 * smoothstep(0.05, 0.08, quina) * smoothstep(0.16, 0.10, quina) - 0.5 * smoothstep(0.04, 0.0, quina);
-      c = mix(c, ch, choc); c *= 1.0 - 0.35 * (1.0 - choc) * smoothstep(pinga + 0.22, pinga, ax); e += conf * 0.12 * (1.0 - choc);`,
+      c = mix(c, ch, choc); c *= 1.0 - 0.35 * (1.0 - choc) * smoothstep(pinga + 0.22, pinga, ax); e += conf * 0.12 * (1.0 - choc); asp = mix(0.7, 0.2, choc); esp = mix(0.12, 0.5, choc); n = relevo(n, smoothstep(0.0, 0.09, quina) * 0.05 * choc * perto, 1.0);`,
     ceu: /* glsl */`
       float a = atan(d.x, -d.z); c = mix(c, S(1.0, 0.94, 0.72), smoothstep(0.02, 0.0, abs(d.y - 0.16 - 0.03 * sin(a * 6.0)) - 0.02) * 0.35);
       c = mix(c, S(1.0, 0.98, 1.0), nuvens(d, 1.3) * 0.75); c = mix(c, S(1.0, 0.80, 0.92), nuvens(d + vec3(0.4, 0.03, 0.2), 1.1) * 0.5);`,
@@ -89,7 +89,7 @@ export const MUNDOS = {
       vec2 u = p / 1.45, q = min(fract(u), 1.0 - fract(u)); float lin = smoothstep(0.035, 0.0, min(q.x, q.y)), r = h(floor(u) + 5.0);
       vec3 arco = 0.5 + 0.5 * cos(6.283 * (p.x * 0.09 + p.y * 0.035 - uTempo * 0.12 + vec3(0.0, 0.33, 0.67)));
       c = mix(S(0.13, 0.10, 0.30), S(0.20, 0.13, 0.40), r) + arco * 0.05; float pulso = smoothstep(0.92, 1.0, sin(p.y * 0.35 + uTempo * 3.0)); e2 += arco * lin * (0.30 + pulso * 0.8);
-      float b1 = smoothstep(5.0, 5.2, ax); e2 += arco * b1 * 1.1; e2 += vec3(1.0) * step(0.985, h(floor(p * 9.0))) * 0.35 * (0.5 + 0.5 * sin(uTempo * 4.0 + p.y * 9.0)) * perto;`,
+      float b1 = smoothstep(5.0, 5.2, ax); e2 += arco * b1 * 1.1; e2 += vec3(1.0) * step(0.985, h(floor(p * 9.0))) * 0.35 * (0.5 + 0.5 * sin(uTempo * 4.0 + p.y * 9.0)) * perto; asp = 0.16; esp = 0.75;`,
     ceu: /* glsl */`
       vec2 q = vec2(atan(d.x, -d.z) * 2.2, d.y * 3.2); float g = ruido(q * 1.6 + ruido(q * 3.0) * 1.2), g2 = ruido(q * 2.3 + 20.0);
       c = mix(c, S(0.42, 0.12, 0.62), smoothstep(0.45, 0.85, g) * 0.75); c = mix(c, S(0.10, 0.42, 0.68), smoothstep(0.55, 0.9, g2) * 0.65); c += S(1.0, 0.5, 0.75) * pow(g * g2, 3.0) * 1.6;

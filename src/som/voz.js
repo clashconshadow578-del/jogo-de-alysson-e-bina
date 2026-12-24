@@ -103,7 +103,7 @@ export function dizer(id) {
 export function distrair(vida, dt) { if ((ocio -= dt * (vida < 0.3 ? 2.6 : 1)) > 0) return; ocio = rnd(13, 24); dizer(vida < 0.3 ? 'perigo' : 'cochicho'); }
 
 export const vozFx = {
-  dor: () => dizer('dor'), nivel: () => dizer('oba'), joiaUnica: () => dizer('uau'), fenix: () => dizer('uau'), runa: (id, q) => dizer(q > 1 ? 'uau' : 'runa'), portal: (p) => p.v > 0 && dizer('oba'),
+  dor: () => dizer('dor'), nivel: () => dizer('oba'), joiaUnica: () => dizer('uau'), fenix: () => dizer('uau'), runa: (id, q) => dizer(q > 1 ? 'uau' : 'runa'), portal: (p) => dizer(p.preco ? 'olha' : 'oba'), tarefaFeita: () => dizer('uau'), trancou: () => dizer('medo'), ovoQuebrou: () => dizer('triste'),
   mimo: (p) => dizer(p.g === 'frango' ? 'nham' : p.g === 'embrulho' ? 'oba' : 'uau'), alerta: () => dizer('medo'), capanga: () => dizer('olha'), perigoSubiu: () => dizer('medo'), atoVencido: () => dizer('vitoria'), chefeMorto: () => dizer('vitoria'), fim: () => dizer('fim'), poder: () => dizer('grito'), grito: () => dizer('grito'),
   prendeu: () => dizer('presa'), ladrao: () => dizer('olha'), ladraoCaiu: () => dizer('uau'), ladraoFugiu: () => dizer('triste'), segredo: () => dizer('psst'), magia: (id) => id === 'segredo_cabeca' && dizer('psst'),
 };

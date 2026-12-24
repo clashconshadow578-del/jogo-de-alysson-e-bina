@@ -8,13 +8,14 @@ import { RITMO } from '../conteudo/ritmo.js';
 import { defender, perderVida, falar } from './chefe.js';
 import { curar } from './atributos.js';
 import { baterObjeto } from './objetos.js';
-import { cadaMutacao } from './mutar.js';
+import { cadaMutacao, premioMutante } from './mutar.js';
 import { talvezMimo } from './mimos.js';
 import { PREMIO_MUTANTE } from '../conteudo/mutacoes.js';
 import { SEC, espalhar } from './estados.js';
 import { danoTiro } from './arma.js';
 import { joiaDoNivel } from './joias.js';
 import { cristal } from './lojinha.js';
+import { tarefaMatou } from './tarefas.js';
 
 export const CHEFE = -1; // índice especial usado no lugar do número do inimigo
 
@@ -33,6 +34,7 @@ export function ferir(s, i, dano, w, crit = true) {
     if (c) dano *= 1 + s.S.critD * c;
   }
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
+  if (s.dons.grandao && (chefe || s.eelite[i])) dano *= 1 + s.dons.grandao.v / 100; if (s.dons.cara && (chefe ? s.chefe.z + s.chefe.r : s.ez[i]) > -8) dano *= 1 + s.dons.cara.v / 100;
   if (!chefe && w < SEC) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
   if (d?.defender) dano = d.defender(s, i, dano, w);
   if (chefe && !(dano = defender(s, dano))) return;
@@ -58,14 +60,14 @@ export function matar(s, i) {
   s.abates++; s.mortos[d.id] = (s.mortos[d.id] || 0) + 1;
   const porco = !elite && !d.moedas && s.reliquias.porquinho && s.rng() < 0.08; if (porco) s.fx.reliquia('porquinho', x, z);
   cristal(s, elite === 2 ? 'capanga' : elite ? 'elite' : mut ? 'mutante' : 'monstro'); if (s.epraga[i] > 0) espalhar(s, i);
-  moeda(s, x, z, elite ? ELITE.moedas : d.moedas || (porco ? 5 : mut ? PREMIO_MUTANTE : 1));
+  moeda(s, x, z, elite ? ELITE.moedas : d.moedas || (porco ? 5 : mut ? premioMutante(mut) : 1));
   ganharXp(s, elite ? ELITE.xp : (d.xp || 1) * (mut ? PREMIO_MUTANTE : 1));
   if (s.ultAtivo <= 0) s.ult = Math.min(1, s.ult + (0.022 / (1 + s.fase * 0.25)) * (1 + s.S.ult) * (elite ? 6 : 1));
   if (s.reliquias.vampiro && s.rng() < 0.04) { curar(s, s.S.vida * 0.01); s.fx.reliquia('vampiro', x, z); }
   s.ultMorte = s.t;
   s.fx.morte(tipo, x, z, elite, s.eesc[i]);
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
-  s.venenoSolto = s.eveneno[i]; for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f);
+  s.venenoSolto = s.eveneno[i]; for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f, i); tarefaMatou(s, i, x, z);
   for (const r of s.rMatar) r.def.matar(s, x, z, r);
   if (mut) s.conta.mutantes++;
   if (elite === 2) { if (atoDe(s).bau) s.bausPend++; else for (let k = 0; k < 6; k++) moeda(s, x + (s.rng() - 0.5) * 3, z + (s.rng() - 0.5) * 2, CAPANGA.moedas * s.fase / 6); } else if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);

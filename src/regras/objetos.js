@@ -1,11 +1,12 @@
-// Portais, baús, barricadas e barris que vêm pelo corredor.
+// Portais, selos, almas, baús, barricadas e barris que vêm pelo corredor.
 import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
-import { curar } from './atributos.js';
 import { multHeroi } from './arma.js';
-import { ganharJoia } from './joias.js';
+import { ganharDom, sortearDons, tirosDoDom } from './dons.js';
+import { DONS } from '../conteudo/dons.js';
+import { pegarAlma, seloPassou } from './tarefas.js';
 import { apanhar, moeda } from './dano.js';
 import { pegarMimo } from './mimos.js';
 import { andamento } from './ato.js';
@@ -15,24 +16,8 @@ export function sortearObjeto(s) {
   const r = s.rng, k = s.nObjeto++, esc = RITMO.hp(s.fase, andamento(s)) * (1 + CAOS.vida * s.caos);
   const novo = (o) => s.objetos.push({ id: s.prox++, z: LONGE, flash: 0, ...o });
   if (k % 2 === 0) {
-    const bom = () => {
-      const q = r();
-      if (q < 0.5) return { g: 'dano', v: 2.4 + Math.floor(r() * 3) * 0.6 };
-      if (q < 0.88) return { g: 'cad', v: 1.8 + Math.floor(r() * 3) * 0.6 };
-      return { g: 'ult', v: 3 };
-    };
-    const corpo = () => {
-      const q = r();
-      if (q < 0.52) return { g: 'vida', v: 4.2 + Math.floor(r() * 3) * 0.9 };
-      if (q < 0.72) return { g: 'arm', v: 0.5 };
-      if (q < 0.88) return { g: 'regen', v: 0.1 };
-      return { g: 'cura', v: 10 };
-    };
-    const ruim = () => (r() < 0.5 ? { g: 'cad', v: -1.2 - Math.floor(r() * 3) * 0.6 } : { g: 'dano', v: -1.8 - Math.floor(r() * 3) * 0.6 });
-    const a = r() < 0.8 ? bom() : corpo(), b = r() < 0.3 ? ruim() : r() < 0.8 ? corpo() : bom(), // quase sempre a escolha é atacar ou aguentar
-      t = r() < 0.5 ? [a, b] : [b, a];
-    const par = s.prox++;
-    for (let i = 0; i < 2; i++) novo({ t: 'portal', x: i ? PISTA / 2 : -PISTA / 2, w: PISTA / 2 - 0.05, hp: 0, falta: RITMO.portal[t[i].g].tiros(0), sobe: 0, par, ...t[i] });
+    const par = s.prox++, dois = sortearDons(s);
+    for (let i = 0; i < 2; i++) novo({ t: 'portal', x: i ? PISTA / 2 : -PISTA / 2, w: PISTA / 2 - 0.05, hp: 0, falta: tirosDoDom(dois[i].g, 0), sobe: 0, par, ...dois[i] });
     return;
   }
   const q = r();
@@ -48,9 +33,7 @@ export function sortearObjeto(s) {
 export function carregarPortal(s, p) {
   p.flash = 1;
   if (--p.falta > 0) return;
-  const { passo, tiros } = RITMO.portal[p.g];
-  p.sobe++; p.falta = tiros(p.sobe); p.v = Math.round((p.v + passo) * 10) / 10;
-  if (Math.abs(p.v) < passo / 2) p.v = passo; // de negativo passa direto para positivo
+  p.sobe++; p.falta = tirosDoDom(p.g, p.sobe); p.v = Math.round((p.v + DONS[p.g].passo) * 100) / 100;
   s.fx.portalSubiu(p);
 }
 
@@ -73,22 +56,24 @@ export function moverObjetos(s, dt, vel) {
     if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 8);
     if (p.t === 'alvo') { if (!p.fora) moverAlvo(s, p, dt); if (s.modo === 'fim') return; if (p.fora && s.objetos[i] === p) s.objetos.splice(i, 1); continue; }
     const antes = p.z;
-    p.z += (vel + 2) * dt;
+    p.z += (p.vz || vel + 2) * dt; if (p.t === 'alma' && p.z > -7 && Math.abs(s.x - p.x) < 2.4) p.x += Math.sign(s.x - p.x) * Math.min(Math.abs(s.x - p.x), 3.5 * dt); // a alma sente quando ela chega perto
     if (!p.fora && antes < -0.3 && p.z >= -0.3 && Math.abs(s.x - p.x) < p.w + (p.t === 'portal' ? 0.15 : 0.4)) {
       if (p.t === 'portal') passarPortal(s, p);
       else if (p.t === 'mimo') pegarMimo(s, p);
+      else if (p.t === 'alma') pegarAlma(s, p);
+      else if (p.t === 'selo') { /* passa por dentro: não machuca, mas também não quebra */ }
       else if (p.t !== 'idolo') {
         p.fora = true; s.fx.quebrou(p);
         apanhar(s, (p.t === 'barril' ? 22 : 18) * RITMO.dano(s.fase));
         if (s.modo === 'fim') return;
       }
     }
-    if (p.fora || p.z > 7) s.objetos.splice(i, 1);
+    if (p.fora || p.z > 7) { if (p.t === 'selo' && !p.fora) seloPassou(s); s.objetos.splice(i, 1); }
   }
 }
 
 export function passarPortal(s, p) {
   for (const o of s.objetos) if (o.par === p.par) o.fora = true;
-  if (p.g === 'cura') curar(s, s.S.vida * p.v / 100); else ganharJoia(s, p.g, p.v);
+  ganharDom(s, p.g, p.v, p.preco);
   s.fx.portal(p);
 }

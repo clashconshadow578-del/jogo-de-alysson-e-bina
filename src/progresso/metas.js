@@ -17,7 +17,7 @@ export function fecharPartida(save, s, antes = niveisMetas(save)) {
   const c = save.conta;
   save.perigo = s.perigoAto1 < 0 ? s.perigo : s.perigoAto1; // morreu antes do fim do ato 1? a próxima começa mais mansa
   save.partidas++; save.abates += s.abates; if (s.fase > save.melhorFase) { save.melhorFase = s.fase; save.melhorAto = s.ato; } else if (s.fase === save.melhorFase) save.melhorAto = Math.max(save.melhorAto, s.ato);
-  for (const k of ['chefes', 'mutantes', 'evolucoes', 'baus']) c[k] += s.conta[k];
+  for (const k of ['chefes', 'mutantes', 'evolucoes', 'baus', 'tarefas']) c[k] += s.conta[k];
   c.fusao = Math.max(c.fusao, s.conta.runas); c.minutos = Math.max(c.minutos, Math.floor(s.t / 60));
   return Object.keys(METAS).map((id) => ({ id, de: antes[id], para: nivelMeta(save, id) })).filter((m) => m.para > m.de);
 }

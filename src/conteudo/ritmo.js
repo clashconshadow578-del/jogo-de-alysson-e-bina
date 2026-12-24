@@ -3,7 +3,7 @@
 // f = mapa (1, 2, 3...)   t = quanto do mapa já passou, contando os 5 atos (0 a 1)
 // Quantas vezes a vida dos monstros aumenta do primeiro ao último ato de cada mapa (o último número vale para todos daí em diante).
 // São números altos de propósito: numa partida só não dá para passar tudo, tem que ir ficando forte de verdade (loja, itens, rebirth).
-const DEGRAUS = [10, 18, 32, 32, 30, 28, 25, 22, 20, 18, 10];
+const DEGRAUS = [18, 500, 800, 500, 300, 200, 150, 100, 80, 60, 20];
 const degrau = (f) => DEGRAUS[Math.min(f, DEGRAUS.length) - 1];
 const BASE = [0.9]; // vida na entrada de cada mapa
 const base = (f) => { while (BASE.length < f) BASE.push(BASE.at(-1) * degrau(BASE.length)); return BASE[f - 1]; };
@@ -12,23 +12,15 @@ export const RITMO = {
   vista: 25, // até quantos metros dá para acertar alguém: só quem já aparece inteiro na tela (em pé e deitada)
   porte: 1.18, // tamanho dos monstros
   empurra: 15, // depois desta distância nenhum golpe empurra mais: senão dava para segurar a horda parada lá no fundo
-  duracao: (f) => Math.min(50, 40 + f), // segundos de cada ato (são 5 por mapa, ver atos.js)
-  objeto: 8.5, // segundos entre um portal/baú/barricada e o próximo
+  duracao: (f) => 3 * Math.min(50, 40 + f), // segundos de cada ato (são 5 por mapa, ver atos.js; cada ato tem 3 trechos, ver tarefas.js)
+  objeto: 10, // segundos entre um portal/baú/barricada e o próximo
   hp: (f, t) => base(f) * degrau(f) ** t, // sobe sem degrau: o fim de um mapa é o começo do outro
   dano: (f) => Math.pow(1.6, f - 1),
-  onda: (f, t) => (f === 1 ? 1.7 + t * 4.4 : 3 + (f - 2) * 3 + t * (4 + f * 2)), // monstros por onda
-  intervalo: (f, t) => Math.max(0.8, 2.4 - f * 0.12 - t * 0.6),
+  // monstros por segundo. Não vem em ondas: é um rio que só engrossa, do primeiro passo da partida até o fim, sem voltar atrás quando muda de mapa
+  fluxo: (f, t) => { const p = f - 1 + t; return 0.6 + 2 * p + 0.4 * p * p; },
   // Portais. Cada tiro que acerta conta 1, não importa o dano: é o número que aparece no portal.
   //   n = quantas vezes já subiu. Nunca para de subir, mas cada subida pede mais tiros que a anterior.
-  portal: {
-    dano: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
-    vida: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
-    cad: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
-    ult: { passo: 0.3, tiros: (n) => Math.round(4 + n + (n / 14) ** 3) },
-    arm: { passo: 0.1, tiros: (n) => Math.round(8 + n * 3 + (n / 12) ** 3) },
-    regen: { passo: 0.1, tiros: (n) => Math.round(12 + n * 6 + (n / 12) ** 3) },
-    cura: { passo: 1, tiros: (n) => Math.round(5 + n * 2 + (n / 12) ** 3) },
-  },
+  portal: (n) => 4 + n + (n / 10) ** 3, // tiros para a próxima subida; cada dom tem o seu passo em conteudo/dons.js
   hpChefe: (f) => RITMO.hp(f, 1) * (f === 1 ? 340 : 650), // quantos monstros de vida 1 o chefão vale
   moeda: (f) => Math.pow(1.25, Math.max(0, f - 5)), // da fase 6 em diante a moeda vale mais, para o progresso não travar
   xp: (n) => Math.floor(2 + n * 2 + 0.7 * n ** 2.6), // experiência para sair do nível n

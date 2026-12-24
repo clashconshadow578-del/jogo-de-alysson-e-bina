@@ -8,4 +8,4 @@ export const ATOS = [
   { bichos: 3, bau: true },
   { bichos: 3, chefe: true, loja: true },
 ];
-export const CAPANGA = { hp: (ato) => 0.8 + ato * 0.5, escala: 1.5, espera: 24, moedas: 12 }; // vida em cima da vida de elite, tamanho, e quantos segundos até o ato parar de esperar os monstros comuns (o capanga, ele espera sempre: ver regras/trombada.js)
+export const CAPANGA = { hp: (ato) => 0.8 + ato * 0.5, escala: 1.5, moedas: 12 }; // vida em cima da vida de elite e tamanho. O ato só acaba com ele no chão (ver regras/trombada.js)

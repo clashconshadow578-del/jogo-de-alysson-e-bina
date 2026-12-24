@@ -1,7 +1,8 @@
 // O mapa: o corredor da masmorra (paredes, pilares, tochas) ou um mundo aberto (ver mundos/).
 // O chão não anda de verdade: o desenho das pedras é que rola dentro do shader.
 import * as THREE from 'three';
-import { U, corDoFundo, VERT_COMUM, FRAG_COMUM, PASSO_TOCHA, VOLTA } from './luz.js';
+import { U, corDoFundo, VERT_COMUM, FRAG_COMUM, PASSO_TOCHA, VOLTA, PARA_TELA } from './luz.js';
+import { Feixes } from './feixes.js';
 import { Lote, material } from './lote.js';
 import { MODELOS_CENARIO } from './modelos/objetos.js';
 import { TEMAS, LUZ_DO_ATO } from './temas.js';
@@ -42,9 +43,11 @@ const matChao = (glsl) => new THREE.ShaderMaterial({
     void main() {
       vec2 p = vec2(vMundo.x, mod(vMundo.z - uRol, ${VOLTA.toFixed(1)})); vec3 c = vec3(0.5), n = vec3(0.0, 1.0, 0.0), e2 = vec3(0.0);
       float e = 0.0, perto = smoothstep(34.0, 14.0, -vMundo.z); // detalhe miúdo some de longe, senão pisca
+      float asp = 0.85, esp = 0.12; // quanto o chão espelha: cada mapa muda o seu
       ${glsl}
-      gl_FragColor = vec4(finalizar(c * iluminar(n) + c * e + e2 + e * 0.35), 1.0);
-      #include <colorspace_fragment>
+      gAspero = mix(max(asp, 0.5), asp, perto); gEspec = esp; vec3 chega = iluminar(n);
+      gl_FragColor = vec4(finalizar(c * chega + gReflexo + c * e + e2 + e * 0.35), 1.0);
+      ${PARA_TELA}
     }`,
 });
 const matCeu = (glsl) => new THREE.ShaderMaterial({
@@ -64,7 +67,7 @@ const matCeu = (glsl) => new THREE.ShaderMaterial({
     }
     float nuvens(vec3 d, float q) { if (d.y < -0.02) return 0.0; vec2 p = d.xz / (d.y + 0.16) * q + uTempo * 0.03; float n = ruido(p * 1.3) * 0.6 + ruido(p * 3.1) * 0.28 + ruido(p * 6.7) * 0.12; return smoothstep(0.50, 0.72, n) * smoothstep(-0.02, 0.05, d.y); }
     void main() { vec3 d = normalize(vDir), c = mix(uNeblina, uTopo, smoothstep(-0.06, 0.32, d.y)), base = c; ${glsl} if (uNoite + uEclipse > 0.001) c = escurece(c, d, base); c *= 1.0 - 0.84 * uEscuro; c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.28) * 1.16; gl_FragColor = vec4(c, 1.0);
-      #include <colorspace_fragment>
+      ${PARA_TELA}
     }`,
 });
 
@@ -82,7 +85,7 @@ const matPedra = () => new THREE.ShaderMaterial({
       bool chao = vNor.y > 0.5 && vMundo.y < 1.0;
       if (chao) { uv = vec2(vMundo.x + 0.8, zf) / 1.6; uv.x += 0.5 * mod(floor(uv.y), 2.0); base = uPiso; }
       else if (vNor.y > 0.5) { gl_FragColor = vec4(finalizar(uNeblina), 1.0);
-        #include <colorspace_fragment>
+        ${PARA_TELA}
         return; }
       else { uv = vec2(zf / 1.6, vMundo.y / 0.74); uv.x += 0.5 * mod(floor(uv.y), 2.0); base = uParede; }
       cel = floor(uv); vec2 f = fract(uv);
@@ -93,7 +96,8 @@ const matPedra = () => new THREE.ShaderMaterial({
       vec3 c = base * (0.62 + 0.42 * r + 0.22 * (g - 0.5));
       c *= 1.0 + 0.35 * (smoothstep(0.05, 0.075, d) - smoothstep(0.075, 0.14, d)); // quina iluminada
       c *= 1.0 - 0.72 * junta;
-      n = normalize(n + (chao ? vec3(r - 0.5, 0.0, h(cel + 9.0) - 0.5) : vec3(0.0, r - 0.5, h(cel + 9.0) - 0.5)) * 0.32);
+      float perto = smoothstep(40.0, 16.0, -vMundo.z), alt = smoothstep(0.01, 0.13, d) * 0.055 + g * 0.022 + ruido(uv * 17.0) * 0.007 * perto; gAspero = 0.62; gEspec = 0.22;
+      n = normalize(n + (chao ? vec3(r - 0.5, 0.0, h(cel + 9.0) - 0.5) : vec3(0.0, r - 0.5, h(cel + 9.0) - 0.5)) * 0.16);
       if (!chao) c *= 0.55 + 0.45 * smoothstep(0.0, 1.6, vMundo.y); // rodapé escuro
       if (chao) {
         c *= 0.6 + 0.4 * smoothstep(5.85, 4.6, abs(vMundo.x));
@@ -103,18 +107,23 @@ const matPedra = () => new THREE.ShaderMaterial({
         float lo = abs(fract(zf / 3.0) - 0.5) * 3.0 + ax; // losangos
         tc = mix(tc, uTapete * 1.9, smoothstep(0.08, 0.0, abs(lo - 0.95)) * 0.7);
         tc = mix(tc, vec3(1.0, 0.62, 0.16), smoothstep(0.05, 0.02, abs(ax - 1.45)) * 0.85);
-        c = mix(c, tc, t); junta *= 1.0 - t;
-      }
-      vec3 l = c * iluminar(n);
+        c = mix(c, tc, t); junta *= 1.0 - t; alt = mix(alt, 0.06 + ruido(vec2(vMundo.x * 9.0, zf * 9.0)) * 0.012, t); gEspec = mix(gEspec, 0.05, t); gAspero = mix(gAspero, 0.9, t);
+        // poças: a pedra some debaixo da água, escurece e vira espelho para as tochas
+        float agua = smoothstep(0.60, 0.70, ruido(vec2(vMundo.x * 0.42 + 9.0, zf * 0.30)) + 0.10 * (g - 0.5) + junta * 0.10) * (1.0 - 0.85 * t);
+        n = normalize(mix(relevo(n, alt, perto), vec3(0.0, 1.0, 0.0) + vec3(ruido(vec2(vMundo.x * 3.0, zf * 3.0 + uTempo * 0.5)) - 0.5, 0.0, ruido(vec2(vMundo.x * 3.0 + 7.0, zf * 3.0 - uTempo * 0.4)) - 0.5) * 0.05, agua));
+        c *= 1.0 - 0.52 * agua; gAspero = mix(gAspero, 0.24, agua); gEspec = mix(gEspec, 0.5, agua);
+      } else n = relevo(n, alt, perto);
+      gAberto = chao ? 0.55 + 0.45 * smoothstep(5.85, 4.7, abs(vMundo.x)) : 0.5 + 0.5 * smoothstep(0.0, 1.5, vMundo.y); // o canto entre a parede e o chão recebe menos luz
+      vec3 l = c * iluminar(n); l += gReflexo;
       float brasa = smoothstep(0.42, 0.78, ruido(vec2(vMundo.x * 0.55 + vMundo.y * 0.4, zf * 0.42)));
       l += uVeio * uVeioF * junta * brasa * (0.75 + 0.35 * sin(uTempo * 2.0 + zf));
       gl_FragColor = vec4(finalizar(l), 1.0);
-      #include <colorspace_fragment>
+      ${PARA_TELA}
     }`,
 });
 
 const SOL_MASMORRA = '#7c7386', PRETO = '#000000';
-const CORES = ['neblina', 'topo', 'amb', 'tocha', 'sol', 'chama'], VALORES = ['noite', 'eclipse', 'cobre', 'veio'];
+const DIR = [-0.52, 0.74, 0.42], CORES = ['neblina', 'topo', 'amb', 'tocha', 'sol', 'chama'], VALORES = ['noite', 'eclipse', 'cobre', 'veio'];
 
 export class Cenario {
   constructor(cena) {
@@ -130,6 +139,7 @@ export class Cenario {
     // mundos abertos: chão e céu próprios (só um aparece por vez)
     const chao = corredor(true), quadro = new THREE.PlaneGeometry(1, 1); this.mundos = {};
     for (const id in MUNDOS) this.mundos[id] = { chao: malha(chao, matChao(MUNDOS[id].chao)), ceu: malha(quadro, matCeu(MUNDOS[id].ceu), -10) };
+    this.feixes = new Feixes(cena); this.chama.semSombra(); this.dir = new THREE.Vector3(...DIR); this.paraDir = this.dir.clone(); this.lente = false; // lente = a cena passa por lente.js?
     this.cor = new THREE.Color(); this.abre = 1;
     const luz = () => Object.fromEntries([...CORES.map((k) => [k, new THREE.Color()]), ...VALORES.map((k) => [k, 0])]);
     this.luz = luz(); this.para = luz(); this.muda = 0; // a luz de agora, para onde ela vai (o ato) e quanto falta
@@ -155,25 +165,27 @@ export class Cenario {
     const t = this.tema, d = (LUZ_DO_ATO[this.id] || LUZ_DO_ATO[this.mundo ? 'aberto' : 'fechado'])[n - 1] || {}, p = this.para, cor = new THREE.Color();
     for (const k of CORES) { p[k].set(t[k] || (k === 'sol' ? SOL_MASMORRA : PRETO)); if (d[k] && t[k]) p[k].lerp(cor.set(d[k][0]), d[k][1]); }
     p.noite = this.mundo && !t.semCeu ? d.noite || 0 : 0; p.eclipse = this.mundo ? d.eclipse || 0 : 0; p.cobre = Math.min(t.cobre || 0, d.cobre ?? 1); p.veio = (t.veioForca || 0) + (d.veio || 0);
-    this.muda = 3;
+    this.paraDir.set(...(d.dir || t.dir || DIR)).normalize(); this.muda = 3;
   }
 
   // q = quanto anda na direção da luz nova (1 = de uma vez)
   clarear(q) {
     const a = this.luz, p = this.para, u = this.mundo ? this.mundos[this.id].ceu.material.uniforms : null;
     for (const k of CORES) a[k].lerp(p[k], q); for (const k of VALORES) a[k] += (p[k] - a[k]) * q;
+    this.dir.lerp(this.paraDir, q).normalize(); U.uSolDir.value.copy(this.dir); U.uCeu.value.copy(this.mundo ? a.topo : a.amb).multiplyScalar(this.mundo ? 1 : 0.55); U.uCena.value.set(this.mundo ? 0 : 3.8, this.mundo && !this.tema.semCeu ? 0.42 * (1 - a.noite) : 0);
     this.neblina(); U.uAmb.value.copy(a.amb); U.uTocha.value.copy(a.tocha); U.uSol.value.copy(a.sol); U.uCobre.value = a.cobre;
     this.mat.uniforms.uVeioF.value = a.veio; this.cor.copy(a.chama);
     if (u) { u.uTopo.value.copy(a.topo); u.uNoite.value = a.noite; u.uEclipse.value = a.eclipse; }
     document.documentElement.style.setProperty('--nevoa', `#${a.neblina.getHexString()}`);
   }
 
-  neblina() { U.uNeblina.value.copy(this.luz.neblina).multiplyScalar(1 - 0.82 * U.uEscuro.value); corDoFundo(this.fundo); } // no escuro dos chefões até a neblina apaga
+  neblina() { U.uNeblina.value.copy(this.luz.neblina).multiplyScalar(1 - 0.82 * U.uEscuro.value); corDoFundo(this.fundo); if (this.lente) this.fundo.convertLinearToSRGB(); } // no escuro dos chefões até a neblina apaga
 
   desenhar(dist, tempo, brilhos, dt = 0) {
     const rol = dist % VOLTA; U.uRol.value = rol;
     this.abre = Math.min(1, this.abre + dt * 0.8); U.uFim.value = this.fim * (0.16 + 0.84 * (1 - (1 - this.abre) ** 2));
     if (this.muda > 0) { this.muda -= dt; this.clarear(this.muda <= 0 ? 1 : 1 - Math.exp(-dt * 1.8)); }
+    const f = this.tema.feixe ?? (this.mundo ? 0 : 0.5); this.feixes.desenhar(rol, f, this.mundo ? 11 : 5.2, this.mundo ? 4.2 : 2.7);
     this.neblina(); if (this.mundo) this.aberto(rol, tempo, brilhos); else this.masmorra(rol, tempo, brilhos);
     this.pilar.envia(); this.chama.envia(); for (const k in this.enf) this.enf[k].envia();
   }

@@ -11,11 +11,12 @@ import { semente } from '../src/regras/util.js';
 import { novoSave, carregarSave, rebirth } from '../src/progresso/progresso.js';
 import { receberItem, equipar, tirar, vestido } from '../src/progresso/itens.js';
 import { CONJUNTOS, ESPACOS, ITENS, ATRIBUTO, statsDoItem } from '../src/conteudo/itens/index.js';
+import { RITMO } from '../src/conteudo/ritmo.js';
 import { MUTACOES } from '../src/conteudo/mutacoes.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
 import { correr, calar, dar, vencerChefe } from '../tools/ajuda-testes.js';
 
-const nova = (save = novoSave(), sd = 1) => { const s = novaPartida({ save, rng: semente(sd) }); s.proxOnda = s.proxObjeto = 1e9; return correr(s); };
+const nova = (save = novoSave(), sd = 1) => { const s = novaPartida({ save, rng: semente(sd) }); s.proxMonstro = s.proxObjeto = 1e9; return correr(s); };
 const comConjunto = (c, rar) => { const v = novoSave(); for (const e in ESPACOS) { v.itens[`${c.id}_${e}`] = rar; equipar(v, `${c.id}_${e}`); } return v; };
 const bit = (id) => 1 << MUTACOES.findIndex((m) => m.id === id);
 
@@ -85,17 +86,20 @@ test('cada peça tem um efeito só dela, que acontece de verdade e avisa a tela'
   assert.equal(nomes.size, Object.keys(ITENS).length); assert.equal(textos.size, nomes.size);
 });
 
-test('fase 1 não tem mutante; nas fases fundas a maioria muta', () => {
+test('efeito nos monstros existe desde o primeiro mapa, mas a chance é sempre baixa e sobe devagar', () => {
   const taxa = (fase, caos = 0) => { const s = nova(); s.fase = fase; s.caos = caos; let q = 0; for (let i = 0; i < 4000; i++) q += sortearMutacoes(s) > 0; return q / 4000; };
-  assert.equal(taxa(1), 0); assert.ok(taxa(2) > 0.06 && taxa(2) < 0.14); assert.ok(taxa(5) > taxa(3)); assert.ok(taxa(12) > 0.7); assert.ok(taxa(1, 4) > 0.15);
+  const t = [1, 2, 5, 12].map((f) => taxa(f)); assert.ok(t[0] > 0.015 && t[0] < 0.06, `mapa 1: ${t[0]}`); assert.ok(t[2] > t[0] && t[3] > t[2] && t[3] < 0.25, t.join()); assert.ok(taxa(1, 4) > t[0]); assert.ok(taxa(300, 60) < 0.4);
 });
 
 test('cada mutação faz o que promete', () => {
   const s = nova(); s.fase = 5; const novo = (id) => { const i = inimigo(s, 0, 0, -15, 0, 0), hp = s.ehp[i], vel = s.ev[i]; mutar(s, i, bit(id)); return { i, hp, vel }; };
-  const g = novo('gigante'); assert.ok(s.ehp[g.i] > g.hp * 2 && s.er[g.i] > 0.6 && s.eesc[g.i] > 1.4);
-  const t = novo('turbo'); assert.ok(s.ev[t.i] > t.vel + 3);
-  const c = novo('casca'); for (let k = 0; k < 3; k++) ferir(s, c.i, 1e9, 0); assert.equal(s.ehp[c.i], c.hp); ferir(s, c.i, 1e9, 0); assert.ok(s.ehp[c.i] <= 0);
-  const p = novo('cuspidor'), tn = s.tn; ferir(s, p.i, 1e9, 0); assert.equal(s.tn, tn + 1);
-  const d = novo('dupla'), n = s.n, m = s.moedas; ferir(s, d.i, 1e9, 0); assert.equal(s.n, n + 2); assert.equal(s.emut[n], 0); assert.equal(s.moedas, m + 2);
+  const g = novo('gigante'); assert.ok(Math.abs(s.ehp[g.i] / g.hp - 2) < 1e-5 && s.er[g.i] > 0.6 && s.eesc[g.i] > 1.3, 'exatamente o dobro da vida');
+  const t = novo('turbo'); assert.ok(Math.abs((RITMO.corrida + s.ev[t.i]) / (RITMO.corrida + t.vel) - 2) < 1e-5, 'desce exatamente no dobro da velocidade');
+  const a = novo('brabo'); assert.equal(s.egolpe[a.i], 2); assert.equal(s.ehp[a.i], a.hp); { const v = nova(); calar(v); v.S.regen = 0; v.vida = v.S.vida = 1e4; const k = inimigo(v, 0, 0, -3, 0, 0); mutar(v, k, bit('brabo')); const hp = v.ehp[k]; for (let q = 0; q < 120; q++) { v.proxMonstro = 1e9; passo(v, 1 / 60); } assert.ok(Math.abs(1e4 - v.vida - hp * 2) < 1e-2, 'encostou: tira o dobro da vida dele'); }
+  const o = novo('dourado'), antes = s.moedas; ferir(s, o.i, 1e30, 0); assert.equal(s.moedas, antes + 8);
+  const b = novo('berrante'), perto = inimigo(s, 0, 1, -15, 0, 0), longe = inimigo(s, 0, 1, -30, 0, 0); s.ev[perto] = s.ev[longe] = 0; const ids = [s.eid[perto], s.eid[longe]], z = [-15, -30]; calar(s); for (let q = 0; q < 30; q++) passo(s, 1 / 60); const anda = ids.map((id, k) => s.ez[s.eid.indexOf(id)] - z[k]); assert.ok(anda[0] > anda[1] + 0.8, 'quem está perto dele desce mais rápido'); s.cd = 0;
+  const c = novo('casca'); for (let k = 0; k < 3; k++) ferir(s, c.i, 1e30, 0); assert.equal(s.ehp[c.i], c.hp); ferir(s, c.i, 1e30, 0); assert.ok(s.ehp[c.i] <= 0);
+  const p = novo('cuspidor'), tn = s.tn; ferir(s, p.i, 1e30, 0); assert.equal(s.tn, tn + 1);
+  const d = novo('dupla'), n = s.n, m = s.moedas; ferir(s, d.i, 1e30, 0); assert.equal(s.n, n + 2); assert.equal(s.emut[n], 0); assert.equal(s.moedas, m + 2);
   const r = novo('regenera'); s.ehp[r.i] = 1; calar(s); for (let q = 0; q < 60; q++) passo(s, 1 / 60); assert.ok([...s.ehp.slice(0, s.n)].some((h, i) => s.emut[i] === bit('regenera') && h > 1.5));
 });

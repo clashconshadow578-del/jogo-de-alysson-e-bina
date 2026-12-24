@@ -13,6 +13,7 @@ export const METAS = {
   evolucoes: { nome: 'Cientista maluco', txt: 'Encaixe joias únicas', icone: 'forca', valor: (s) => s.conta.evolucoes, alvo: degraus },
   fusao: { nome: 'Arma monstruosa', txt: 'Junte runas em uma partida', icone: 'runa', valor: (s) => s.conta.fusao, alvo: (n) => 3 + n * 4 },
   baus: { nome: 'Mão leve', txt: 'Abra baús', icone: 'reliquia', valor: (s) => s.conta.baus, alvo: (n) => redondo(3 * 1.9 ** n) },
+  tarefas: { nome: 'Mão na massa', txt: 'Cumpra tarefas', icone: 'selo', valor: (s) => s.conta.tarefas, alvo: (n) => redondo(5 * 1.9 ** n) },
   itens: { nome: 'Guarda-roupa', txt: 'Junte itens de chefão e níveis neles', icone: 'corpo', valor: (s) => Object.keys(s.itens).length + Object.values(s.itemNivel).reduce((a, v) => a + v, 0), alvo: degraus },
   moedas: { nome: 'Pão-duro', txt: 'Junte moedas', icone: 'ouro', valor: (s) => s.moedasTotal, alvo: (n) => redondo(300 * 3 ** n) },
   rebirths: { nome: 'De novo!', txt: 'Faça rebirths', icone: 'estrela', valor: (s) => s.rebirths, alvo: (n) => n + 1 },
