@@ -16,7 +16,7 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 - **Escorpião Rei**: aparece de surpresa do mapa 2 em diante, e só ele carrega a cauda venenosa.
 - **O jogo é sempre contra você**: cada mapa novo traz uma lei que nunca mais sai, como monstros mais rápidos, armadura enferrujada ou capangas mais fortes. Elas se acumulam.
 - **Todo mapa tem fraqueza e resistência**: impacto, fogo, água, raio, veneno ou magia. A lojinha avisa o que vem e deixa trocar de arma ali mesmo. E a memória da horda enfraquece o que mais bateu no mapa anterior: repetir a mesma receita não dá certo.
-- **Árvore de habilidades com 306 poderes** e seis especializações, cada uma com a coroa dela. Cada ato vencido pela primeira vez rende pontos, e dá para redistribuir.
+- **Árvore de habilidades com 306 poderes** e seis especializações, cada uma com a coroa dela. Cada ato vencido rende sabedoria, que vira ponto e fica para sempre. Dá para redistribuir quando quiser.
 - **9 montarias**, todas com velocidade e uma habilidade própria. Qualquer monstro pode soltar uma, com chance de 0,2% na mais fácil até 0,001% no Leão Albino.
 - **9 personagens** para escolher, cada uma com poder, asas e voz: umas se ganham vencendo mapas, outras se compram com estrelas.
 - **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.
