@@ -13,7 +13,7 @@ const vert = /* glsl */`
   varying vec4 vCor; varying vec3 vNor; varying vec2 vFx, vGiro; varying vec3 vPeca; varying float vTipo;
   ${VERT_COMUM}
   #ifdef HEROI
-    uniform vec4 uPose; uniform float uPasso; // tomba de lado, inclina para a frente, quanto ela corre (0 a 1), e o pulo   uPasso = em que ponto da passada ela está
+    uniform vec4 uPose; uniform float uPasso, uMonta; // uMonta = 1: sentada na montaria, pernas abertas para os lados   tomba de lado, inclina para a frente, quanto ela corre (0 a 1), e o pulo   uPasso = em que ponto da passada ela está
   #endif
   uniform mat4 uLuzMat;
   mat3 rx(float a) { float s = sin(a), c = cos(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
@@ -29,6 +29,13 @@ const vert = /* glsl */`
       s *= uPose.z;
     #endif
     mat3 m = mat3(1.0); vTipo = tipo;
+    #ifdef HEROI
+      if (uMonta > 0.5 && (k > 15.5 || (k > 0.5 && k < 2.5))) { // montada: a coxa abre para a frente e para o lado, e a canela pende
+        float l = J.x < 0.0 ? -1.0 : 1.0; m = ry(l * 0.92) * rx(-1.12 + s * 0.05);
+        if (k > 15.5) { mat3 j = rx(1.22 - s * 0.08); p = j * (p - J) + J; n = j * n; J.y *= 2.0; }
+        p = m * (p - J) + J; n = m * n; k = 0.0;
+      }
+    #endif
     if (k > 0.5) {
       if (k > 15.5) { // a canela dobra no joelho quando a perna vem para a frente, e depois acompanha a coxa
         float l = k < 16.5 ? 1.0 : -1.0, d = max(0.0, -cos(f) * l);
@@ -188,7 +195,7 @@ const frag = /* glsl */`
 // encanto = { forma, forca, tam, vel, a, b }: só as peças raras usam   chefe = a cor do contorno: só os chefões usam
 // aspero e espelho = como a luz bate nele: 0.5 e 0.12 é pano e osso; metal e vidro são mais lisos e espelham mais
 //   anda = tem joelho e balanço de quem caminha (o modelo diz: geo.userData.anda)   heroi = obedece à pose dela (uPose)
-export const POSE = { value: new THREE.Vector4(0, 0, 1, 0) }, PASSO = { value: 0 };
+export const POSE = { value: new THREE.Vector4(0, 0, 1, 0) }, PASSO = { value: 0 }, MONTA = { value: 0 };
 // a mesma conta do shader, para a arma ficar na mão dela (ver arsenal.js)
 const suave = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function posar([x, y, z]) {
@@ -199,7 +206,7 @@ export function posar([x, y, z]) {
 
 export function material({ alfa = 1, quica = false, anda = false, heroi = false, dois = false, encanto = null, chefe = null, aspero = 0.5, espelho = 0.14 } = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa }, uPele: { value: new THREE.Vector2(aspero, espelho) }, uPose: POSE, uPasso: PASSO, ...(encanto && { uEnc: { value: new THREE.Vector4(encanto.forma, encanto.forca, encanto.tam, encanto.vel) }, uEncA: { value: new THREE.Color(encanto.a) }, uEncB: { value: new THREE.Color(encanto.b) } }), ...(chefe && { uAura: { value: new THREE.Color(chefe) } }) },
+    vertexShader: vert, fragmentShader: frag, uniforms: { ...U, uAlfa: { value: alfa }, uPele: { value: new THREE.Vector2(aspero, espelho) }, uPose: POSE, uPasso: PASSO, uMonta: MONTA, ...(encanto && { uEnc: { value: new THREE.Vector4(encanto.forma, encanto.forca, encanto.tam, encanto.vel) }, uEncA: { value: new THREE.Color(encanto.a) }, uEncB: { value: new THREE.Color(encanto.b) } }), ...(chefe && { uAura: { value: new THREE.Color(chefe) } }) },
     defines: { ...(quica && { QUICA: 1 }), ...((anda || heroi) && { ANDA: 1 }), ...(heroi && { HEROI: 1 }), ...(encanto && { ENCANTO: 1 }), ...(chefe && { CHEFE: 1 }) }, transparent: alfa < 1, depthWrite: alfa >= 1,
     side: dois || alfa < 1 ? THREE.DoubleSide : THREE.FrontSide,
   });
@@ -207,7 +214,7 @@ export function material({ alfa = 1, quica = false, anda = false, heroi = false,
 
 // o mesmo monstro, visto do sol: só a silhueta interessa
 const vultos = {};
-const vulto = (mat) => { const { QUICA, CHEFE, ANDA, HEROI } = mat.defines, k = `${!!QUICA}${!!CHEFE}${!!ANDA}${!!HEROI}`; return (vultos[k] ||= new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', uniforms: { ...U, uPose: POSE, uPasso: PASSO }, defines: { SOMBRA: 1, ...(ANDA && { ANDA: 1 }), ...(HEROI && { HEROI: 1 }), ...(QUICA && { QUICA: 1 }), ...(CHEFE && { CHEFE: 1 }) }, side: THREE.DoubleSide, colorWrite: false })); };
+const vulto = (mat) => { const { QUICA, CHEFE, ANDA, HEROI } = mat.defines, k = `${!!QUICA}${!!CHEFE}${!!ANDA}${!!HEROI}`; return (vultos[k] ||= new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', uniforms: { ...U, uPose: POSE, uPasso: PASSO, uMonta: MONTA }, defines: { SOMBRA: 1, ...(ANDA && { ANDA: 1 }), ...(HEROI && { HEROI: 1 }), ...(QUICA && { QUICA: 1 }), ...(CHEFE && { CHEFE: 1 }) }, side: THREE.DoubleSide, colorWrite: false })); };
 
 export class Lote {
   constructor(cena, geo, mat, max, ordem = 0) {

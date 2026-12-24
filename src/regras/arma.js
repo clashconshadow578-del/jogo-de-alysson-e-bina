@@ -5,6 +5,7 @@ import { BENCAOS } from '../conteudo/bencaos/index.js';
 import { bala, B } from './balas.js';
 import { ARMAS, danoDaArma, forcaDaSkill } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { passoDaMontaria } from '../conteudo/montarias.js';
 
 const ZERO = { dano: 0, mdano: 0, cad: 0, mcad: 0, perf: 0, pares: 0, rajada: 0, foco: 0, coco: 0, eco: 0, tam: 0, boca: 0, ruido: 0, lateral: 0, peso: 0, vel: 0, xvida: 1, regen: 0, arm: 0, ult: 0, corpo: 0 };
 const PARES = 4, RAJADA = 4; // passou disso, cano e bala a mais viram força nos que já existem
@@ -35,7 +36,7 @@ export function montarArma(s, R) {
     eco: R.eco, ecoT: r.eco?.joia ? 0.45 : 0.9, tam: (1 + 1.1 * Math.log(1 + R.tam) + Math.min(0.6, (flat - ARMA.dano) * 0.012)) * S.tam * (w.tam || 1), balao: !!r.balao, cresce: !!r.balao?.joia,
     boca: Math.min(2.4, R.boca), ruido: R.ruido + (w.ruido || 0), sorte: !!r.soluco?.joia, rolo: !!r.trambolho?.joia, corpo: Math.min(0.6, R.corpo),
   };
-  s.A.vel = (HEROINAS[s.heroina].vel || 1) * (1 + Math.min(1, R.vel)) / Math.max(0.6, 1 + ARMA.andaPeso * (s.A.freio - 1));
+  s.A.vel = (HEROINAS[s.heroina].vel || 1) * (s.montaria ? passoDaMontaria(s.montaria, s.save.montarias[s.montaria]) : 1) * (1 + Math.min(1, R.vel)) / Math.max(0.6, 1 + ARMA.andaPeso * (s.A.freio - 1));
 }
 
 export function multHeroi(s) {

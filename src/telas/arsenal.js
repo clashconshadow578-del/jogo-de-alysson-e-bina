@@ -2,6 +2,9 @@
 import { h, mostrar } from './dom.js';
 import { ic, foto } from './icones.js';
 import { num } from './formato.js';
+import { cartao, usar, br, pct } from './peca.js';
+import { cartoesMontaria, quantasMontarias } from './montarias.js';
+import { MONTARIAS } from '../conteudo/montarias.js';
 import { ARMAS, NIVEL, danoDaArma, forcaDaSkill, chanceDaArma } from '../conteudo/armas/index.js';
 import { ESTRELAS } from '../conteudo/armas/estrelas.js';
 import { TROFEUS } from '../conteudo/armas/trofeus.js';
@@ -9,9 +12,8 @@ import { HEROINAS } from '../conteudo/heroinas.js';
 import { ATRIBUTO } from '../conteudo/itens/index.js';
 import { CHEFES } from '../conteudo/chefes/index.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
-import { nivelDaArma, escolherArma, custoDaArma, comprarArma, heroinaLivre, escolherHeroina, comprarHeroina } from '../progresso/arsenal.js';
+import { nivelDaArma, escolherArma, custoDaArma, comprarArma, heroinaLivre, escolherHeroina, comprarHeroina, escolherMontaria } from '../progresso/arsenal.js';
 
-const br = (v, casas = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas }), pct = (v) => `${br(v * 100, 0)}%`;
 const dono = (id) => (CHEFES.find((c) => c.id === id) || INIMIGOS.find((d) => d.id === id)).nome;
 export const familia = (id) => (ARMAS[id].de ? 'chefona' : ARMAS[id].preco ? 'estelar' : 'comum');
 export const fotoArma = (id) => foto('arma', id, 0, { chefona: 3, estelar: 1, comum: 0 }[familia(id)], 'dano');
@@ -19,11 +21,6 @@ const skill = (def, f) => def && h('span', { class: 'mod' }, h('b', {}, def.nome
 export const numeros = (id, nv) => `Dano ×${br(danoDaArma(id, nv))}, cadência ×${br(ARMAS[id].cad)}`;
 export const ondeCai = (save, id) => { const k = ARMAS[id].de; return `Cai ${k === 'escorpiao' ? 'do Escorpião Rei, que aparece de surpresa do mapa 2 em diante' : `do chefão ${dono(k)}`}. Chance agora: ${br(chanceDaArma(save.azar[id]) * 100, 1)}%`; };
 const ESTRELA = (n) => h('span', { class: 'preco estrelas' }, ic('estrela'), num(n));
-
-function cartao({ id, classe, usa, trava, medalha, titulo, textos, estado, da, clique }) {
-  return h('button', { class: `item peca ${classe} ${usa ? 'usa' : ''} ${trava ? 'falta' : ''} ${da ? 'da' : ''}`, 'data-id': id, disabled: !clique, 'aria-pressed': trava ? null : String(!!usa), onclick: clique }, medalha, h('span', { class: 'txt' }, h('strong', {}, titulo), textos), estado);
-}
-const usar = (usa) => h('span', { class: 'estado' }, usa ? 'Usando' : 'Usar');
 
 // uma arma na lista de escolher
 function cartaoArma(save, id, pegar) {
@@ -44,22 +41,22 @@ function cartaoHeroina(save, id, pegar, comprar) {
 }
 
 const refazendo = (monta) => (foco) => { const y = document.querySelector('.rolar')?.scrollTop || 0; monta(); const r = document.querySelector('.rolar'); if (foco) document.querySelector(`[data-id="${foco}"]`)?.focus({ preventScroll: true }); if (r) r.scrollTop = y; };
-const abas = (lista, atual, muda) => h('div', { class: 'abas duas', role: 'tablist' }, lista.map(([id, icone, nome]) => h('button', { role: 'tab', 'data-id': `aba-${id}`, 'aria-selected': String(id === atual), onclick: () => muda(id) }, ic(icone), h('span', {}, nome))));
+const abas = (lista, atual, muda) => h('div', { class: `abas ${lista.length === 3 ? 'tres' : 'duas'}`, role: 'tablist' }, lista.map(([id, icone, nome]) => h('button', { role: 'tab', 'data-id': `aba-${id}`, 'aria-selected': String(id === atual), onclick: () => muda(id) }, ic(icone), h('span', {}, nome))));
 
-// Escolher personagem e arma, com ela ao vivo em cima
+// Escolher personagem, arma e montaria, com ela ao vivo em cima
 export function telaVestiario({ save, salvar, som, voltar, mudou, aba = 'heroinas' }) {
-  const monta = () => {
-    const quem = aba === 'heroinas', tem = quem ? Object.keys(HEROINAS).filter((id) => heroinaLivre(save, id)).length : Object.keys(ARMAS).filter((id) => nivelDaArma(save, id)).length;
+  const refazTela = () => {
+    const quem = aba === 'heroinas', monta = aba === 'montarias', tem = monta ? quantasMontarias(save) : quem ? Object.keys(HEROINAS).filter((id) => heroinaLivre(save, id)).length : Object.keys(ARMAS).filter((id) => nivelDaArma(save, id)).length;
     const ordem = Object.keys(ARMAS).sort((a, b) => !!nivelDaArma(save, b) - !!nivelDaArma(save, a)); // as que você tem vêm primeiro
     mostrar(h('section', { class: 'tela menu armario vestiario' },
-      h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, quem ? 'Personagens' : 'Armas'), h('span', { class: 'conta' }, quem && save.estrelas ? [ic('estrela'), num(save.estrelas)] : `${tem} de ${Object.keys(quem ? HEROINAS : ARMAS).length}`)),
-      h('div', { class: 'painel' }, abas([['heroinas', 'cabeca', 'Personagem'], ['armas', 'dano', 'Arma']], aba, (id) => { aba = id; som('toque'); monta(); document.querySelector(`[data-id="aba-${id}"]`)?.focus({ preventScroll: true }); }),
-        h('div', { class: 'rolar', role: 'tabpanel' }, quem ? Object.keys(HEROINAS).map((id) => cartaoHeroina(save, id, pegaHeroina, compraHeroina)) : ordem.map((id) => cartaoArma(save, id, pegaArma))))));
+      h('header', {}, h('button', { class: 'redondo', 'aria-label': 'Voltar', onclick: voltar }, ic('voltar')), h('h2', {}, { heroinas: 'Personagens', armas: 'Armas', montarias: 'Montarias' }[aba]), h('span', { class: 'conta' }, quem && save.estrelas ? [ic('estrela'), num(save.estrelas)] : `${tem} de ${Object.keys({ heroinas: HEROINAS, armas: ARMAS, montarias: MONTARIAS }[aba]).length}`)),
+      h('div', { class: 'painel' }, abas([['heroinas', 'cabeca', 'Personagem'], ['armas', 'dano', 'Arma'], ['montarias', 'montaria', 'Montaria']], aba, (id) => { aba = id; som('toque'); refazTela(); document.querySelector(`[data-id="aba-${id}"]`)?.focus({ preventScroll: true }); }),
+        h('div', { class: 'rolar', role: 'tabpanel' }, monta ? cartoesMontaria(save, pegaMontaria) : quem ? Object.keys(HEROINAS).map((id) => cartaoHeroina(save, id, pegaHeroina, compraHeroina)) : ordem.map((id) => cartaoArma(save, id, pegaArma))))));
   };
-  const refaz = refazendo(monta), fim = (id, s) => { som(s); salvar(); mudou(); refaz(id); };
-  const pegaHeroina = (id) => { if (escolherHeroina(save, id)) fim(id, 'carta'); }, pegaArma = (id) => { if (escolherArma(save, id)) fim(id, 'carta'); };
+  const refaz = refazendo(refazTela), fim = (id, s) => { som(s); salvar(); mudou(); refaz(id); };
+  const pegaHeroina = (id) => { if (escolherHeroina(save, id)) fim(id, 'carta'); }, pegaArma = (id) => { if (escolherArma(save, id)) fim(id, 'carta'); }, pegaMontaria = (id) => { if (escolherMontaria(save, id)) fim(id, 'monta'); };
   const compraHeroina = (id) => { if (comprarHeroina(save, id)) { escolherHeroina(save, id); fim(id, 'rebirth'); } };
-  monta();
+  refazTela();
 }
 
 // A prateleira de armas exclusivas da tela Rebirth. Comprar de novo sobe o nível

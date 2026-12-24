@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Galeria de modelos</title>
-<!-- Mostra todos os modelos 3D do jogo. Rode `npm run dev` e abra /tools/galeria.html?ver=runas (ou arma, itens, monstros, chefes). -->
+<!-- Mostra todos os modelos 3D do jogo. Rode `npm run dev` e abra /tools/galeria.html?ver=runas (ou arma, itens, monstros, chefes, montarias). -->
 <style>body{margin:0;background:#3a2944;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}figure{margin:0;text-align:center;background:#4b3658;border-radius:8px}img{width:100%;display:block}canvas{position:fixed;left:-9999px}</style>
 <body><script type="module">
 import * as THREE from 'three';
@@ -10,10 +10,12 @@ import { NOMES_ARMA } from '../src/conteudo/arma.js';
 import { ITENS } from '../src/conteudo/itens/index.js';
 import { INIMIGOS } from '../src/conteudo/inimigos/index.js';
 import { CHEFES } from '../src/conteudo/chefes/index.js';
+import { MONTARIAS } from '../src/conteudo/montarias.js';
 const r = new THREE.WebGLRenderer({ antialias: true }); document.body.append(r.domElement); r.setSize(700, 700); const so = new Sombras(r); so.nivel(1); so.desenhar();
 const q = new URLSearchParams(location.search), ver = q.get('ver') || 'runas', rar = +(q.get('rar') || 4), foto = new Retrato({ r, ajustar() {} }, +(q.get('lado') || (ver === 'chefes' ? 620 : 220)));
 const poe = (nome, ...a) => { const f = document.createElement('figure'); f.innerHTML = `<img src="${foto.tira(...a).url}">${nome}`; document.body.append(f); };
 if (ver === 'runas') for (const id in RUNAS) for (const joia of [0, 1]) poe(joia ? RUNAS[id].joia.nome : RUNAS[id].nome, 'runa', id, joia);
+if (ver === 'montarias') for (const id in MONTARIAS) if (!q.get('so') || q.get('so').split(',').includes(id)) poe(MONTARIAS[id].nome, 'montaria', id);
 if (ver === 'arma') NOMES_ARMA.forEach(([, nome], k) => poe(nome, 'corpo', k));
 if (ver === 'itens') for (const id in ITENS) poe(ITENS[id].nome, 'peca', id, rar);
 if (ver === 'monstros') for (const d of INIMIGOS) if (!q.get('so') || q.get('so').split(',').includes(d.id)) poe(d.nome, 'monstro', d.id);

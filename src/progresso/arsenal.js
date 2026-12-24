@@ -1,8 +1,9 @@
-// Coleção de armas iniciais e de personagens: comprar, receber, escolher. Tudo fica para sempre, até no rebirth.
+// Coleção de armas iniciais, de personagens e de montarias: comprar, receber, escolher. Tudo fica para sempre, até no rebirth.
 //   save.armas = { pistolinha: 1, sapo: 3, ... } (nível)   save.arma = a escolhida   save.azar = { olho: 2 } (quantas vezes o chefão não deixou)
 //   save.heroinas = { miss: 1 } (só as compradas)          save.heroina = a escolhida
 import { ARMAS, NIVEL, precoDaArma } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { MONTARIAS, nivelDaMontaria } from '../conteudo/montarias.js';
 
 export const nivelDaArma = (save, id) => (id === 'pistolinha' ? 1 : save.armas[id] || 0);
 export const armaAtual = (save) => (nivelDaArma(save, save.arma) && ARMAS[save.arma] ? save.arma : 'pistolinha');
@@ -25,8 +26,15 @@ export function comprarHeroina(save, id) {
   save.estrelas -= c; save.heroinas[id] = 1; return true;
 }
 
+// montarias: '' desce e vai a pé
+export function escolherMontaria(save, id) { if (id && !save.montarias[id]) return false; save.montaria = id; return true; }
+export function receberMontaria(save, id) {
+  const antes = save.montarias[id] || 0, nivel = nivelDaMontaria(antes + 1); save.montarias[id] = antes + 1;
+  return { tipo: antes ? 'repetida' : 'nova', nivel, subiu: antes > 0 && nivel > nivelDaMontaria(antes) };
+}
+
 export function limparArsenal(save) { // save antigo ou estragado
   const n = (v) => Number.isInteger(v) && v > 0, dono = (o, defs, v = (x) => x) => Object.fromEntries(Object.keys(defs).filter((id) => n(o?.[id])).map((id) => [id, v(o[id])]));
   save.armas = dono(save.armas, ARMAS); for (const id in save.armas) if (ARMAS[id].preco) save.armas[id] = Math.min(NIVEL.max, save.armas[id]);
-  save.azar = dono(save.azar, ARMAS); save.heroinas = dono(save.heroinas, HEROINAS, () => 1); save.arma = armaAtual(save); save.heroina = heroinaAtual(save);
+  save.azar = dono(save.azar, ARMAS); save.heroinas = dono(save.heroinas, HEROINAS, () => 1); save.montarias = dono(save.montarias, MONTARIAS); if (!save.montarias[save.montaria]) save.montaria = ''; save.arma = armaAtual(save); save.heroina = heroinaAtual(save);
 }

@@ -13,6 +13,8 @@ import { PISTA_LADRAO } from './itens.js';
 import { TROFEUS_IDS, fotoArma, ondeCai } from './arsenal.js';
 import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
 import { nivelDaArma } from '../progresso/arsenal.js';
+import { MONTARIAS, RARIDADE_MONTARIA, forcaDaMontaria, nivelDaMontaria } from '../conteudo/montarias.js';
+import { fotoMontaria, quantasMontarias, chanceEscrita } from './montarias.js';
 
 const nomeBicho = Object.fromEntries(INIMIGOS.map((d) => [d.id, d.nome]));
 const ficha = (classe, medalha, titulo, texto, extra) => h('div', { class: `item ficha ${classe}` }, medalha, h('span', { class: 'txt' }, h('strong', {}, titulo), h('span', {}, texto), extra || null));
@@ -30,6 +32,8 @@ export function telaAlbum({ save, voltar }) {
         : r.secreta ? falta(SEGREDOS[r.id].dica) : ficha('falta', h('span', { class: 'medalha' }, ic('cadeado')), r.nome, 'Libera com estrelas, no Rebirth'))),
       h('h3', {}, `Armas de chefão: ${TROFEUS_IDS.filter((id) => nivelDaArma(save, id)).length} de ${TROFEUS_IDS.length}`),
       h('div', { class: 'grade' }, TROFEUS_IDS.map((id) => { const n = nivelDaArma(save, id), w = ARMAS[id]; return n ? ficha('secreta', fotoArma(id), w.nome + (n > 1 ? ` nv. ${n}` : ''), w.desc, h('small', {}, h('b', {}, `${w.skill.nome}: `), w.skill.desc(forcaDaSkill(n)))) : falta(ondeCai(save, id)); })),
+      h('h3', {}, `Montarias: ${quantasMontarias(save)} de ${Object.keys(MONTARIAS).length}`),
+      h('div', { class: 'grade' }, Object.entries(MONTARIAS).map(([id, d]) => { const n = save.montarias[id], nv = nivelDaMontaria(n); return n ? ficha(`montaria m${d.rar}`, fotoMontaria(id), d.nome + (nv > 1 ? ` nv. ${nv}` : ''), d.historia, h('small', {}, h('b', {}, `${d.skill.nome}: `), d.skill.desc(forcaDaMontaria(n)))) : falta(`${RARIDADE_MONTARIA[d.rar]}: ${chanceEscrita(id)} de chance em cada monstro derrotado`); })),
       h('h3', {}, 'Itens secretos'),
       h('div', { class: 'grade' }, itens.map((id) => { const rar = save.itens[id]; return rar === undefined ? falta(PISTA_LADRAO) : ficha(`peca ${RARIDADES[rar].id}`, foto('peca', id, rar, rar, ITENS[id].espaco), ITENS[id].nome, `${ESPACOS[ITENS[id].espaco]}, ${RARIDADES[rar].nome.toLowerCase()}`); })),
       h('h3', {}, 'Mapas'),

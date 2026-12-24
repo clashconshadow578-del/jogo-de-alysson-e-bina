@@ -21,13 +21,14 @@ import { valorDom } from '../regras/dons.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { MONTARIAS } from '../conteudo/montarias.js';
 import { nivelDaArma } from '../progresso/arsenal.js';
 
 const arma = (s) => nomeDaArma(totalRunas(s), ARMAS[s.arma].nome);
 
-// quanto cada runa bateu. s.danos[0] é o tiro puro, 123 é dom de portal, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
+// quanto cada runa bateu. s.danos[0] é o tiro puro, 122 é a montaria, 123 é dom de portal, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
 function danoPorRuna(s) {
-  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ['Portais', 'rajada', s.danos[123]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
+  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ['Portais', 'rajada', s.danos[123]], [s.montaria && MONTARIAS[s.montaria].nome, 'montaria', s.danos[122]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
   if (!l.length) return null; const m = l[0][2];
   return h('div', { class: 'danos' }, l.map(([n, i, v]) => h('div', {}, ic(i), h('span', {}, n), h('div', { class: 'tira' }, h('b', { style: `width:${Math.max(2, v / m * 100)}%` })), h('em', {}, num(v)))));
 }

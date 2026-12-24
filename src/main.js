@@ -37,8 +37,10 @@ import { telaBau } from './telas/bau.js';
 import { telaMetas } from './telas/metas.js';
 import { telaAlbum, telaSegredo } from './telas/album.js';
 import { telaVestiario, telaArmaCaiu } from './telas/arsenal.js';
-import { receberArma, escolherArma } from './progresso/arsenal.js';
-import { trocarArma } from './regras/armas.js';
+import { telaMontariaCaiu } from './telas/montarias.js';
+import { receberArma, escolherArma, receberMontaria, escolherMontaria } from './progresso/arsenal.js';
+import { trocarArma, montar } from './regras/armas.js';
+import { MONTARIAS } from './conteudo/montarias.js';
 import { ARMAS } from './conteudo/armas/index.js';
 import { HEROINAS } from './conteudo/heroinas.js';
 import { fecharPartida, bonusMetas, niveisMetas } from './progresso/metas.js';
@@ -136,6 +138,9 @@ function abrirEscolha() {
     const id = s.armasPend.shift(), res = receberArma(save, id); tocar('unica'); dizer('uau'); vibrar([40, 40, 40, 40, 160]);
     if (s.arma === id) recalcular(s); guardarMoedas();
     telaArmaCaiu({ id, res, usando: s.arma === id, aoSeguir: () => { tocar('carta'); voltar(); }, aoUsar: () => { escolherArma(save, id); trocarArma(s, id); salvar(); tocar('runa'); voltar(); } });
+  } else if (s.montariasPend.length) {
+    const id = s.montariasPend.shift(); receberMontaria(save, id); tocar('montariaNova'); dizer('uau'); vibrar([40, 40, 40, 40, 200]); guardarMoedas();
+    telaMontariaCaiu({ id, montada: false, aoSeguir: () => { tocar('carta'); voltar(); }, aoMontar: () => { escolherMontaria(save, id); montar(s, id); cena.vestir(save); salvar(); tocar('monta'); voltar(); } });
   } else if (s.itensPend.length) {
     const item = s.itensPend.shift(), res = receberItem(save, item);
     tocar('item'); dizer(ITENS[item.id].conjunto.secreto || save.itens[item.id] > 2 ? 'uau' : 'item');
@@ -154,7 +159,11 @@ function abrirEscolha() {
     abrirLojinha(s); guardarMoedas(); tocar('lojinha'); telaLojinha({ s, som: tocar, aoMudar: () => { hud.itens(s); hud.atualizar(s, 0); }, aoSair: () => { tocar('carta'); voltar(); } });
   }
 }
-const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ if (s.armasPend.length || s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.reliquiasPend > 0 || s.lojaPend) { abrirEscolha(); return true; } return false; };
+// montaria que ela já tem não para o jogo: guarda, e avisa só quando sobe de nível
+function repetidas() {
+  for (let i = s.montariasPend.length - 1; i >= 0; i--) { const id = s.montariasPend[i]; if (!save.montarias[id]) continue; s.montariasPend.splice(i, 1); const r = receberMontaria(save, id); if (r.subiu) { hud.faixa(`${MONTARIAS[id].nome} nível ${r.nivel}!`, '', 'bom'); tocar('monta'); if (s.montaria === id) recalcular(s); } }
+}
+const proximaEscolha = () => { if (s.modo === 'vitoria' && s.pausaFase > 2) return false; /* deixa ver o chefão explodir */ repetidas(); if (s.armasPend.length || s.montariasPend.length || s.itensPend.length || s.segredosPend.length || s.bausPend > 0 || s.reliquiasPend > 0 || s.lojaPend) { abrirEscolha(); return true; } return false; };
 
 function ir(onde) {
   ligarAudio(); tocar('toque');
@@ -166,7 +175,7 @@ function ir(onde) {
   else if (onde === 'metas') telaMetas(base);
   else if (onde === 'album') telaAlbum(base);
   else if (onde === 'itens') telaArmario(base);
-  else if (onde === 'heroinas' || onde === 'armas') telaVestiario({ ...base, aba: onde });
+  else if (onde === 'heroinas' || onde === 'armas' || onde === 'montarias') telaVestiario({ ...base, aba: onde });
   else if (onde === 'ajustes') telaAjustes({ save, voltar, mudar: (k) => { save[k] = !save[k]; aplicarSom(); salvar(); tocar('toque'); }, aoApagar: () => { Object.assign(save, novoSave()); trocarRoupa(); aplicarSom(); salvar(); ir('menu'); } });
   else telaMenu({ save, salvar, compraveis, ir });
 }

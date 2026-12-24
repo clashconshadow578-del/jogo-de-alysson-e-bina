@@ -12,6 +12,7 @@ import { ganharJoia } from './joias.js';
 import { JOIAS } from '../conteudo/joias.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { MONTARIAS } from '../conteudo/montarias.js';
 import { moverEstados } from './estados.js';
 import { diretor } from './diretor.js';
 import { montarGrade } from './grade.js';
@@ -38,7 +39,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   const s = { rng, fx, save, bonusMetas: bonus };
   s.bencao = BENCAOS[save.bencao] ? save.bencao : 'alysson';
   s.caos = save.caos || 0;
-  s.arma = ARMAS[save.arma] && save.armas?.[save.arma] ? save.arma : 'pistolinha'; s.heroina = HEROINAS[save.heroina] ? save.heroina : 'prilili'; s.skillN = 0; s.armasPend = []; // com que arma e com quem ela entrou; armas de chefão que falta mostrar
+  s.arma = ARMAS[save.arma] && save.armas?.[save.arma] ? save.arma : 'pistolinha'; s.heroina = HEROINAS[save.heroina] ? save.heroina : 'prilili'; s.montaria = MONTARIAS[save.montaria] && save.montarias?.[save.montaria] ? save.montaria : null; s.skillN = 0; s.armasPend = []; s.montariasPend = []; // com que arma, com quem e montada em quem ela entrou; armas de chefão e montarias que falta mostrar
   criarMemoria(s);
   s.prox = 1; // próximo número de identificação
   s.objetos = []; s.perigos = []; s.bombas = []; s.buracos = []; s.zonas = []; s.chefe = null;

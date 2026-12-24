@@ -14,16 +14,19 @@ import { MODELOS_MIMOS } from './modelos/mimos.js';
 import { modeloArma } from './modelos/armas.js';
 import { modeloHeroina, modeloAsas, enfeite } from './modelos/heroinas.js';
 import { CARA } from './armas.js';
+import { MODELOS_MONTARIA } from './modelos/montarias.js';
+import { CARA_MONTARIA, peleMontaria } from './montarias.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 
 const LUZ = { uAmb: '#8f86a6', uSol: '#fff0e2', uTocha: '#000000', uNeblina: '#2a2238', uCeu: '#b8b0d0' }, SOMBRIO = { uAmb: '#6a5f86', uSol: '#c9b6b0', uTocha: '#000000', uNeblina: '#1a1424', uCeu: '#5a5470' }; // chefão sai na penumbra
 const PE = { chinelo: 1.15, serras: 1.05, bumerangue: 0.9 }; // peças chatas ficam de pé na foto
 const deitada = (g, a) => (a ? g.clone().rotateX(a) : g);
-// cada tipo devolve [malhas, giro, duas cores da aura]
+// cada tipo devolve [malhas, giro, duas cores da aura, quanto chega perto]
 const TIPO = {
   runa: (id, joia) => [[[deitada(modeloRuna(id, !!joia), PE[id]), material({ dois: true })]], 0.6, COR_RUNA[id]],
   arma: (id) => { const { cores: [a, b], forma } = CARA[id]; return [[[id === 'pistolinha' ? modeloCorpo(0) : modeloArma(id), material({ dois: true, ...(forma !== undefined && { encanto: { forma, forca: ARMAS[id].de ? 0.45 : 0.2, tam: 2, vel: 1, a, b } }) })]], 0.95, [a, b]]; },
   heroina: (id) => [[[modeloHeroina(id), material({ dois: true })], [enfeite(id), material({ dois: true })], [modeloAsas(id), material({ alfa: 0.55, dois: true })]], 0.38],
+  montaria: (id) => [[[MODELOS_MONTARIA[id](), material({ dois: true, encanto: peleMontaria(id) })]], id === 'boitata' ? 1 : 0.7, CARA_MONTARIA[id].cores, 0.74],
   corpo: (k) => [[[modeloCorpo(+k), material({ dois: true })]], 1.1],
   peca: (id, rar) => { const it = ITENS[id], enc = encantoDe(id, rar), a = AURAS[id]; return [[[peca(it.espaco, it.conjunto.id, rar), material({ dois: true, encanto: enc })]], it.espaco === 'asas' ? 0.25 : it.espaco === 'mao' ? 1.1 : 0.45, [a[2], a[3]]]; },
   monstro: (id) => [[[MODELOS_INIMIGOS[id](), material()]], 0.4],
@@ -41,9 +44,9 @@ export class Retrato {
   // devolve { url, cores }
   tira(tipo, id, nivel = 0) {
     const chave = `${tipo} ${id} ${nivel}`; if (this.feitas[chave]) return this.feitas[chave];
-    const [malhas, giro, cores] = TIPO[tipo](id, nivel), cx = new THREE.Box3();
+    const [malhas, giro, cores, perto = 1] = TIPO[tipo](id, nivel), cx = new THREE.Box3();
     const lotes = malhas.map(([g, m]) => { g.computeBoundingBox(); cx.union(g.boundingBox); const l = new Lote(this.mundo, g, m, 1); l.poe(0, 0, 0, 1, giro, 0.6); l.envia(); return l; });
-    const meio = cx.getCenter(new THREE.Vector3()), raio = cx.getSize(new THREE.Vector3()).length() / 2, d = raio / Math.sin(0.2095) * 1.02;
+    const meio = cx.getCenter(new THREE.Vector3()), raio = cx.getSize(new THREE.Vector3()).length() / 2, d = raio / Math.sin(0.2095) * 1.02 * perto;
     meio.applyAxisAngle(new THREE.Vector3(0, 1, 0), giro); this.cam.position.set(meio.x, meio.y + d * 0.26, meio.z + d * 0.966); this.cam.lookAt(meio); this.cam.updateMatrixWorld();
     // luz de estúdio só para a foto
     const volta = Object.entries(tipo === 'chefe' ? SOMBRIO : LUZ).map(([k, v]) => { const a = U[k].value.clone(); U[k].value.set(v); return () => U[k].value.copy(a); });

@@ -23,7 +23,7 @@ const rodar = (s, seg) => { for (let i = 0; i < seg * 60 && s.modo !== 'fim'; i+
 
 test('cada inimigo comum morto vale exatamente 1 moeda', () => {
   const s = nova();
-  for (let k = 0; k < 25; k++) ferir(s, inimigo(s, 0, 0, -20), 1e6, 0);
+  for (let k = 0; k < 25; k++) { const i = inimigo(s, 0, 0, -20); s.emut[i] = 0; ferir(s, i, 1e6, 0); } // sem mutante: esse paga mais
   assert.equal(s.abates, 25); assert.equal(s.moedas, 25);
 });
 

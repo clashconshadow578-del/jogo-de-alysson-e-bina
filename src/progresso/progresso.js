@@ -15,6 +15,7 @@ export const novoSave = () => ({
   conta: { chefes: 0, mutantes: 0, evolucoes: 0, baus: 0, tarefas: 0, fusao: 0, minutos: 0 }, // para as metas
   itens: {}, itemNivel: {}, equip: {}, // itens de chefão: ficam para sempre, até no rebirth
   armas: {}, arma: 'pistolinha', azar: {}, heroinas: {}, heroina: 'prilili', // armas iniciais e personagens: ver arsenal.js
+  montarias: {}, montaria: '', // { caramelo: 3 } = cópias que já caíram; montaria = a escolhida ('' = a pé)
   segredos: {}, // runas secretas já descobertas: { chinelo: 1 }
   bencao: 'alysson', caos: 0, som: true, musica: true, voz: true, vibrar: true, luz: true,
 });

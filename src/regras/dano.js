@@ -16,6 +16,7 @@ import { danoTiro } from './arma.js';
 import { joiaDoNivel } from './joias.js';
 import { cristal } from './lojinha.js';
 import { tarefaMatou } from './tarefas.js';
+import { sortearMontaria } from './armas.js';
 
 export const CHEFE = -1; // índice especial usado no lugar do número do inimigo
 
@@ -69,7 +70,7 @@ export function matar(s, i) {
   if (mut) cadaMutacao(s, i, 'morrer', x, z);
   s.venenoSolto = s.eveneno[i]; for (const { mod, f } of s.modMatar) mod.matar(s, x, z, f, i); tarefaMatou(s, i, x, z);
   for (const r of s.rMatar) r.def.matar(s, x, z, r);
-  if (mut) s.conta.mutantes++;
+  if (mut) s.conta.mutantes++; sortearMontaria(s, x, z);
   if (elite === 2) { if (atoDe(s).bau) s.bausPend++; else for (let k = 0; k < 6; k++) moeda(s, x + (s.rng() - 0.5) * 3, z + (s.rng() - 0.5) * 2, CAPANGA.moedas * s.fase / 6); } else if (elite) s.reliquiasPend++; else talvezMimo(s, x, z);
   if (d.morrer) d.morrer(s, x, z, s.emax[i], s.ed[i], s.eesc[i], i);
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: Math.min(s.emax[i] * 0.8, 2.5 * danoTiro(s)), t: 0.06, w: 254 });

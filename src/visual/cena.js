@@ -1,7 +1,7 @@
 // Junta tudo o que aparece na tela. Lê o estado da partida e desenha; nunca muda as regras.
 import * as THREE from 'three';
 import { U, atualizarLuzes } from './luz.js';
-import { Lote, material, POSE, PASSO } from './lote.js';
+import { Lote, material, POSE, PASSO, MONTA } from './lote.js';
 import { Sombras } from './sombras.js';
 import { Lente } from './lente.js';
 import { Brilhos, F } from './brilhos.js';
@@ -10,6 +10,8 @@ import { Cenario } from './cenario.js';
 import { Efeitos } from './efeitos.js';
 import { modeloHeroina, modeloAsas, enfeite } from './modelos/heroinas.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { MODELOS_MONTARIA, SELA, cabecaBoitata, anelBoitata } from './modelos/montarias.js';
+import { AURA_MONTARIA, alturaMontaria, peleMontaria } from './montarias.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { Chefao } from './chefao.js';
 import { TK } from '../regras/tiros.js';
@@ -95,7 +97,8 @@ export class Cena {
         : espaco === 'cabeca' ? this.malha('enfeite ' + quem, () => new Lote(c, enfeite(quem), this.mPeca, 1)) : null; // sem item na cabeça, usa o enfeite dela
       return { espaco, id, lote, rar, tem: !!id };
     });
-    this.conjunto = conjuntoCompleto(equip);
+    this.conjunto = conjuntoCompleto(equip); const mo = save.montaria || null, pele = mo && (() => material({ quica: true, dois: true, encanto: peleMontaria(mo) }));
+    this.monta = mo && { id: mo, sela: SELA[mo], ...(mo === 'boitata' ? { cabeca: this.malha('monta cabeca', () => new Lote(c, cabecaBoitata(), pele(), 1)), anel: this.malha('monta anel', () => new Lote(c, anelBoitata(), pele(), 16)), xs: new Array(14).fill(0) } : { lote: this.malha('monta ' + mo, () => new Lote(c, MODELOS_MONTARIA[mo](), pele(), 1)) }) };
     this.asas = equip.asas ? null : this.malha('asas ' + quem, () => new Lote(c, modeloAsas(quem), this.mAsa, 1, 4));
   }
 
@@ -130,7 +133,8 @@ export class Cena {
     const fovJ = Math.min(86, Math.max(mix(48, 54, lu), 2 * Math.atan(5.3 / dist / a) * 57.3));
     // menu: de frente para a Prilili
     const mx = e > 0.5 ? -2.05 : 0, fovM = mix(56, 40, e);
-    this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6, 6.2, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(alvoY, mix(0.8, 1.55, e), k), mix(alvoZ, 0, k));
+    const mo = this.monta ? 1 : 0; // montada ocupa mais: a câmera do menu recua e olha mais para baixo
+    this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6 + mo * 2.6, 6.2 + mo * 1.1, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(alvoY, mix(0.8 - mo * 0.55, 1.55 - mo * 0.1, e), k), mix(alvoZ, 0, k));
     const T = this.fx.treme * this.fx.treme * 0.55, t = this.t * 38;
     this.pos.x += Math.sin(t * 1.1) * T; this.pos.y += Math.sin(t * 1.37 + 2) * T;
     this.cam.position.copy(this.pos); this.cam.fov = mix(fovJ, fovM, k); this.cam.lookAt(this.olha);
@@ -155,14 +159,28 @@ export class Cena {
     this.sombras.desenhar(); this.lente.desenhar(this.cena, this.cam);
   }
 
+  // A montaria, embaixo dela. Devolve quanto a Prilili sobe para ficar sentada
+  montada(L, t, s, X, rot, dt, e) {
+    const m = this.monta, sr = Math.sin(rot), cr = Math.cos(rot), [alto, tras] = m.sela, voo = alturaMontaria(s), pulo = Math.abs(Math.sin(this.passo)) * 0.09 * e, y = 0.02 + voo, X0 = X - sr * tras * e, Z0 = -cr * tras * e;
+    if (m.lote) m.lote.poe(X0, y, Z0, e, rot, voo > 0 ? this.passo * 0.6 : this.passo);
+    else { // Boitatá: cada anel segue o da frente, e o corpo todo serpenteia
+      const n = m.xs.length, vira = (i) => Math.sin(i * 0.72 - t * 5.5) * 0.34 * Math.min(1, i / 3), v = Math.min(1, dt * 16); m.xs[0] = X; for (let i = 1; i < n; i++) m.xs[i] += (m.xs[i - 1] - m.xs[i]) * v;
+      const p = (i, d, lado) => [(s ? m.xs[Math.max(0, i)] : X) + (cr * lado - sr * d) * e, (-sr * lado - cr * d) * e];
+      for (let i = 0; i < n; i++) { const [x, z] = p(i, i * 0.36, vira(i)), g = i < 9 ? 1 : 1 - (i - 8) * 0.15; m.anel.poe(x, y + Math.max(0, 0.36 - i * 0.2) * e, z, e * g, rot + Math.cos(i * 0.72 - t * 5.5) * 0.5 * Math.min(1, i / 3), this.passo); if (i % 3 === 0) L.sombra.poe(F.risco, x, 0.03, z, 1.2 * g, 0, 1, 0.55, 0, 0, 0); }
+      const [x, z] = p(0, -0.28, Math.sin(t * 2) * 0.05); m.cabeca.poe(x, y + 0.5 * e, z, e * 1.05, rot + Math.sin(t * 2) * 0.1, this.passo);
+    }
+    AURA_MONTARIA[m.id](L, t, X, y, s); if (voo > 0) L.sombra.poe(F.risco, X, 0.03, 0, 2.4, 0, 1, 0.5, 0, 0, 0);
+    return alto * e + voo + pulo;
+  }
+
   grupo(L, t, s, X, rot, dt) {
     // a passada: corre na partida, descansa no menu; andando de lado ela acelera o passo e tomba o corpo para onde vai
     const vx = s ? s.vx : 0, liga = Math.min(1, dt * 7), antes = this.passo; this.corre += ((s ? (s.escolha ? 0.55 : 1) : 0.12) - this.corre) * liga; this.tomba += (Math.max(-0.3, Math.min(0.3, vx * 0.032)) - this.tomba) * liga;
-    this.passo += dt * (s ? 9.5 + Math.min(6, Math.abs(vx) * 0.7) : 2.6); PASSO.value = this.passo; POSE.value.set(this.tomba, s ? 0.1 + Math.min(1, this.fx.recuo) * -0.1 : 0, this.corre, 0);
-    if (s && Math.floor(this.passo / Math.PI) !== Math.floor(antes / Math.PI)) { const l = Math.floor(this.passo / Math.PI) % 2 ? 1 : -1; this.po.push([X + l * 0.16, 0.1, 0]); if (this.po.length > 7) this.po.shift(); } // poeirinha onde o pé bate
+    this.passo += dt * (s ? 9.5 + Math.min(6, Math.abs(vx) * 0.7) : 2.6); PASSO.value = this.passo; MONTA.value = this.monta ? 1 : 0; POSE.value.set(this.tomba, s ? 0.1 + Math.min(1, this.fx.recuo) * -0.1 : 0, this.corre * (this.monta ? 0.3 : 1), 0);
+    if (s && !this.monta && Math.floor(this.passo / Math.PI) !== Math.floor(antes / Math.PI)) { const l = Math.floor(this.passo / Math.PI) % 2 ? 1 : -1; this.po.push([X + l * 0.16, 0.1, 0]); if (this.po.length > 7) this.po.shift(); } // poeirinha onde o pé bate
     for (const p of this.po) { p[2] += dt; p[1] += dt * 4; const k = p[2] / 0.5; if (k < 1) L.sombra.poe(F.bola, p[0] + vx * -0.02 * k, 0.12 + k * 0.28, p[1], 0.35 + k * 0.75, 0, 1, 0.3 * (1 - k), 0.62, 0.55, 0.5); }
     const fase = this.passo, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
-    const y = s ? 0.03 : 0.05, porte = 1.18 * (HEROINAS[this.quem].porte ?? 1) * (1 + (s ? s.A.corpo * 0.5 : 0)), recuo = Math.min(1, this.fx.recuo);
+    const encolhe = this.monta && !s ? 0.92 : 1, porte = 1.18 * encolhe * (HEROINAS[this.quem].porte ?? 1) * (1 + (s ? s.A.corpo * 0.5 : 0)), y = (s ? 0.03 : 0.05) + (this.monta ? this.montada(L, t, s, X, rot, dt, 1.18 * (s ? 1.28 : encolhe)) : 0), recuo = Math.min(1, this.fx.recuo);
     this.heroi.poe(X, y, this.fx.recuo * 0.12, porte, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
     this.asas?.poe(X, y, 0, porte, rot, fase * 1.6);
     const sr = Math.sin(rot), cr = Math.cos(rot);
@@ -171,7 +189,7 @@ export class Cena {
       if (tem) desenharAura(L, id, rar, t, X, y, 0, sr, cr);
     }
     if (this.conjunto) desenharConjunto(L, this.conjunto, t, X, 0);
-    L.sombra.poe(F.risco, X, 0.03, 0, 1.7, 0, 1, 0.75, 0, 0, 0);
+    L.sombra.poe(F.risco, X, 0.03, 0, this.monta ? 2.3 : 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);
     if (!s) { // no menu, umas runas passeiam em volta dela
       this.arsenal.empunhar(L, this.arma, 0, this.arma === 'pistolinha' ? 1.2 : 1.05, t, X, y, rot, porte, 0);

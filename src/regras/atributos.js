@@ -8,6 +8,7 @@ import { ITENS, statsDoItem, forcaDoItem, conjuntoCompleto } from '../conteudo/i
 import { JOIAS } from '../conteudo/joias.js';
 import { somarRunas, montarArma } from './arma.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
+import { MONTARIAS, forcaDaMontaria } from '../conteudo/montarias.js';
 import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
 import { ARMA_W, HEROI_W } from './armas.js';
 import { DONS } from '../conteudo/dons.js';
@@ -36,6 +37,7 @@ export function recalcular(s) {
     lista.push({ mod: ITENS[id].mod, f: forcaDoItem(rar) + extra });
   }
   const hero = HEROINAS[s.heroina], arma = ARMAS[s.arma].skill, fa = forcaDaSkill(s.arma === 'pistolinha' ? 1 : s.save.armas[s.arma]); soma(hero.bonus); lista.push({ mod: hero.skill, f: 1 }); if (arma) lista.push({ mod: arma, f: fa }); // a personagem e a arma escolhida
+  if (s.montaria) lista.push({ mod: MONTARIAS[s.montaria].skill, f: forcaDaMontaria(s.save.montarias[s.montaria]) });
   for (const id in s.dons) lista.push({ mod: DONS[id], f: s.dons[id].v / 100 }); // o que os portais deram
   s.vaza = s.arma === 'ferrao' ? ARMA_W : s.heroina === 'belladonna' ? HEROI_W : 0;
   s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre); s.modApanhar = lista.filter((m) => m.mod.apanhar); s.modTiro = lista.filter((m) => m.mod.tiro && m.mod.id in s.dons); s.modTarefa = lista.filter((m) => m.mod.tarefa);

@@ -8,6 +8,7 @@ import { ARCO, COR_RUNA } from './arsenal.js';
 import * as THREE from 'three';
 import { F } from './brilhos.js';
 import { GOLPES } from './golpes.js';
+import { SKILL_MONTARIA, caiuMontaria } from './montarias.js';
 import { CARA, SKILL, SKILL_HEROI, PAUSA_ARMA } from './armas.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
@@ -58,6 +59,8 @@ export class Efeitos {
   freio(id, T) { if (this.t - (this.ultima[id] || 0) < T) return true; this.ultima[id] = this.t; }
   arma(id, x, z, ...a) { if (z > -48 && !(PAUSA_ARMA[id] && this.freio('arma ' + id, PAUSA_ARMA[id]))) SKILL[id](this, x, z, ...a); }
   heroi(id, x, z, ...a) { if (z > -48 && !(id === 'belladonna' && this.freio(id, 0.1))) SKILL_HEROI[id]?.(this, x, z, ...a); }
+  montaria(id, x, z, ...a) { SKILL_MONTARIA[id](this, x, z, ...a); }
+  montariaCaiu(id, x, z) { caiuMontaria(this, id, x, Math.max(z, -20)); }
   ergueCauda(x, z) { this.grande(F.gota, x, 3.2, z, 0.4, 1.6, '#9aff3c', 0.7, { rot: Math.PI }); this.grande(F.anel, x, 0.1, z, 1, 4, '#9aff3c', 0.6); }
   ferroada(px, ex, ez) { const d = Math.hypot(px - ex, ez); for (const [l, c] of [[0.5, '#5aa81c'], [0.16, '#e8ff9a']]) this.grande(F.risco, (px + ex) / 2, 1.6, ez / 2, d * 1.1, d * 1.1, c, 0.3, { rot: Math.atan2(px - ex, -ez), larg: l / d }); this.solta(F.gota, px, 0.5, 0, '#9aff3c', 12, { v: 5, s: 0.5 }); this.grande(F.poca, px, 0.07, 0, 0.6, 2.6, '#4a9a1a', 0.7, { rapido: 1 }); this.tremer(0.35); }
   escorpiaoCaiu(x, z) { this.cacos(x, 0.8, z, '#a8541c', 22, 8, 0.4); this.solta(F.gota, x, 1, z, '#9aff3c', 18, { v: 7, s: 0.6, T: 0.9 }); this.grande(F.caveira, x, 1.4, z, 1, 3, '#9aff3c', 0.9, { vy: 1.4 }); this.anel(x, z, 6, '#ffc93c', 0.5); clarao(x, 2, z, '#9aff3c', 9, 0.5); this.tremer(0.5); }
