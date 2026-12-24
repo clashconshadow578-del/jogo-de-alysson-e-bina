@@ -1,7 +1,7 @@
 // Junta tudo o que aparece na tela. Lê o estado da partida e desenha; nunca muda as regras.
 import * as THREE from 'three';
 import { U, atualizarLuzes } from './luz.js';
-import { Lote, material } from './lote.js';
+import { Lote, material, POSE, PASSO } from './lote.js';
 import { Sombras } from './sombras.js';
 import { Lente } from './lente.js';
 import { Brilhos, F } from './brilhos.js';
@@ -35,7 +35,8 @@ import { MODELOS_TAREFAS } from './modelos/tarefas.js';
 import { desenharTarefa } from './tarefas.js';
 import { desenharPortal } from './portais.js';
 
-const NUMEROS = 110; // até quantos monstros mostram a vida em cima da cabeça; com mais gente, alterna
+const PERTO = -15; // a vida só aparece em cima de quem já está chegando
+const NUMEROS = 60; // até quantos monstros mostram a vida em cima da cabeça; com mais gente, alterna
 const rgb = (h) => new THREE.Color(h).toArray();
 const RGB_MIMO = Object.fromEntries(Object.entries(MIMOS).map(([k, m]) => [k, new THREE.Color(m.cor).toArray()]));
 // tiro inimigo: figura, tamanho, giro (0 = aponta para onde vai), cor. A ordem é a de TK em regras/tiros.js
@@ -51,11 +52,11 @@ export class Cena {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
     this.cena = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(50, 1, 0.5, 130);
     this.sombras = new Sombras(this.r); this.lente = new Lente(this.r); this.nivelLuz = 2; // 2 = tudo, 1 = leve, 0 = sem sombra nem lente
-    const c = this.cena, m = material({ aspero: 0.42, espelho: 0.2 }), mq = material({ quica: true });
+    const c = this.cena, m = material({ aspero: 0.42, espelho: 0.2 }), mq = material({ quica: true }), mqAnda = material({ quica: true, anda: true }), bicho = (g, max) => new Lote(c, g, g.userData.anda ? mqAnda : mq, max); // quem tem joelho caminha com o corpo todo
     this.cenario = new Cenario(c); this.cenario.lente = true;
     const L = (this.L = {});
     L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
-    L.inimigos = INIMIGOS.map((d) => new Lote(c, MODELOS_INIMIGOS[d.id](), mq, MAX_INI));
+    L.inimigos = INIMIGOS.map((d) => bicho(MODELOS_INIMIGOS[d.id](), MAX_INI));
     L.inimigos.forEach((l, k) => { l.g.computeBoundingBox(); ALTO[k] = l.g.boundingBox.max.y + 0.28; });
     L.gas = {}; INIMIGOS.forEach((d, k) => { if (d.passa) L.gas[k] = new Lote(c, MODELOS_INIMIGOS[d.id](), material({ alfa: 0.22, quica: true }), 400, 4); }); // versão transparente
     L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
@@ -69,8 +70,8 @@ export class Cena {
     this.fx = new Efeitos();
     this.lotes = [L.sombra, L.chao, L.brilhos, ...L.inimigos, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, ...Object.keys(MODELOS_TAREFAS).map((k) => L[k]), L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
     this.arsenal = new Arsenal(c, this.lotes); this.chefao = new Chefao(c, this.lotes); this.luta = 0; this.chefao.pronto = () => this.r.compileAsync?.(this.cena, this.cam).catch(() => {});
-    this.fx.boca = this.arsenal.boca; this.mPeca = material({ quica: true, dois: true }); this.mAsa = material({ alfa: 0.55 }); this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
-    this.t = 0; this.rol = 0; this.menu = 1;
+    this.fx.boca = this.arsenal.boca; this.mPeca = material({ quica: true, dois: true, heroi: true }); this.mAsa = material({ alfa: 0.55, heroi: true }); this.passo = 0; this.corre = 0; this.tomba = 0; this.po = []; this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
+    this.t = 0; this.rol = 0; this.menu = 1; this.leu = [];
     this.pos = new THREE.Vector3(); this.olha = new THREE.Vector3();
     this.escala = 1; this.lento = 0; this.sofre = 0; this.quadros = 0; this.somaDt = 0;
     this.ajustar(); addEventListener('resize', () => this.ajustar()); this.aquecer();
@@ -78,7 +79,7 @@ export class Cena {
 
   // Prepara todos os desenhos da placa de vídeo no começo, para o jogo não engasgar quando aparecer um mapa ou um item novo.
   aquecer() {
-    const enc = encantoDe('osso_cabeca', 4), g = O.caco(), extra = [material({ encanto: enc }), material({ quica: true, dois: true, encanto: enc }), material({ dois: true, encanto: enc })].map((m) => { const o = new THREE.Mesh(g, m); o.visible = false; this.cena.add(o); return o; });
+    const enc = encantoDe('osso_cabeca', 4), g = O.caco(), extra = [material({ encanto: enc }), material({ quica: true, dois: true, heroi: true, encanto: enc }), material({ dois: true, encanto: enc })].map((m) => { const o = new THREE.Mesh(g, m); o.visible = false; this.cena.add(o); return o; });
     this.r.compileAsync?.(this.cena, this.cam).catch(() => {}).then(() => extra.forEach((o) => this.cena.remove(o)));
   }
 
@@ -89,7 +90,7 @@ export class Cena {
     this.heroi = this.malha(`quem ${quem} ${segura} ${vestida}`, () => new Lote(c, modeloHeroina(quem, segura, vestida), this.mPeca, 1));
     this.roupa = Object.keys(ESPACOS).map((espaco) => {
       const id = equip[espaco], rar = id ? save.itens[id] : 0;
-      const lote = id ? this.malha(id + rar, () => { const enc = encantoDe(id, rar); return new Lote(c, peca(espaco, ITENS[id].conjunto.id, rar), enc ? material({ quica: true, dois: true, encanto: enc }) : this.mPeca, 1); })
+      const lote = id ? this.malha(id + rar, () => { const enc = encantoDe(id, rar); return new Lote(c, peca(espaco, ITENS[id].conjunto.id, rar), enc ? material({ quica: true, dois: true, heroi: true, encanto: enc }) : this.mPeca, 1); })
         : espaco === 'cabeca' ? this.malha('enfeite ' + quem, () => new Lote(c, enfeite(quem), this.mPeca, 1)) : null; // sem item na cabeça, usa o enfeite dela
       return { espaco, id, lote, rar, tem: !!id };
     });
@@ -136,7 +137,7 @@ export class Cena {
   }
 
   desenhar(dt, s, menu) {
-    this.t += dt; U.uTempo.value = this.t;
+    this.t += dt; this.dt = dt; U.uTempo.value = this.t;
     const L = this.L, t = this.t, fx = this.fx, X = s ? s.x : 0;
     const antes = this.rol; this.rol = s ? s.dist : this.rol + dt * 0.8;
     const rola = Math.max(0, Math.min(1, this.rol - antes));
@@ -154,8 +155,13 @@ export class Cena {
   }
 
   grupo(L, t, s, X, rot, dt) {
-    const fase = t * 9, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
-    const y = 0.12 + Math.sin(t * 3) * 0.06, porte = 1.18 * (HEROINAS[this.quem].porte ?? 1) * (1 + (s ? s.A.corpo * 0.5 : 0)), recuo = Math.min(1, this.fx.recuo);
+    // a passada: corre na partida, descansa no menu; andando de lado ela acelera o passo e tomba o corpo para onde vai
+    const vx = s ? s.vx : 0, liga = Math.min(1, dt * 7), antes = this.passo; this.corre += ((s ? (s.escolha ? 0.55 : 1) : 0.12) - this.corre) * liga; this.tomba += (Math.max(-0.3, Math.min(0.3, vx * 0.032)) - this.tomba) * liga;
+    this.passo += dt * (s ? 9.5 + Math.min(6, Math.abs(vx) * 0.7) : 2.6); PASSO.value = this.passo; POSE.value.set(this.tomba, s ? 0.1 + Math.min(1, this.fx.recuo) * -0.1 : 0, this.corre, 0);
+    if (s && Math.floor(this.passo / Math.PI) !== Math.floor(antes / Math.PI)) { const l = Math.floor(this.passo / Math.PI) % 2 ? 1 : -1; this.po.push([X + l * 0.16, 0.1, 0]); if (this.po.length > 7) this.po.shift(); } // poeirinha onde o pé bate
+    for (const p of this.po) { p[2] += dt; p[1] += dt * 4; const k = p[2] / 0.5; if (k < 1) L.sombra.poe(F.bola, p[0] + vx * -0.02 * k, 0.12 + k * 0.28, p[1], 0.35 + k * 0.75, 0, 1, 0.3 * (1 - k), 0.62, 0.55, 0.5); }
+    const fase = this.passo, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
+    const y = s ? 0.03 : 0.05, porte = 1.18 * (HEROINAS[this.quem].porte ?? 1) * (1 + (s ? s.A.corpo * 0.5 : 0)), recuo = Math.min(1, this.fx.recuo);
     this.heroi.poe(X, y, this.fx.recuo * 0.12, porte, rot, fase, 0, 0, 1, fl ? 0.7 : 1, fl ? 0.7 : 1, bate);
     this.asas?.poe(X, y, 0, porte, rot, fase * 1.6);
     const sr = Math.sin(rot), cr = Math.cos(rot);
@@ -186,7 +192,7 @@ export class Cena {
   }
 
   monstros(L, s) {
-    let vistos = 0; for (let i = 0; i < s.n; i++) if (s.ehp[i] > 0 && s.ez[i] > -RITMO.vista - 6) vistos++;
+    let vistos = 0; for (let i = 0; i < s.n; i++) if (s.ehp[i] > 0 && s.ez[i] > PERTO) vistos++;
     const pula = Math.ceil(vistos / NUMEROS), brasa = s.runas.brasa, tt = this.t;
     for (let i = 0; i < s.n; i++) {
       if (s.ehp[i] <= 0) continue;
@@ -208,7 +214,7 @@ export class Cena {
       if (s.epraga[i] > 0) for (let q = 0; q < 2; q++) { const p = (tt * 0.8 + q * 0.5 + i * 0.37) % 1; L.brilhos.poe(F.bola, x + sin(i * 5 + q * 3) * 0.35, 0.5 + p * 1.3 * e, z + 0.25, 0.34, 0, 1, 1 - p, 0.7, 1, 0.25); }
       if (s.evolta[i] > 0) { const q = this.t * 5; for (let k = 0; k < 4; k++) L.brilhos.poe(F.estrela, x + Math.cos(q + k * 1.57) * 0.8 * e * 0.6, y + ALTO[s.etipo[i]] * e, z + Math.sin(q + k * 1.57) * 0.5 * e, 0.55, q, 1, 1, 1, 0.9, 0.3); }
       if (el) L.chao.poe(F.anel, x, 0.06, z, 3.6, 0, 1, 0.8, 1, 0.7, 0.15);
-      if (z > -RITMO.vista - 6 && (el || s.eid[i] % pula === 0)) { const gol = s.egolpe[i], fim = mataria(s, s.ehp[i] * gol); if (mut) this.selo(L, s, i, mut, x, y + ALTO[k] * e, z); L.letras.poe(num(Math.max(1, Math.ceil(s.ehp[i]))) + (gol > 1 ? ` ×${gol}` : ''), x, y + ALTO[k] * e, z, (el ? 1.05 : 0.6) * (1 + Math.max(0, -z) * 0.02) * (1 + s.eflash[i] * 0.2), 1, fim ? 0.16 : el ? 0.8 : 1, fim ? 0.16 : el ? 0.3 : 1); } // o número é a vida que sai de você se ele encostar. Vermelho = mais do que você aguenta
+      if (z > (el ? -RITMO.vista - 6 : PERTO) && (el || s.eid[i] % pula === 0)) { const gol = s.egolpe[i], fim = mataria(s, s.ehp[i] * gol); if (mut) this.selo(L, s, i, mut, x, y + ALTO[k] * e, z); L.letras.poe(num(Math.max(1, Math.ceil(s.ehp[i]))) + (gol > 1 ? ` ×${gol}` : ''), x, y + ALTO[k] * e, z, (el ? 0.9 : 0.5) * (1 + Math.max(0, -z) * 0.02) * (1 + s.eflash[i] * 0.2), 1, fim ? 0.16 : el ? 0.8 : 1, fim ? 0.16 : el ? 0.3 : 1); } // o número é a vida que sai de você se ele encostar. Vermelho = mais do que você aguenta
     }
   }
 
@@ -221,7 +227,8 @@ export class Cena {
     else if (id === 'berrante') { const p = (t * 0.7) % 1; L.chao.poe(F.anel, x, 0.06, z, 1 + p * 6.5, 0, 1, 1 - p, 1, 0.6, 0.2); }
     else if (id === 'regenera') { const p = (t * 0.9) % 1; b.poe(F.brilho, x, y + (0.4 + p * 1.6) * e, z + 0.3, 0.6, 0, 1, 1 - p, 0.5, 1, 0.4); }
   }
-  selo(L, s, i, mut, x, y, z) { if (z < -RITMO.vista) return; for (let q = 0, k = 0; mut >> q; q++) if (mut >> q & 1) { const [r, g, b] = RGB_MUT[q]; L.letras.poe(MUTACOES[q].selo, x, y + 0.62 + k++ * 0.45, z, 0.46 * (1 - z * 0.02), r, g, b); } }
+  // o nome do efeito aparece até dar tempo de ler umas vezes; depois disso, a cor e o enfeite na cabeça já dizem qual é
+  selo(L, s, i, mut, x, y, z) { if (z < PERTO) return; for (let q = 0, k = 0; mut >> q; q++) if (mut >> q & 1 && (this.leu[q] = (this.leu[q] || 0) + this.dt) < 7) { const [r, g, b] = RGB_MUT[q]; L.letras.poe(MUTACOES[q].selo, x, y + 0.62 + k++ * 0.45, z, 0.46 * (1 - z * 0.02), r, g, b); } }
 
   marca(L, s, i, id, x, y, z, e) { // sinal de quem está prestes a fazer alguma coisa
     if (id === 'carvao' && s.ecd[i] >= 99) { L.brilhos.poe(F.chama, x, 1.6 * e, z, 2.6 * e, 0, 1, 0.75, 1, 0.42, 0.1); L.brilhos.poe(F.bola, x, 1 * e, z, 3.4 * e, 0, 1, 0.4, 1, 0.35, 0.08); }

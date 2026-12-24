@@ -3,7 +3,7 @@
 //   voz e porte ficam em conteudo/heroinas.js
 import { Modelo, bola, caixa, cone, cristal, rosca, folha, tubo, cipo, massa } from '../construtor.js';
 import { P } from '../lote.js';
-import { corpo, cabeca, fios, bracos, laco, asas } from './prilili.js';
+import { corpo, cabeca, fios, bracos, laco, asas, canela } from './prilili.js';
 import { CAB, liga, DEITA } from './pecas.js';
 
 const { sin, cos, PI } = Math, roda = (n, fn) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; fn(sin(a), cos(a), i, a); } };
@@ -48,12 +48,12 @@ export const VISUAL = {
   tempestade: {
     cores: { pele: '#eec4d2', sombra: '#b88aa4', dentro: '#e88ab0', folhas: ['#3a5a8a', '#2a4470', '#5a80b4'] }, fios: ['#dff0ff', 18, 0.2], bravo: false, asas: ['#a8d8ff', '#7aa8ff', '#ffe14d'],
     costas(m) { m.poe(massa(16, (x, y, z) => [x * 0.36 * (1 + (y < 0 ? -y * 0.35 : 0)), y * 0.44, z * 0.1 - 0.02 * y]), '#ffc92e', [0, 0.9, -0.27], MOLA(1.2)); m.poe(caixa(0.1, 0.24, 0.03), '#4a62d0', [0.03, 0.98, -0.385], { r: [0.05, 0, -0.45], brilho: 0.6, ...MOLA(1.2) }); m.poe(caixa(0.1, 0.24, 0.03), '#4a62d0', [-0.03, 0.8, -0.4], { r: [0.05, 0, -0.45], brilho: 0.6, ...MOLA(1.2) }); },
-    roupa(m) { m.poe(bola(0.25, 12), '#ffc92e', [0, 1.0, 0], { e: [1, 1.08, 0.94] }); for (let i = 0; i < 3; i++) m.poe(bola(0.032, 6), '#ffffff', [0, 1.14 - i * 0.12, 0.235 + i * 0.004]); m.par((l) => { m.poe(bola(0.135, 9), '#4a62d0', [l * 0.13, 0.08, 0.08], { e: [0.95, 0.9, 1.65], parte: l < 0 ? P.pernaE : P.pernaD, junta: [l * 0.13, 0.55, 0] }); m.poe(tubo(0.085, 0.09, 0.2, 9), '#4a62d0', [l * 0.13, 0.2, 0.01], { parte: l < 0 ? P.pernaE : P.pernaD, junta: [l * 0.13, 0.55, 0] }); }); },
+    roupa(m) { m.poe(bola(0.25, 12), '#ffc92e', [0, 1.0, 0], { e: [1, 1.08, 0.94] }); for (let i = 0; i < 3; i++) m.poe(bola(0.032, 6), '#ffffff', [0, 1.14 - i * 0.12, 0.235 + i * 0.004]); m.par((l) => { m.poe(bola(0.135, 9), '#4a62d0', [l * 0.13, 0.08, 0.08], { e: [0.95, 0.9, 1.65], ...canela(l) }); m.poe(tubo(0.085, 0.09, 0.2, 9), '#4a62d0', [l * 0.13, 0.2, 0.01], { ...canela(l) }); }); },
     enfeite(m) { m.poe(massa(16, (x, y, z) => [x * 0.42, y * 0.36, z * 0.42]), '#ffc92e', [0, 1.72, -0.12], CAB); m.poe(tubo(0.42, 0.56, 0.07, 18), '#ffb41a', [0, 1.8, -0.06], { r: [0.12, 0, 0], ...CAB }); m.poe(cone(0.1, 0.18, 9), '#ffc92e', [0, 2.12, -0.12], CAB); m.poe(bola(0.13, 9), '#dfe8ff', [0.3, 2.06, 0.02], { brilho: 0.3, ...CAB }); m.poe(bola(0.1, 9), '#ffffff', [0.42, 2.02, 0.02], { brilho: 0.3, ...CAB }); m.poe(bola(0.1, 9), '#c8d8ff', [0.19, 2.03, 0.06], { brilho: 0.3, ...CAB }); m.poe(caixa(0.05, 0.13, 0.03), '#ffe14d', [0.31, 1.9, 0.12], { r: [0, 0, -0.45], brilho: 1.4, ...CAB }); },
   },
   kiki: {
     cores: { pele: '#ffcf9a', sombra: '#d8925a', dentro: '#ff9a5a', folhas: ['#ff7a3a', '#ffb02e', '#ff5a4a'] }, fios: ['#ff7a3a', 14, 0.2], orelha: 1.18, bravo: false, asas: ['#fff0a0', '#ffd0a0', '#ff8a3a'],
-    roupa(m) { m.poe(bola(0.222, 11), '#ff5a4a', [0, 1.0, 0], { e: [1, 1.02, 0.9] }); m.poe(rosca(0.235, 0.03, 16), '#ffffff', [0, 1.03, 0], { r: DEITA, brilho: 0.2 }); m.par((l) => { const j = { parte: l < 0 ? P.pernaE : P.pernaD, junta: [l * 0.13, 0.55, 0] }; m.poe(bola(0.11, 8), '#38b0ff', [l * 0.13, 0.06, 0.07], { e: [0.9, 0.65, 1.7], ...j }); m.poe(folha(0.22, 0.12, 0.03, 6), '#ffffff', [l * 0.18, 0.1, -0.02], { r: [-1.1, 0, l * -0.5], brilho: 0.4, ...j }); }); },
+    roupa(m) { m.poe(bola(0.222, 11), '#ff5a4a', [0, 1.0, 0], { e: [1, 1.02, 0.9] }); m.poe(rosca(0.235, 0.03, 16), '#ffffff', [0, 1.03, 0], { r: DEITA, brilho: 0.2 }); m.par((l) => { const j = canela(l); m.poe(bola(0.11, 8), '#38b0ff', [l * 0.13, 0.06, 0.07], { e: [0.9, 0.65, 1.7], ...j }); m.poe(folha(0.22, 0.12, 0.03, 6), '#ffffff', [l * 0.18, 0.1, -0.02], { r: [-1.1, 0, l * -0.5], brilho: 0.4, ...j }); }); },
     costas(m) { m.poe(caixa(0.26, 0.3, 0.03), '#ffffff', [0, 0.98, -0.19]); m.poe(caixa(0.05, 0.2, 0.034), '#ff5a4a', [0.0, 0.98, -0.192]); },
     enfeite(m) { m.par((l) => { m.poe(bola(0.2, 12), '#ff7a3a', [l * 0.27, 1.98, -0.06], CAB); for (let i = 0; i < 6; i++) { const a = i * 1.047; m.poe(cone(0.06, 0.16, 5), '#ffa04a', [l * 0.27 + sin(a) * 0.17, 1.98 + cos(a) * 0.17, -0.06], { r: [0, 0, -a], ...CAB }); } m.poe(rosca(0.1, 0.035, 10), '#38b0ff', [l * 0.2, 1.86, -0.05], { r: [PI / 2, l * 0.7, 0], brilho: 0.4, ...CAB }); }); m.poe(rosca(0.375, 0.045, 18), '#38b0ff', [0, 1.72, -0.01], { r: [PI / 2 - 0.12, 0, 0], ...CAB }); m.par((l) => m.poe(rosca(0.1, 0.03, 12), '#ffffff', [l * 0.12, 1.8, 0.35], { r: [-0.3, 0, 0], brilho: 0.4, ...CAB })); },
   },

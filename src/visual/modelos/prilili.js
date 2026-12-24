@@ -1,18 +1,21 @@
 // O corpo da Prilili e das outras personagens (ver heroinas.js). Aqui moram as partes que todas dividem.
-import { Modelo, bola, caixa, cone, tubo, folha, cristal } from '../construtor.js';
+import { Modelo, bola, caixa, cone, tubo, folha, cristal, cipo, massa, PANO } from '../construtor.js';
 import { liga } from './pecas.js';
 import { P } from '../lote.js';
 
 // números "aleatórios" fixos, para o cabelo sair sempre igual
 const r = (i) => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
 
+// do joelho para baixo: use em bota, meia e tudo que calça o pé dela
+export const canela = (l) => ({ parte: l < 0 ? P.canelaE : P.canelaD, junta: [l * 0.13, 0.275, 0] });
+
 export function corpo(m, { pele, sombra, dentro, folhas, q }) {
   m.par((l) => {
-    const j = [l * 0.13, 0.55, 0];
-    m.poe(tubo(0.075, 0.05, 0.3, 6), pele, [l * 0.13, 0.42, 0.01], { parte: l < 0 ? P.pernaE : P.pernaD, junta: j });
-    m.poe(bola(0.065, 6), sombra, [l * 0.13, 0.28, 0.03], { parte: l < 0 ? P.pernaE : P.pernaD, junta: j }); // joelho ossudo
-    m.poe(tubo(0.05, 0.04, 0.26, 6), pele, [l * 0.13, 0.15, 0], { parte: l < 0 ? P.pernaE : P.pernaD, junta: j });
-    m.poe(bola(0.1, 7), pele, [l * 0.13, 0.04, 0.07], { e: [0.8, 0.45, 1.6], parte: l < 0 ? P.pernaE : P.pernaD, junta: j });
+    const x = l * 0.13, coxa = { parte: l < 0 ? P.pernaE : P.pernaD, junta: [x, 0.55, 0] }, c = canela(l);
+    m.poe(cipo([[x * 0.8, 0.6, 0], [x, 0.44, 0.03], [x, 0.27, 0.02]], [0.09, 0.08, 0.052], 8, 9), pele, [0, 0, 0], coxa);
+    m.poe(bola(0.06, 9), sombra, [x, 0.275, 0.035], c); // joelho ossudo
+    m.poe(cipo([[x, 0.28, 0.02], [x, 0.17, -0.012], [x, 0.05, 0]], [0.05, 0.052, 0.036], 8, 9), pele, [0, 0, 0], c);
+    m.poe(massa(11, (a, b, d) => [a * 0.075 * (1 + Math.max(0, d) * 0.25), b * 0.045, d * 0.15]), pele, [x, 0.04, 0.07], c); for (let i = 0; i < 3; i++) m.poe(bola(0.03, 6), pele, [x + (i - 1) * 0.05, 0.03, 0.215 - Math.abs(i - 1) * 0.018], c); // pé e dedinhos
   });
   m.poe(bola(0.29, q), pele, [0, 0.74, 0.03], { e: [1, 1.02, 1] });      // barriguinha
   m.poe(bola(0.2, q), pele, [0, 1.02, 0], { e: [1, 1.1, 0.8] });         // peito magrelo
@@ -60,7 +63,7 @@ export const MAO = [-0.64, 1.1, 0.68];
 export function bracos(m, { pele, manga }, segura) {
   liga(m, [-0.18, 1.08, 0.02], MAO, 0.05, 0.05, pele, {}, 8); m.poe(bola(0.1, 9), pele, MAO); for (let i = 0; i < 3; i++) m.poe(bola(0.045, 6), pele, [MAO[0] + (i - 1) * 0.012, MAO[1] - 0.075 + i * 0.066, MAO[2] + 0.115], { e: [1.7, 0.85, 0.8] });
   if (segura) { m.poe(tubo(0.045, 0.04, 0.44, 6), pele, [0.26, 1.02, 0.22], { r: [1.4, 0, 0.18] }); m.poe(bola(0.07, 6), pele, [0.3, 1.0, 0.44]); }
-  else { const j = { parte: P.bracoE, junta: [0.18, 1.1, 0] }; m.poe(tubo(0.045, 0.04, 0.36, 6), pele, [0.27, 0.95, 0.02], { r: [0, 0, 0.45], ...j }); m.poe(bola(0.06, 6), pele, [0.35, 0.77, 0.03], j); }
+  else { const j = { parte: P.bracoE, junta: [0.18, 1.1, 0] }; m.poe(cipo([[0.17, 1.1, 0], [0.3, 0.95, -0.05], [0.35, 0.86, 0.05], [0.32, 0.86, 0.24]], [0.055, 0.045, 0.045, 0.034], 12, 8), pele, [0, 0, 0], j); m.poe(bola(0.055, 9), pele, [0.315, 0.865, 0.27], j); for (let i = 0; i < 3; i++) m.poe(bola(0.026, 6), pele, [0.29 + i * 0.026, 0.885 - Math.abs(i - 1) * 0.02, 0.32], { e: [0.8, 0.8, 1.6], ...j }); }
   if (manga) m.par((l) => m.poe(bola(0.115, 9), manga, [l * 0.2, 1.12, 0.02], { e: [1.1, 0.9, 1] }));
 }
 

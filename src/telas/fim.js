@@ -9,7 +9,10 @@ import { LIVROS } from '../conteudo/livros.js';
 import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { ITENS } from '../conteudo/itens/index.js';
 import { RARIDADES } from '../conteudo/raridades.js';
-import { dadosFase } from '../regras/diretor.js';
+import { dadosFase, metrosAteChefe } from '../regras/diretor.js';
+import { alerta } from '../regras/tarefas.js';
+import { nivelPerigo } from '../regras/pressao.js';
+import { JOIAS } from '../conteudo/joias.js';
 import { totalRunas } from '../regras/runas.js';
 import { danoTiro, cadencia } from '../regras/arma.js';
 import { defesa } from '../regras/dano.js';
@@ -37,6 +40,9 @@ export function telaPausa({ s, continuar, sair }) {
   const S = s.S, rel = Object.keys(s.reliquias);
   mostrar(h('section', { class: 'tela caixa' }, h('h2', {}, 'Pausado'),
     h('div', { class: 'rolar' },
+      s.tarefa && !s.chefe ? h('p', { class: 'nota' }, h('b', {}, `${s.tarefa.def.nome}: `), s.tarefa.feito ? 'cumprida, o portão abre sozinho' : `${s.tarefa.def.pede(s.tarefa)}. ${s.tarefa.def.dica}`) : null,
+      h('dl', { class: 'dados' }, dado('Até o chefão', s.chefe ? 'Chegou' : `${num(metrosAteChefe(s))} m`), dado('Derrubados', num(s.abates)), dado('Dano por segundo', num(s.dps)), dado('Perigo', num(nivelPerigo(s))), dado('Fugiram', `${num(s.fugas)}${alerta(s) >= 0.01 ? ` (chefão +${pct(alerta(s))})` : ''}`)),
+      h('p', { class: 'joias-pausa' }, Object.entries(JOIAS).map(([id, j]) => h('span', { style: `--c:${j.cor}` }, ic('joia'), j.nome, h('b', {}, String(s.joias[id]?.q || 0))))),
       h('p', { class: 'arma-nome' }, arma(s)),
       h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Vida máxima', num(S.vida)), dado('Armadura', `${num(S.arm)} (segura ${pct(1 - defesa(s))})`), dado('Sorte', pct(S.sorte))),
       h('ul', { class: 'reliquias runas' }, [[ARMAS[s.arma].skill, 'estrela'], [HEROINAS[s.heroina].skill, 'cabeca']].filter(([k]) => k).map(([k, i]) => h('li', {}, ic(i), h('span', {}, h('strong', {}, k.nome), typeof k.desc === 'function' ? k.desc(forcaDaSkill(nivelDaArma(s.save, s.arma))) : k.desc)))),

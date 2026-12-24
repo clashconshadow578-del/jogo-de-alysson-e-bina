@@ -30,7 +30,7 @@ export class Efeitos {
     this.fa = new Fila(1700, ['x', 'y', 'z', 'vx', 'vy', 'vz', 'T', 'r', 'g', 'b', 's', 'k', 'a', 'va', 'G', 'at']); // k = figura, a = giro, G = gravidade, at = espera para aparecer
     this.gr = new Fila(420, ['x', 'y', 'z', 'vx', 'vy', 'vz', 'T', 'r', 'g', 'b', 's0', 's1', 'k', 'a', 'va', 'la', 'p', 'at', 'q']); // figuras grandes: crescem de s0 a s1
     this.ca = new Fila(500, ['x', 'y', 'z', 'vx', 'vy', 'vz', 'T', 'r', 'g', 'b', 's', 'a']);
-    this.nu = new Fila(130, ['x', 'y', 'z', 'T', 's', 'r', 'g', 'b']); this.nuTxt = new Array(130).fill('');
+    this.calada = 0; this.nu = new Fila(130, ['x', 'y', 'z', 'T', 's', 'r', 'g', 'b']); this.nuTxt = new Array(130).fill('');
     this.mo = new Fila(260, ['x', 'y', 'z', 'vx', 'vy', 'vz', 'e']);
     this.an = new Fila(40, ['x', 'z', 'R', 'T', 'r', 'g', 'b', 'y']);
     this.ri = new Fila(60, ['x', 'z', 'x2', 'z2', 'T', 'r', 'g', 'b', 'ceu']);
@@ -68,14 +68,14 @@ export class Efeitos {
     for (let i = 0; i < q; i++) { const l = rnd(0.7, 1.15); this.ca.novo({ x, y, z, vx: rnd(-f, f), vy: rnd(2, f * 1.6), vz: rnd(-f, f * 0.6), t: rnd(0.5, 0.9), T: 0.9, r: c[0] * l, g: c[1] * l, b: c[2] * l, s: s * rnd(0.5, 1.2), a: rnd(0, 6) }); }
   }
   anel(x, z, R, h, T = 0.35, y = 0.12) { const c = cor(h); this.an.novo({ x, z, R, t: T, T, r: c[0], g: c[1], b: c[2], y }); }
-  texto(txt, x, y, z, s, h, T = 0.7) { const c = cor(h), i = this.nu.novo({ x, y, z, s, t: T, T, r: c[0], g: c[1], b: c[2] }); this.nuTxt[i] = txt; }
-  fala(txt) { this.texto(txt.toUpperCase(), this.hx, 4.6, -1, txt === txt.toUpperCase() ? 0.62 : 0.46, txt === txt.toUpperCase() ? '#ffb0dc' : '#e8c8e0', 1.7); } // o que a Prilili está falando
+  // Palavra solta (POU!, NHAC!...) só uma por vez, com respiro: muita ao mesmo tempo vira poluição. Número não entra nessa conta
+  texto(txt, x, y, z, s, h, T = 0.7) { if (/[A-Z]{2}/.test(txt)) { if (this.t < this.calada && s < 1.3) return; this.calada = this.t + 1.6; s = Math.min(s, 1.2) * 0.8; } const c = cor(h), i = this.nu.novo({ x, y, z, s, t: T, T, r: c[0], g: c[1], b: c[2] }); this.nuTxt[i] = txt; }
   tremer(f) { this.treme = Math.min(1.1, Math.max(this.treme, f)); }
 
   // ---------- avisos das regras ----------
   acerto(x, y, z, dano, crit, w) { // a vida já aparece em cima do monstro: aqui só salta o que é crítico, efeito ou um ou outro
     if (z < -48) return;
-    const c = w > 127 ? COR_EFEITO[w - 128] : null; if (!crit && Math.random() < (this.vivos > 60 ? 0.94 : c ? 0.55 : 0.72)) return;
+    if (!crit || this.freio('numero', 0.09)) return; const c = w > 127 ? COR_EFEITO[w - 128] : null;
     this.texto(num(Math.max(1, dano)), x + rnd(-0.4, 0.4), y + rnd(0.1, 0.5), z + 0.4, crit ? 1.0 : 0.5, crit ? '#ffd23c' : c || '#ffe8c8', crit ? 0.8 : 0.5);
     if (Math.random() < 0.5) this.faiscas(x, y, z + 0.3, c || '#ffd8a0', 2, 3, 0.25, 0.25);
   }

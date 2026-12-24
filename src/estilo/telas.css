@@ -71,6 +71,7 @@ h1 small { display: block; font-size: clamp(36px, 10vw, 58px); line-height: 1; m
 .meta .tira { display: block; margin-top: 6px; height: 9px; } .meta.da .medalha { --c: var(--ouro); } .item.meta.da:hover { filter: none; } .item.meta.da:active { transform: none; } .metas .conta { white-space: nowrap; }
 
 /* ---------- pausa e fim ---------- */
+.joias-pausa { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 8px 0; font-size: 17px; } .joias-pausa span { display: inline-flex; align-items: center; gap: 5px; } .joias-pausa .ic { color: var(--c); }
 .caixa { align-items: center; justify-content: center; gap: 14px; background: rgb(18 7 21 / .8); } .caixa > * { width: min(100%, 460px); } .caixa .rolar { flex: 0 1 auto; display: grid; gap: 14px; }
 .caixa h2 { font-size: clamp(50px, 13vw, 76px); text-align: center; } .caixa .sub { text-align: center; color: var(--cinza); font-size: 20px; margin-top: -8px; }
 .caixa footer { display: grid; gap: 10px; }

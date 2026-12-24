@@ -3,6 +3,14 @@ import { Modelo, bola, caixa, cone, tubo, folha, pedra, rosca } from '../constru
 import { P } from '../lote.js';
 import { VISITANTES } from './visitantes.js';
 import { MORADORES } from './moradores.js';
+import { CATACUMBA } from './monstros/catacumba.js';
+import { PRAIA } from './monstros/praia.js';
+import { COGUMELOS } from './monstros/cogumelos.js';
+import { CEU } from './monstros/ceu.js';
+import { FORNALHA } from './monstros/fornalha.js';
+import { MAR } from './monstros/mar.js';
+import { RUINAS } from './monstros/ruinas.js';
+import { CRIPTA } from './monstros/cripta.js';
 
 function esqueleto() {
   const m = new Modelo(), o = '#e8dcc0', s = '#b9a680', v = '#120a10';
@@ -112,5 +120,5 @@ function morcego() {
   return m.geo();
 }
 
-const visita = Object.fromEntries(Object.entries({ ...VISITANTES, ...MORADORES }).map(([k, fn]) => [k, () => { const m = new Modelo(); fn(m); return m.geo(); }]));
-export const MODELOS_INIMIGOS = { esqueleto, rato, ogro, cultista, slime, morcego, ...visita };
+const visita = Object.fromEntries(Object.entries({ ...VISITANTES, ...MORADORES, ...CATACUMBA, ...PRAIA, ...COGUMELOS, ...CEU, ...FORNALHA, ...MAR, ...RUINAS, ...CRIPTA }).map(([k, fn]) => [k, () => { const m = new Modelo(); fn(m); return m.geo(); }]));
+export const MODELOS_INIMIGOS = { ...visita };

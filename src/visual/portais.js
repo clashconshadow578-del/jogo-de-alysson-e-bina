@@ -19,9 +19,9 @@ export function desenharPortal(L, s, p, t) {
   // a figura do dom girando atrás do número, com três satélites
   L.brilhos.poe(fig, p.x, 1.75, z - 0.25, 3 + sin(t * 3) * 0.15, sin(t * 1.3) * 0.25, 1, 0.4, r, g, b); for (let i = 0; i < 3; i++) { const a = t * 1.8 + i * 2.094; L.brilhos.poe(fig, p.x + cos(a) * 2, 1.7 + sin(a * 2) * 0.35, z + sin(a) * 0.7, 0.55, a, 1, 0.95, r, g, b); }
   const txt = valor(p.v), nome = d.nome.toUpperCase();
-  L.letras.poe(nome, p.x, 2.62, z + 0.1, Math.min(0.62, 7.6 / nome.length) * longe, 1, 1, 1); L.letras.poe(txt, p.x, 1.72, z + 0.1, (1.25 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1);
+  L.letras.poe(nome, p.x, 2.62, z + 0.1, Math.min(0.54, 7.2 / nome.length) * longe, 1, 1, 1); L.letras.poe(txt, p.x, 1.72, z + 0.1, (1.25 + p.flash * 0.25) * Math.min(1, 5.5 / txt.length) * longe, 1, 1, 1);
   const cheio = 1 - p.falta / tirosDoDom(p.g, p.sobe); // quantos tiros faltam para subir mais um pouco
-  L.letras.poe(p.falta === 1 ? 'MAIS 1 TIRO' : `MAIS ${num(p.falta)} TIROS`, p.x, 0.72, z + 0.1, (0.5 + p.flash * 0.06) * longe, 1, 0.9, 0.35);
+  L.letras.poe(p.falta === 1 ? '1 TIRO' : `${num(p.falta)} TIROS`, p.x, 0.72, z + 0.1, (0.44 + p.flash * 0.06) * longe, 1, 0.9, 0.35);
   for (let i = 0; i < 10; i++) { const on = cheio * 10 > i + 0.001; L.pino.poe(p.x + (i - 4.5) * 0.37, 0.12, z + 0.3, 1, 0, 0, on ? 0.45 : 0, 0, on ? 1 : 0.16, on ? 0.8 : 0.1, on ? 0.2 : 0.22); }
   if (!mau) return; // pacto: caveira em cima, fogo dos lados e o preço escrito
   L.pacto.poe(p.x, 4.1 + sin(t * 2.4) * 0.1, z, 1.1, sin(t * 1.7) * 0.35); L.letras.poe(PRECOS[p.preco].curto, p.x, 3.42, z + 0.3, Math.min(0.56, 7.4 / PRECOS[p.preco].curto.length) * longe, 1, 0.32, 0.36);

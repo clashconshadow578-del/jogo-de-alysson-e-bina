@@ -2,7 +2,7 @@
 // Runa com joia única troca de peça, ganha encantamento e o golpe dela muda de cara.
 import * as THREE from 'three';
 import { F } from './brilhos.js';
-import { Lote, material } from './lote.js';
+import { Lote, material, posar } from './lote.js';
 import { B, temJoia } from '../regras/balas.js';
 import { totalRunas } from '../regras/runas.js';
 import { modeloRuna, modeloCorpo, modeloTiro, TIROS3D } from './modelos/runas.js';
@@ -61,7 +61,7 @@ export class Arsenal {
   // Ela segura a arma pela mão direita. rot, porte e y são os do corpo dela, para a arma ir junto.
   // Depois disto, this.lugar diz onde fica no mundo um ponto da arma, e this.boca é a ponta do cano: é de lá que o tiro sai
   empunhar(L, id, k, e, t, X, y, rot, porte, recuo, giro = 2) {
-    const c = cos(rot), n = sin(rot), [mx, my, mz] = MAO, [ca, cb] = (id === 'pistolinha' ? COR_CORPO[k] : CARA[id].cores).map(rgb), trofeu = ARMAS[id].de, sobe = sin(t * 2.2) * 0.012;
+    const c = cos(rot), n = sin(rot), [mx, my, mz] = posar(MAO), [ca, cb] = (id === 'pistolinha' ? COR_CORPO[k] : CARA[id].cores).map(rgb), trofeu = ARMAS[id].de, sobe = sin(t * 2.2) * 0.012;
     this.lugar = (px, py, pz) => { const hx = mx + px * e, hy = my + (py + 0.15) * e + sobe, hz = mz + (pz + 0.2) * e - recuo * 0.16; return [X + (hx * c + hz * n) * porte, y + hy * porte, (hz * c - hx * n) * porte]; };
     const [x, yy, z] = this.lugar(0, 0, 0), [bx, by, bz] = this.lugar(0, ...CARA[id].boca); this.boca.x = bx; this.boca.y = by; this.boca.z = bz; this.tam = e * porte;
     this.arma(id, k).poe(x, yy, z, this.tam, rot, t * giro, 0, 0, 1, 1, 1, 1 + recuo * 0.06);

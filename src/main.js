@@ -29,7 +29,7 @@ import { ligarAudio, audio, tocar, somFx, volume, dormir } from './som/som.js';
 import { musica, clima, agito } from './som/musica.js';
 import { vozChefeFx } from './som/vozchefe.js';
 import { ambiente, coracao } from './som/ambiente.js';
-import { vozFx, voz, dizer, aoFalar, distrair, timbre } from './som/voz.js';
+import { vozFx, voz, dizer, distrair, timbre } from './som/voz.js';
 import { ler, gravar } from './progresso/guardar.js';
 import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/progresso.js';
 import { abrirBau } from './regras/bau.js';
@@ -46,17 +46,12 @@ import { RUNAS } from './conteudo/runas/index.js';
 import { nivelArma, nomeDaArma } from './conteudo/arma.js';
 import { receberItem, equipar } from './progresso/itens.js';
 import { ITENS } from './conteudo/itens/index.js';
-import { MUTACOES } from './conteudo/mutacoes.js';
-import { PRECOS } from './conteudo/dons.js';
 import { alerta, novaTarefa } from './regras/tarefas.js';
 import { inimigo, sortearTipo } from './regras/hordas.js';
 import { TAREFAS } from './conteudo/tarefas.js';
 import { LOJA } from './conteudo/loja.js';
 import { FASES, mapaDe } from './conteudo/fases.js';
-import { PRESSAO } from './conteudo/pressao.js';
 import { ATOS } from './conteudo/atos.js';
-import { INIMIGOS } from './conteudo/inimigos/index.js';
-import { RELIQUIAS } from './conteudo/reliquias.js';
 
 const canvas = document.getElementById('jogo');
 const save = ler(), salvar = () => gravar(save);
@@ -97,10 +92,10 @@ const telasFx = {
   chegando: (b) => { const mata = mataria(s, b.hp); hud.faixa('Ele está chegando!', mata ? `Se encostar, tira ${num(b.hp)} da sua vida. Derrube antes!` : 'Você aguenta a trombada. Ele não!', mata ? 'mal unica' : 'bom'); vibrar([90, 40, 90, 40, 160]); },
   bote: () => vibrar(60), viu: () => vibrar(50),
   fingiuMorrer: () => { hud.faixa('Chefão no chão?', 'Ficou quieto demais...', 'bom'); clima('silencio', mapaDe(s.fase).id); }, voltou: () => { hud.faixa('Ele voltou!', 'Agora é a última vez. Será?', 'mal'); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 160]); },
-  joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), perigoSubiu: (n) => hud.faixa(`Perigo ${n}!`, `A horda ficou mais brava. +${Math.round((PRESSAO.moedas(n) - 1) * 100)}% de moedas`, 'mal'), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: (n) => { hud.faixa(`Ato ${n} vencido!`, n < ATOS.length - 1 ? `Faltam ${ATOS.length - n} para fechar o mapa` : 'Agora é a casa do chefão', 'bom'); vibrar(40); },
-  trancou: (m) => { hud.faixa('Portão trancado!', `${m.def.pede(m)}. A horda não para de crescer!`, 'mal'); vibrar([60, 40, 60]); }, tarefaFeita: (m, sobra) => { hud.faixa('Tarefa cumprida!', `+${num(m.premio)} cristais${sobra > 0.25 ? ', com bônus por terminar cedo' : ''}`, 'bom'); vibrar([30, 30, 60]); },
-  chaveFugiu: () => hud.faixa('A chave fugiu!', 'Vem outro com ela, mais fraco', 'mal'), ovoQuebrou: () => { hud.faixa('O ovo quebrou!', 'Vem outro, com a casca mais dura', 'mal'); vibrar(80); }, portal: (p) => { if (p.preco) { hud.faixa('Pacto fechado!', `${PRECOS[p.preco].txt} até o fim do mapa`, 'mal'); vibrar([50, 40, 50]); } },
-  capanga: (t) => hud.faixa(`${INIMIGOS[t].nome} Capanga!`, 'Derrube para passar de ato', 'mal'), fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
+  joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: () => vibrar(40),
+  trancou: () => vibrar([60, 40, 60]), tarefaFeita: () => vibrar([30, 30, 60]), // a linha da tarefa já fica vermelha ou verde
+  ovoQuebrou: () => vibrar(80), portal: (p) => { if (p.preco) vibrar([50, 40, 50]); },
+  fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),
   ladrao: () => hud.faixa('Ladrão de Tesouro!', 'Derrube antes que ele fuja com o saco', 'segredo'), ladraoCaiu: () => vibrar([40, 30, 40]), ladraoFugiu: () => hud.faixa('Ele fugiu!', 'O tesouro foi junto', 'mal'),
   escorpiao: () => { hud.faixa('Escorpião Rei!', 'Derrube: a cauda dele pode cair', 'segredo'); vibrar([50, 40, 50]); },
   segredo: () => { hud.faixa(`Psst... ${HEROINAS[s.heroina].nome}!`, 'Tem um embrulho no caminho', 'segredo'); vibrar([30, 60, 30]); },
@@ -108,12 +103,10 @@ const telasFx = {
 const ouvintes = [cena.fx, somFx, vozFx, vozChefeFx, telasFx];
 const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for (const o of ouvintes) o[nome]?.(...a); }) });
 
-aoFalar((txt) => { if (modo === 'jogo' && s) cena.fx.fala(txt); });
-
 // a arma troca de corpo conforme junta runas
-function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s), ARMAS[s.arma].nome)}!`, 'Sua arma cresceu', 'bom'); return true; }
-function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `${dadosFase(s).nome}, ato ${s.ato} de ${ATOS.length}`); }
-function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); const t = s.fase === 1 ? s.trazidas : [], m = MUTACOES.filter((d) => s.fase > 1 && d.desde === s.fase).map((d) => d.nome); hud.faixa(f.nome, `Mapa ${s.fase}, ato 1: ${f.ato}` + (t.length ? `, com ${t.length > 2 ? `${t.length} relíquias guardadas` : t.map((id) => RELIQUIAS[id].nome).join(' e ')}` : '') + (m.length ? `. Efeito novo nos monstros: ${m.join(' e ')}` : '')); }
+function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s), ARMAS[s.arma].nome)}!`, '', 'bom'); return true; }
+function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `Ato ${s.ato} de ${ATOS.length}`); }
+function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); hud.faixa(f.nome, `Mapa ${s.fase}`); }
 
 function jogar() {
   ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; corpoArma = 0; novidade = null; modo = 'jogo'; cena.arsenal.zerar(s);
@@ -199,8 +192,7 @@ function quadro(agora) {
     for (let r = anda; r > 0.0001 && s.modo !== 'fim'; r -= 1 / 60) passo(s, Math.min(r, 1 / 60));
     if (entrada.mexeu) hud.dica('');
     if ((relogioSalvar += dt) > 4) { relogioSalvar = 0; guardarMoedas(); }
-    if (s.modo === 'corrida' && s.tarefa !== tarefaVista && !s.objetos.some((o) => o.t === 'portal')) { // com portais à vista ela espera: a tela já tem o que ler
-      tarefaVista = s.tarefa; tocar('tarefa'); hud.faixa(s.tarefa.def.nome, `${s.tarefa.def.pede(s.tarefa)}. ${s.tarefa.def.dica}`, 'tarefa-nova'); }
+    if (s.modo === 'corrida' && s.tarefa !== tarefaVista && !s.objetos.some((o) => o.t === 'portal')) { tarefaVista = s.tarefa; tocar('tarefa'); } // quem mostra é a linha da tarefa, no alto
     hud.atualizar(s, dt); agito(s.n, dt); coracao(s.vida / s.S.vida, dt); distrair(s.vida / s.S.vida, dt);
     if (s.modo === 'fim') { modo = 'morrendo'; tMorte = 1.3; entrada.ativo = false; vibrar([90, 60, 160]); }
     else proximaEscolha();
