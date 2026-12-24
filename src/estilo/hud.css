@@ -67,12 +67,13 @@
 }
 /* tela deitada: as fichas ficam em cima e a explicação vai para o canto, para não tampar o portão */
 @media (orientation: landscape) and (min-width: 621px) {
-  .portao-painel { left: 0; right: 0; margin-inline: auto; translate: none; width: min(100% - 260px, 640px); } .sobre { position: fixed; left: 12px; top: calc(112px + var(--cima)); width: 250px; flex-direction: column; align-items: stretch; padding: 12px 14px 14px; } .portao-painel { animation-name: aparece; } .acoes { grid-template-columns: 1fr auto; }
+  .portao-painel { left: 0; right: 0; margin-inline: auto; translate: none; width: min(100% - 260px, 640px); } .sobre { position: fixed; left: 12px; top: calc(182px + var(--cima)); width: 250px; flex-direction: column; align-items: stretch; padding: 12px 14px 14px; } .portao-painel { animation-name: aparece; } .acoes { grid-template-columns: 1fr auto; }
 }
+@media (orientation: landscape) and (min-width: 1180px) { .sobre { top: calc(112px + var(--cima)); } } /* só aqui cabe ao lado das fichas */
 @keyframes aparece { from { opacity: 0; } }
 @media (max-height: 560px) and (orientation: landscape) {
   .portao-painel { top: calc(50px + var(--cima)); width: min(100% - 300px, 560px); } .ficha-runa { grid-template-columns: auto 1fr; align-items: center; justify-items: start; text-align: left; padding: 3px 6px; } .ficha-runa .foto { width: 34px; height: 34px; } .ficha-runa span:last-of-type { font-size: 15px; } .ficha-runa b { font-size: 19px; }
-  .sobre { top: calc(78px + var(--cima)); width: 200px; min-height: 0; gap: 7px; padding: 8px 10px 10px; } .sobre strong { font-size: 22px; } .sobre p { font-size: 15px; } .acoes .botao { min-height: 38px; font-size: 17px; } .itens { grid-template-rows: repeat(4, auto); } .itens.muitos { grid-template-rows: repeat(6, auto); }
+  .sobre { top: calc(100px + var(--cima)); width: 200px; min-height: 0; gap: 7px; padding: 8px 10px 10px; } .sobre strong { font-size: 22px; } .sobre p { font-size: 15px; } .acoes .botao { min-height: 38px; font-size: 17px; } .itens { grid-template-rows: repeat(4, auto); } .itens.muitos { grid-template-rows: repeat(6, auto); }
 }
 .faixa.segredo strong { color: #ff9ee6; text-shadow: 0 0 18px #b04aff; }
 /* ---------- chefão ---------- */
