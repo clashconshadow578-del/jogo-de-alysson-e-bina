@@ -24,20 +24,32 @@ import { HEROINAS } from '../conteudo/heroinas.js';
 import { MONTARIAS } from '../conteudo/montarias.js';
 import { especialidade, coroaDe, descreve, NOS, RAMOS } from '../conteudo/arvore/index.js';
 import { pontosLivres } from '../progresso/arvore.js';
+import { LEIS, vezes, leis } from '../conteudo/leis.js';
+import { elementoDaRuna } from '../conteudo/elementos.js';
+import { fraquezas, selo } from './elemento.js';
 import { nivelDaArma } from '../progresso/arsenal.js';
 
 const arma = (s) => nomeDaArma(totalRunas(s), ARMAS[s.arma].nome);
 
 // quanto cada runa bateu. s.danos[0] é o tiro puro, 121 é a árvore de habilidades, 122 é a montaria, 123 é dom de portal, 124 é a skill da personagem, 125 a da arma, 126 é magia de item, e o resto é o número da runa
+const origens = (s) => [[arma(s), 'dano', s.danos[0], 0], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125], 125], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124], 124], ['Itens e poderes', 'ult', s.danos[126], 126], ['Portais', 'rajada', s.danos[123], 123], [s.montaria && MONTARIAS[s.montaria].nome, 'montaria', s.danos[122], 122], ['Árvore de habilidades', 'arvore', s.danos[121], 121],
+  ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx], r.idx])];
 function danoPorRuna(s) {
-  const l = [[arma(s), 'dano', s.danos[0]], [ARMAS[s.arma].skill?.nome, 'estrela', s.danos[125]], [HEROINAS[s.heroina].skill.nome, 'cabeca', s.danos[124]], ['Itens e poderes', 'ult', s.danos[126]], ['Portais', 'rajada', s.danos[123]], [s.montaria && MONTARIAS[s.montaria].nome, 'montaria', s.danos[122]], ['Árvore de habilidades', 'arvore', s.danos[121]], ...s.lista.map((r) => [r.joia ? r.def.joia.nome : r.def.nome, r.id, s.danos[r.idx]])].filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
+  const l = origens(s).filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 8);
   if (!l.length) return null; const m = l[0][2];
   return h('div', { class: 'danos' }, l.map(([n, i, v]) => h('div', {}, ic(i), h('span', {}, n), h('div', { class: 'tira' }, h('b', { style: `width:${Math.max(2, v / m * 100)}%` })), h('em', {}, num(v)))));
 }
 const dado = (n, v) => h('div', {}, h('dt', {}, n), h('dd', {}, v));
 const pct = (v) => `${Math.round(v * 100)}%`;
 
-const ficha = (r) => h('li', { class: r.joia ? 'unica' : '' }, ic(r.id), h('span', {}, h('strong', {}, `${r.def.nome}${r.n > 1 ? ` ×${r.n}` : ''}`), r.def.desc, r.joia ? h('b', {}, `${r.def.joia.nome}: ${r.def.joia.desc}`) : null));
+const ficha = (r) => h('li', { class: r.joia ? 'unica' : '' }, ic(r.id), h('span', {}, h('strong', {}, `${r.def.nome}${r.n > 1 ? ` ×${r.n}` : ''} `, elementoDaRuna(r.id) ? selo(elementoDaRuna(r.id)) : null), r.def.desc, r.joia ? h('b', {}, `${r.def.joia.nome}: ${r.def.joia.desc}`) : null));
+
+// o que a masmorra tem contra ela neste mapa: o elemento que resiste e as leis que já entraram
+function contra(s) {
+  const l = LEIS.map((x) => [x, vezes(s.fase, x.id)]).filter((x) => x[1]), m = s.manjado, manjou = m && leis(s.fase).memoria < 1 && (m.w || m.arma === s.arma) ? origens(s).find((x) => x[3] === m.w)?.[0] : null;
+  return [h('p', { class: 'nota' }, fraquezas(s.fase)), l.length ? h('details', { class: 'talentos' }, h('summary', { style: '--c:#ff6a5a' }, ic('perigo'), h('span', {}, h('strong', {}, l.length === 1 ? '1 lei da masmorra' : `${l.length} leis da masmorra`), 'Entra mais uma a cada mapa')),
+    h('ul', { class: 'reliquias runas' }, l.map(([x, n]) => h('li', {}, ic('perigo'), h('span', {}, h('strong', {}, x.nome + (n > 1 ? ` ×${n}` : '')), x.desc, x.id === 'memoria' && manjou ? `. Agora: ${manjou}` : ''))))) : null];
+}
 
 // o que a árvore de habilidades está fazendo: a especialização e os poderes acesos
 function talentos(s) {
@@ -57,7 +69,7 @@ export function telaPausa({ s, continuar, sair }) {
       h('p', { class: 'arma-nome' }, arma(s)),
       h('dl', { class: 'dados' }, dado('Dano por tiro', num(danoTiro(s))), dado('Tiros por segundo', cadencia(s).toFixed(1).replace('.', ',')), dado('Peso', num(s.A.peso)), dado('Crítico', pct(S.crit)), dado('Vida máxima', num(S.vida)), dado('Armadura', `${num(S.arm)} (segura ${pct(1 - defesa(s))})`), dado('Sorte', pct(S.sorte))),
       h('ul', { class: 'reliquias runas' }, [[ARMAS[s.arma].skill, 'estrela'], [HEROINAS[s.heroina].skill, 'cabeca']].filter(([k]) => k).map(([k, i]) => h('li', {}, ic(i), h('span', {}, h('strong', {}, k.nome), typeof k.desc === 'function' ? k.desc(forcaDaSkill(nivelDaArma(s.save, s.arma))) : k.desc)))),
-      talentos(s),
+      contra(s), talentos(s),
       Object.keys(s.dons).length ? h('ul', { class: 'reliquias runas' }, Object.keys(s.dons).map((id) => h('li', {}, ic(DONS[id].icone), h('span', {}, h('strong', {}, `${DONS[id].nome} ${valorDom(s.dons[id].v)}`), DONS[id].desc(valorDom(s.dons[id].v)))))) : null,
       Object.keys(PRECOS).some((k) => s.pacto[k]) ? h('p', { class: 'nota' }, 'Pactos deste mapa: ' + Object.keys(PRECOS).filter((k) => s.pacto[k]).map((k) => `${PRECOS[k].txt.toLowerCase()}${s.pacto[k] > PRECOS[k].v * 1.5 ? ` ×${Math.round(s.pacto[k] / PRECOS[k].v)}` : ''}`).join(', ')) : null,
       s.lista.length ? h('ul', { class: 'reliquias runas' }, [...s.lista].sort((a, b) => b.n - a.n).map(ficha)) : null, danoPorRuna(s),

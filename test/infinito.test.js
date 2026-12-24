@@ -42,7 +42,7 @@ test('metas nunca acabam e cada uma aumenta dano e moedas', () => {
 });
 
 test('sempre existe upgrade para comprar, com moeda e com estrela', () => {
-  const v = novoSave(); v.moedas = v.estrelas = 1e300;
+  const v = novoSave(); v.moedas = v.estrelas = 1e900;
   for (let i = 0; i < 300; i++) { assert.ok(comprar(v, 'loja', 'dano')); assert.ok(comprar(v, 'arvore', 'constelacao')); }
   assert.ok(Number.isFinite(custo(LOJA.dano, 300)) && custo(ARVORE.constelacao, 300) < 1e4); const s = nova(v); assert.ok(Number.isFinite(s.S.dano) && s.S.dano > 1e9);
 });

@@ -78,8 +78,10 @@ export class Efeitos {
   tremer(f) { this.treme = Math.min(1.1, Math.max(this.treme, f)); }
 
   // ---------- avisos das regras ----------
-  acerto(x, y, z, dano, crit, w) { // a vida já aparece em cima do monstro: aqui só salta o que é crítico, efeito ou um ou outro
+  acerto(x, y, z, dano, crit, w, vale = 1) { // a vida já aparece em cima do monstro: aqui só salta o que é crítico, efeito ou um ou outro
     if (z < -48) return;
+    if (vale > 1.05 && !this.freio('forte', 0.05)) { this.grande(F.brilho, x, y, z + 0.4, 0.3, 1.1, '#fff0b0', 0.16); this.solta(F.risco, x, y, z + 0.3, '#ffb040', 3, { v: 7, s: 0.4, T: 0.22 }); } // elemento certo: estala
+    else if (vale < 0.95 && !this.freio('fraco', 0.09)) this.grande(F.anel, x, y, z + 0.4, 0.25, 0.8, '#6a7486', 0.2, { rapido: 1 }); // elemento errado: só faz plim
     if (!crit || this.freio('numero', 0.09)) return; const c = w > 127 ? COR_EFEITO[w - 128] : null;
     this.texto(num(Math.max(1, dano)), x + rnd(-0.4, 0.4), y + rnd(0.1, 0.5), z + 0.4, crit ? 1.0 : 0.5, crit ? '#ffd23c' : c || '#ffe8c8', crit ? 0.8 : 0.5);
     if (Math.random() < 0.5) this.faiscas(x, y, z + 0.3, c || '#ffd8a0', 2, 3, 0.25, 0.25);

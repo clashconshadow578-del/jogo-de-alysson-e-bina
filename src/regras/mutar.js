@@ -1,10 +1,11 @@
 // Sorteia as mutações de um monstro. emut guarda quais ele tem (um bit para cada).
 import { MUTACOES, CHANCE_MUTANTE, CHANCE_DUPLA, PREMIO_MUTANTE } from '../conteudo/mutacoes.js';
+import { leis } from '../conteudo/leis.js';
 import { andamento } from './ato.js';
 import { RITMO } from '../conteudo/ritmo.js';
 
 export function sortearMutacoes(s) {
-  if (s.rng() >= CHANCE_MUTANTE(s.fase + andamento(s), s.caos, s.pacto.raro)) return 0;
+  if (s.rng() >= CHANCE_MUTANTE(s.fase + andamento(s), s.caos, s.pacto.raro + leis(s.fase).mutante)) return 0;
   let bits = 0, tot = 0;
   for (const m of MUTACOES) if (m.desde <= s.fase + (s.caos > 0)) tot += m.peso;
   if (!tot) return 0;

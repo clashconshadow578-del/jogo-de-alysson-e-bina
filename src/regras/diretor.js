@@ -7,7 +7,7 @@ import { LONGE } from './memoria.js';
 import { sortearObjeto } from './objetos.js';
 import { entrarChefe } from './chefe.js';
 import { inimigo, brotar } from './hordas.js';
-import { curar, recalcular } from './atributos.js';
+import { curar, recalcular, decorar } from './atributos.js';
 import { ATOS, CAPANGA } from '../conteudo/atos.js';
 import { atoDe } from './ato.js';
 import { medirPerigo } from './pressao.js';
@@ -38,7 +38,7 @@ export function diretor(s, dt) {
     else { brotar(s, dt, CALMA.capanga); if (!temElite(s)) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.saber += s.fase; s.fx.atoVencido(s.ato); } }
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
-      const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { s.fase++; s.ato = 1; s.fugas = s.nascidos = 0; s.pacto = semPreco(); recalcular(s); } else s.ato++;
+      const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { decorar(s); s.fase++; s.ato = 1; s.fugas = s.nascidos = 0; s.pacto = semPreco(); recalcular(s); } else s.ato++;
       s.ft = 0; s.trecho = 1; s.modo = 'runas'; s.portoes = 1; s.proxMonstro = 0.5; s.proxObjeto = 4; s.nObjeto = 0; s.eliteEm = 0; s.ladraoEm = s.fase >= LADRAO.desde && s.rng() < LADRAO.chance / 2 ? 0.15 + s.rng() * 0.6 : 0; s.escorpiaoEm = s.fase >= ESCORPIAO.desde && s.rng() < ESCORPIAO.chance ? 0.2 + s.rng() * 0.5 : 0;
       novaTarefa(s); if (mudou) s.fx.novaFase(s.fase); else s.fx.novoAto(s.ato);
     }

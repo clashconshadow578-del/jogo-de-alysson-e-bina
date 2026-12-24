@@ -72,7 +72,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
 
   s.perigo = 0; s.perigoVisto = 0; s.folga = PRESSAO.longe; s.ultMorte = -9; s.perigoAto1 = -1; // ver pressao.js
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
-  s.danoTotal = 0; s.danos = new Float64Array(128); s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
+  s.danoTotal = 0; s.danos = new Float64Array(128); s.danosAntes = new Float64Array(128); s.vale = new Float32Array(128).fill(1); s.manjado = null; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.fenixUsada = false; s.girar = 0;
   s.T = somarArvore(save.talentos); s.saber = 0; // o que a árvore de habilidades soma, e a sabedoria desta partida
   s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js

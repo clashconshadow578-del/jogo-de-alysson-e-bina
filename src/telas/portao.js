@@ -3,6 +3,8 @@ import { h } from './dom.js';
 import { ic, foto } from './icones.js';
 import { RUNAS } from '../conteudo/runas/index.js';
 import { faixaDe } from '../regras/runas.js';
+import { elementoDaRuna } from '../conteudo/elementos.js';
+import { selo, saida } from './elemento.js';
 
 export function criarPainel({ aoFaixa, aoTrocar, aoApressar }) {
   const fichas = h('div', { class: 'fichas' }), nome = h('strong'), tem = h('small'), desc = h('p'), qtd = h('em');
@@ -16,7 +18,7 @@ export function criarPainel({ aoFaixa, aoTrocar, aoApressar }) {
       const e = s.escolha; if (!e) return fechar();
       if (e.id !== id || e.ops !== ops) {
         id = e.id; ops = e.ops; faixa = -1; raiz.hidden = false; fichas.style.setProperty('--n', ops.length);
-        fichas.replaceChildren(...ops.map((o, i) => { const r = s.runas[o.id]; return h('button', { class: `ficha-runa ${RUNAS[o.id].secreta ? 'secreta' : ''}`, style: `--i:${i}`, onclick: () => aoFaixa(i) }, foto('runa', o.id, r?.joia ? 1 : 0, r?.joia ? 3 : 0), h('span', {}, RUNAS[o.id].nome), o.q > 1 ? h('b', {}, `×${o.q}`) : null); }));
+        fichas.replaceChildren(...ops.map((o, i) => { const r = s.runas[o.id]; return h('button', { class: `ficha-runa ${RUNAS[o.id].secreta ? 'secreta' : ''}`, style: `--i:${i}`, onclick: () => aoFaixa(i) }, foto('runa', o.id, r?.joia ? 1 : 0, r?.joia ? 3 : 0), h('span', {}, RUNAS[o.id].nome), o.q > 1 ? h('b', {}, `×${o.q}`) : null, saida(s.fase, elementoDaRuna(o.id)) ? h('u', { class: `selo-elem ${saida(s.fase, elementoDaRuna(o.id))}`, 'aria-label': saida(s.fase, elementoDaRuna(o.id)) === 'forte' ? 'Forte neste mapa' : 'Fraca neste mapa' }, selo(elementoDaRuna(o.id))) : null); }));
       }
       if (trocas !== s.trocas) { trocas = s.trocas; qtd.textContent = trocas; dado.hidden = !trocas; }
       const k = faixaDe(e, s.x); if (k === faixa) return; faixa = k;

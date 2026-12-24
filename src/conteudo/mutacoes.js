@@ -30,5 +30,5 @@ export const MUTACOES = [
     sempre(s, i, dt) { for (let k = 0; k < s.n; k++) if (k !== i && s.ehp[k] > 0 && s.evolta[k] <= 0 && Math.abs(s.ez[k] - s.ez[i]) < 4 && Math.abs(s.ex[k] - s.ex[i]) < 3) s.ez[k] += 2.4 * dt; } },
 ];
 export const PREMIO_MUTANTE = 2; // moedas e experiência de um mutante (o comum dá 1)
-export const CHANCE_MUTANTE = (fase, caos, extra = 0) => Math.min(0.35, 0.035 + (fase - 1) * 0.013 + caos * 0.02 + extra); // fase pode vir quebrada: 1,5 = no meio do primeiro mapa
+export const CHANCE_MUTANTE = (fase, caos, extra = 0) => Math.min(0.38, Math.min(0.35, 0.035 + (fase - 1) * 0.013 + caos * 0.02) + extra); // fase pode vir quebrada: 1,5 = no meio do primeiro mapa
 export const CHANCE_DUPLA = (fase) => Math.min(0.5, Math.max(0, fase - 5) * 0.08); // duas mutações no mesmo monstro

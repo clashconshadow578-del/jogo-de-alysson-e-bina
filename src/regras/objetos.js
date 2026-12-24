@@ -3,7 +3,6 @@ import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
-import { multHeroi } from './arma.js';
 import { ganharDom, sortearDons, tirosDoDom } from './dons.js';
 import { DONS } from '../conteudo/dons.js';
 import { pegarAlma, seloPassou } from './tarefas.js';
@@ -44,7 +43,7 @@ export function baterObjeto(s, p, d) {
   p.hp = 0; p.fora = true;
   s.fx.quebrou(p);
   if (p.t === 'barricada') moeda(s, p.x, p.z, p.moedas);
-  else if (p.t === 'barril') s.bombas.push({ x: p.x, z: p.z, r: 3.6, d: 32 * RITMO.hp(s.fase, 0.5) * Math.sqrt(multHeroi(s)), t: 0.03, w: 254 });
+  else if (p.t === 'barril') s.bombas.push({ x: p.x, z: p.z, r: 3.6, d: 24 * RITMO.hp(s.fase, 0.5), t: 0.03, w: 254 });
   else if (p.t === 'idolo') { s.multOuro = 12; s.cs.idolos++; }
   else if (p.t === 'bau') s.bausPend++;
   else if (p.t === 'alvo') p.quebrou?.(p); // pedaço da luta com o chefão

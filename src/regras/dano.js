@@ -5,6 +5,7 @@ import { respiro } from './pressao.js';
 import { CAPANGA } from '../conteudo/atos.js';
 import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { leis } from '../conteudo/leis.js';
 import { defender, perderVida, falar } from './chefe.js';
 import { curar } from './atributos.js';
 import { baterObjeto } from './objetos.js';
@@ -34,6 +35,7 @@ export function ferir(s, i, dano, w, crit = true) {
     c = Math.floor(ch) + (s.rng() < ch - Math.floor(ch) ? 1 : 0); // passou de 100%? crítico duplo
     if (c) dano *= 1 + s.S.critD * c;
   }
+  const el = s.vale[w & 127]; dano *= el; // o elemento contra este mapa, e o que a masmorra já decorou (ver atributos.js)
   const T = s.T; dano *= (w & 127 ? 1 + T.magia : 1 + T.tiro) * (chefe || s.eelite[i] ? 1 + T.grande : 1 + T.miudo); // a árvore de habilidades
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
   if (s.dons.grandao && (chefe || s.eelite[i])) dano *= 1 + s.dons.grandao.v / 100; if (s.dons.cara && (chefe ? s.chefe.z + s.chefe.r : s.ez[i]) > -8) dano *= 1 + s.dons.cara.v / 100;
@@ -46,13 +48,13 @@ export function ferir(s, i, dano, w, crit = true) {
   if (s.A.eco && w < SEC) { const q = chefe ? s.eeco.length - 1 : i; s.eeco[q] += real * s.A.eco; if (s.eecoT[q] <= 0) s.eecoT[q] = s.A.ecoT; }
   if (chefe) {
     const b = s.chefe;
-    s.fx.acerto(b.x + (s.rng() - 0.5) * b.r * 1.6, 3.5 + s.rng() * 4, b.z + b.r * 0.6, dano, c, w);
+    s.fx.acerto(b.x + (s.rng() - 0.5) * b.r * 1.6, 3.5 + s.rng() * 4, b.z + b.r * 0.6, dano, c, w, el);
     perderVida(s, dano);
     return;
   }
   s.ehp[i] -= dano; s.eflash[i] = 1;
   if (s.reliquias.geladeira && s.rng() < 0.1) { if (s.elento[i] <= 0) s.fx.reliquia('geladeira', s.ex[i], s.ez[i]); s.elento[i] = 2; }
-  s.fx.acerto(s.ex[i], 1.2 * s.eesc[i], s.ez[i], dano, c, w);
+  s.fx.acerto(s.ex[i], 1.2 * s.eesc[i], s.ez[i], dano, c, w, el);
   if (s.ehp[i] <= 0) matar(s, i);
 }
 
@@ -77,12 +79,14 @@ export function matar(s, i) {
   else if (s.reliquias.polvora && s.rng() < 0.25) s.bombas.push({ x, z, r: 1.9, d: Math.min(s.emax[i] * 0.8, 2.5 * danoTiro(s)), t: 0.06, w: 254 });
 }
 
+// Estouro em multidão: os 8 primeiros levam tudo, e daí em diante o dano se divide. Sem isso, quanto mais gente viesse, mais fácil ficava
+export const CHEIO = 8, reparte = (k) => (k < CHEIO ? 1 : CHEIO / (k + 1));
 export function explodir(s, x, z, r, dano, w) {
-  s.fx.explosao(x, z, r);
+  s.fx.explosao(x, z, r); let k = 0;
   for (let i = 0, n = s.n; i < n; i++) {
     if (s.ehp[i] <= 0) continue;
     const dx = s.ex[i] - x, dz = s.ez[i] - z, R = r + s.er[i];
-    if (dx * dx + dz * dz < R * R) { if (s.ekz[i] > -4) s.ekz[i] -= 3; ferir(s, i, dano, w); }
+    if (dx * dx + dz * dz < R * R) { if (s.ekz[i] > -4) s.ekz[i] -= 3; ferir(s, i, dano * reparte(k++), w); }
   }
   const b = s.chefe;
   if (b) { const dx = b.x - x, dz = b.z - z, R = r + b.r; if (dx * dx + dz * dz < R * R) ferir(s, CHEFE, dano, w); }
@@ -90,7 +94,7 @@ export function explodir(s, x, z, r, dano, w) {
 }
 
 // Armadura corta uma parte de todo golpe: 5 pontos seguram 20%, 20 pontos seguram metade, e nunca chega a segurar tudo.
-export const defesa = (s) => 20 / (20 + s.S.arm);
+export const defesa = (s) => 20 / (20 + s.S.arm * leis(s.fase).armadura);
 // Devolve quanta vida ela perdeu de verdade
 export function apanhar(s, d) {
   if (s.modo === 'fim' || s.modo === 'vitoria') return 0;

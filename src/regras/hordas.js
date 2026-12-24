@@ -4,6 +4,7 @@ import { PISTA, mapaDe, voltaDe, CHANCE_VISITA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { PRESSAO } from '../conteudo/pressao.js';
 import { CAOS } from '../conteudo/rebirth.js';
+import { leis } from '../conteudo/leis.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
 import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
@@ -18,8 +19,8 @@ import { escapou } from './tarefas.js';
 // mut = mutações dele; sem dizer nada, sorteia (elite já é especial e não muta)
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
-  const i = s.n++, d = INIMIGOS[tipo];
-  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (1 + s.pacto.vida) * (elite ? ELITE.hp : 1);
+  const i = s.n++, d = INIMIGOS[tipo], lei = leis(s.fase);
+  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (1 + s.pacto.vida) * (elite ? ELITE.hp * lei.nobre : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   const porte = RITMO.porte * (elite ? ELITE.escala : 1); s.er[i] = d.r * porte; limparEstados(s, i);
@@ -27,7 +28,7 @@ export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutac
   s.ed[i] = d.dano * RITMO.dano(s.fase) * (1 + CAOS.dano * s.caos) * (elite ? ELITE.dano : 1);
   s.ekz[i] = 0; s.eflash[i] = 0; s.elento[i] = 0; s.efase[i] = s.rng() * 6.28; s.ecd[i] = 1 + s.rng(); s.ey[i] = 0; s.ekx[i] = 0; s.evolta[i] = 0;
   s.etipo[i] = tipo; s.eelite[i] = elite; s.eid[i] = s.prox++;
-  s.eesc[i] = porte; s.emissao[i] = 0; s.egolpe[i] = 1; mutar(s, i, mut); s.ecasca[i] += d.casca || 0; if (s.pacto.vel) s.ev[i] = (RITMO.corrida + s.ev[i]) * (1 + s.pacto.vel) - RITMO.corrida;
+  s.eesc[i] = porte; s.emissao[i] = 0; s.egolpe[i] = 1; mutar(s, i, mut); s.ecasca[i] += (d.casca || 0) + (lei.casca && !elite && s.rng() < lei.casca ? 1 : 0); s.ev[i] = (RITMO.corrida + s.ev[i]) * (1 + s.pacto.vel) * lei.vel - RITMO.corrida;
   return i;
 }
 
@@ -68,7 +69,7 @@ const cabecada = (s, x, z, r) => explodir(s, x, z, r.joia ? 5.6 : 2.8, s.S.vida 
 
 export function moverInimigos(s, dt, vel) {
   const { ex, ez, ehp, ev, er, ekz, etipo } = s;
-  const larg = 0.75 + s.A.corpo * 0.4 + (HEROINAS[s.heroina].larg || 0), espinho = s.runas.casca?.joia, testa = s.runas.testada;
+  const correria = leis(s.fase).correria, larg = 0.75 + s.A.corpo * 0.4 + (HEROINAS[s.heroina].larg || 0), espinho = s.runas.casca?.joia, testa = s.runas.testada;
   for (let i = 0; i < s.n; i++) {
     if (ehp[i] <= 0) continue;
     if (s.eflash[i] > 0) s.eflash[i] = Math.max(0, s.eflash[i] - dt * 9);
@@ -80,6 +81,7 @@ export function moverInimigos(s, dt, vel) {
     if (recuar(s, i, dt)) continue; // elite que trombou: voando para trás ou tonto
     const tipo = etipo[i], d = INIMIGOS[tipo];
     let v = vel + ev[i];
+    if (correria > 1 && ehp[i] < s.emax[i] * 0.5 && !s.eelite[i]) v *= correria;
     if (d.mover) v = d.mover(s, i, dt, v, lento);
     if (ekz[i] < 0 && ez[i] < -RITMO.empurra) ekz[i] = 0;
     ez[i] += (v * lento + ekz[i]) * dt;

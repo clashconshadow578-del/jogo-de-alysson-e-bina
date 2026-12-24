@@ -3,7 +3,7 @@
 // f = mapa (1, 2, 3...)   t = quanto do mapa já passou, contando os 5 atos (0 a 1)
 // Quantas vezes a vida dos monstros aumenta do primeiro ao último ato de cada mapa (o último número vale para todos daí em diante).
 // São números altos de propósito: numa partida só não dá para passar tudo, tem que ir ficando forte de verdade (loja, itens, rebirth).
-const DEGRAUS = [18, 500, 800, 500, 300, 200, 150, 100, 80, 60, 20];
+const DEGRAUS = [18, 2500, 6000, 4500, 2500, 1500, 1000, 700, 500, 400, 60]; // a força dela cresce umas mil vezes por mapa: menos que isto e quem passa do mapa 1 atropela o resto numa partida só
 const degrau = (f) => DEGRAUS[Math.min(f, DEGRAUS.length) - 1];
 const BASE = [0.9]; // vida na entrada de cada mapa
 const base = (f) => { while (BASE.length < f) BASE.push(BASE.at(-1) * degrau(BASE.length)); return BASE[f - 1]; };

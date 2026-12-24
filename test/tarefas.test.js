@@ -48,7 +48,7 @@ function jogar(s) {
 test('toda tarefa dá para cumprir, em qualquer mapa, e nenhuma trava o jogo', () => {
   for (const id in TAREFAS) for (const [fase, sd] of [[1, 1], [1, 2], [2, 3], [6, 4], [10, 5]]) {
     const s = nova(sd); s.fase = fase; s.ato = 2; novaTarefa(s, id); dar(s, 'pressa', 3); s.S.dano = 1e20; let t = 0; const m = s.tarefa; assert.ok(m.meta > 0);
-    while (!m.feito && t < 200) { firme(s); s.S.dano = 1e20; s.alvo = jogar(s); passo(s, DT); t += DT; if (fase > 1) for (let i = 0; i < s.n; i++) if (s.ez[i] > -12 && Math.abs(s.ex[i] - s.x) < 2) ferir(s, i, 1e30, 0); } // nos mapas fundos a arma já pega uma faixa inteira
+    while (!m.feito && t < 200) { firme(s); s.S.dano = 1e20; s.alvo = jogar(s); passo(s, DT); t += DT; if (fase > 1) for (let i = 0; i < s.n; i++) if (s.ez[i] > -12 && Math.abs(s.ex[i] - s.x) < 2) { s.ecasca[i] = 0; ferir(s, i, 1e90, 0); } } // nos mapas fundos a arma já pega uma faixa inteira
     assert.ok(m.feito, `${id} no mapa ${fase} parou em ${m.n}/${m.meta}`); assert.ok(t > 3, `${id} saiu em ${t.toFixed(1)}s: fácil demais`); assert.ok(s.cristais > 0); assert.equal(s.conta.tarefas, 1);
   }
 });

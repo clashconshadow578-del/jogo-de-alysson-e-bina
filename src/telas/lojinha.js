@@ -7,6 +7,14 @@ import { RELIQUIAS } from '../conteudo/reliquias.js';
 import { LIVROS } from '../conteudo/livros.js';
 import { RARIDADES } from '../conteudo/raridades.js';
 import { TRECOS } from '../conteudo/lojinha.js';
+import { ARMAS } from '../conteudo/armas/index.js';
+import { elementoDaArma, elementoDaRuna } from '../conteudo/elementos.js';
+import { leiDoMapa } from '../conteudo/leis.js';
+import { nivelDaArma } from '../progresso/arsenal.js';
+import { trocarArma } from '../regras/armas.js';
+import { dadosFase } from '../regras/diretor.js';
+import { fraquezas, saida, selo } from './elemento.js';
+import { fotoArma } from './arsenal.js';
 import { comprarNaLojinha, trocarPrateleira, curarNaLojinha, precoTroca, precoCura } from '../regras/lojinha.js';
 
 const MOSTRA = {
@@ -17,16 +25,25 @@ const MOSTRA = {
   treco: (p) => ({ classe: 'comum', selo: 'Treco', nome: TRECOS[p.id].nome, sub: '', desc: TRECOS[p.id].desc }),
 };
 
+// o que vem por aí: contra o que o mapa é fraco, a lei nova, e a chance de trocar de arma antes de entrar
+function preparar(s, pega) {
+  const novo = s.ato === 1 && s.fase > 1, lei = novo && leiDoMapa(s.fase), minhas = Object.keys(ARMAS).filter((id) => nivelDaArma(s.save, id)), ordem = { forte: 0, '': 1, fraca: 2 };
+  minhas.sort((a, b) => ordem[saida(s.fase, elementoDaArma(a))] - ordem[saida(s.fase, elementoDaArma(b))]);
+  return h('div', { class: 'preparar' }, h('div', { class: 'mapa-novo' }, h('strong', {}, `${novo ? 'Próximo mapa: ' : ''}${dadosFase(s).nome}`), fraquezas(s.fase), lei ? h('small', {}, h('b', {}, lei.nome), `: ${lei.desc}`) : null),
+    minhas.length > 1 ? h('div', { class: 'trocar-arma', role: 'group', 'aria-label': 'Trocar de arma' }, minhas.map((id) => { const e = elementoDaArma(id), k = saida(s.fase, e); return h('button', { class: `${k} ${s.arma === id ? 'usa' : ''}`, 'aria-pressed': String(s.arma === id), 'aria-label': `${ARMAS[id].nome}${k === 'forte' ? ', forte aqui' : k === 'fraca' ? ', fraca aqui' : ''}`, title: ARMAS[id].nome, onclick: () => pega(id) }, fotoArma(id), selo(e)); })) : null);
+}
+
 export function telaLojinha({ s, som, aoMudar, aoSair }) {
   const compra = (ok) => { som(ok ? 'compra' : 'portalRuim'); if (ok) { aoMudar(); monta(); } };
+  const pega = (id) => { if (s.arma === id) return; trocarArma(s, id); som('carta'); aoMudar(true); monta(); };
   const monta = () => {
     const da = (v) => s.cristais >= v, pt = precoTroca(s), pc = precoCura(s), cheia = s.vida >= s.S.vida, valor = (v) => h('span', { class: 'custa' }, ic('cristal'), num(v));
     mostrar(h('section', { class: 'tela escolha lojinha', 'aria-label': 'Lojinha' },
-      h('header', {}, h('h2', {}, 'Lojinha'), h('p', { class: 'bolso' }, ic('cristal'), h('b', {}, num(s.cristais)), ' cristais. Eles só valem nesta partida')),
+      h('header', {}, h('h2', {}, 'Lojinha'), h('p', { class: 'bolso' }, ic('cristal'), h('b', {}, num(s.cristais)), ' cristais. Eles só valem nesta partida')), preparar(s, pega),
       h('div', { class: `cartas n${s.loja.itens.length}`, style: `--n:${s.loja.itens.length}` }, s.loja.itens.map((p, i) => {
         const m = MOSTRA[p.tipo](p), pode = !p.vendido && da(p.preco);
         return h('button', { class: `carta ${m.classe} ${p.vendido ? 'vendida' : pode ? '' : 'cara'}`, style: `--i:${i}`, disabled: !pode, onclick: () => compra(comprarNaLojinha(s, i)) },
-          h('span', { class: 'selo' }, m.selo), m.img || h('span', { class: 'medalha' }, ic(p.id)),
+          h('span', { class: 'selo' }, m.selo, saida(s.fase, elementoDaRuna(p.id)) && (p.tipo === 'runa' || p.tipo === 'unica') ? h('u', { class: `selo-elem ${saida(s.fase, elementoDaRuna(p.id))}` }, selo(elementoDaRuna(p.id))) : null), m.img || h('span', { class: 'medalha' }, ic(p.id)),
           h('span', { class: 'txt' }, h('strong', {}, m.nome), m.sub ? h('small', {}, m.sub) : null, h('span', { class: 'linha' }, m.desc)),
           p.vendido ? h('span', { class: 'custa' }, 'Comprado') : valor(p.preco));
       })),

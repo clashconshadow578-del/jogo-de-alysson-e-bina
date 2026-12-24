@@ -10,7 +10,7 @@ import { semente } from '../src/regras/util.js';
 import { correr, calar, vencerChefe } from '../tools/ajuda-testes.js';
 
 const luta = (i, fx, sd = 1) => { const s = calar(correr(novaPartida({ save: novoSave(), rng: semente(sd), ...(fx && { fx }) }))); s.proxMonstro = s.proxObjeto = 1e9; s.fase = i + 1; s.ato = 5; entrarChefe(s); return s; };
-const viva = (s) => { s.vida = s.S.vida = 1e30; };
+const viva = (s) => { s.vida = s.S.vida = 1e90; };
 const ouvir = (l) => new Proxy({}, { get: (_, k) => (...a) => { l.push([k, ...a]); } });
 
 test('cada chefão tem título, falas para todo momento, canto e mecânica própria', () => {

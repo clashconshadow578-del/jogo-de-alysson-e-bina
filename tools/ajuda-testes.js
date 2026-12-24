@@ -10,7 +10,7 @@ export const forte = (save, n = 60) => { save.loja.vida = n; return save; };
 export function vencerChefe(s, passo, ferir) {
   const etapas = []; for (let q = 0; q < 60 * 60 && s.modo === 'chefe'; q++) {
     const b = s.chefe; if (etapas.at(-1) !== b.etapa) etapas.push(b.etapa);
-    s.vida = s.S.vida; if (!b.entrando && b.cena <= 0 && !b.vira) ferir(s, -1, 1e30, 0); if (s.modo === 'chefe') passo(s, 1 / 60);
+    s.vida = s.S.vida; if (!b.entrando && b.cena <= 0 && !b.vira) ferir(s, -1, 1e90, 0); if (s.modo === 'chefe') passo(s, 1 / 60);
   } return etapas;
 }
 export const semTela = (s) => { s.bausPend = s.reliquiasPend = 0; s.lojaPend = false; s.itensPend.length = 0; }; // ninguém escolhe nada: joga fora o que ficou esperando

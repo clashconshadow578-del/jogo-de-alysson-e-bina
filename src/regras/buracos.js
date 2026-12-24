@@ -1,6 +1,6 @@
 // Buracos negros: puxam os monstros para o meio e vão machucando.
 // Usados pela arma secreta e pela modificação dos itens de estrela.
-import { ferir, explodir, CHEFE } from './dano.js';
+import { ferir, explodir, reparte, CHEFE } from './dano.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 
 export const MAX_BURACOS = 5;
@@ -13,7 +13,7 @@ export function abrirBuraco(s, { x, z, r, dura, d, w, fim = 0 }) {
 
 export function moverBuracos(s, dt) {
   for (let k = s.buracos.length - 1; k >= 0; k--) {
-    const b = s.buracos[k], bate = (b.tick -= dt) <= 0;
+    const b = s.buracos[k], bate = (b.tick -= dt) <= 0; let q = 0;
     if (bate) b.tick += 0.2;
     for (let i = 0, n = s.n; i < n; i++) {
       if (s.ehp[i] <= 0) continue;
@@ -21,7 +21,7 @@ export function moverBuracos(s, dt) {
       if (d > b.r) continue;
       const f = (s.eelite[i] || INIMIGOS[s.etipo[i]].pesado ? 3 : 9) * dt / Math.max(0.6, d);
       s.ex[i] += dx * f; s.ez[i] += dz * f - 3 * dt;
-      if (bate) ferir(s, i, b.d, b.w);
+      if (bate) ferir(s, i, b.d * reparte(q++), b.w);
     }
     const c = s.chefe;
     if (bate && c && Math.hypot(b.x - c.x, b.z - c.z) < b.r + c.r) ferir(s, CHEFE, b.d, b.w);

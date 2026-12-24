@@ -96,10 +96,10 @@ test('cada mutação faz o que promete', () => {
   const g = novo('gigante'); assert.ok(Math.abs(s.ehp[g.i] / g.hp - 2) < 1e-5 && s.er[g.i] > 0.6 && s.eesc[g.i] > 1.3, 'exatamente o dobro da vida');
   const t = novo('turbo'); assert.ok(Math.abs((RITMO.corrida + s.ev[t.i]) / (RITMO.corrida + t.vel) - 2) < 1e-5, 'desce exatamente no dobro da velocidade');
   const a = novo('brabo'); assert.equal(s.egolpe[a.i], 2); assert.equal(s.ehp[a.i], a.hp); { const v = nova(); calar(v); v.S.regen = 0; v.vida = v.S.vida = 1e4; const k = inimigo(v, 0, 0, -3, 0, 0); mutar(v, k, bit('brabo')); const hp = v.ehp[k]; for (let q = 0; q < 120; q++) { v.proxMonstro = 1e9; passo(v, 1 / 60); } assert.ok(Math.abs(1e4 - v.vida - hp * 2) < 1e-2, 'encostou: tira o dobro da vida dele'); }
-  const o = novo('dourado'), antes = s.moedas; ferir(s, o.i, 1e30, 0); assert.equal(s.moedas, antes + 8);
+  const o = novo('dourado'), antes = s.moedas; ferir(s, o.i, 1e90, 0); assert.equal(s.moedas, antes + 8);
   const b = novo('berrante'), perto = inimigo(s, 0, 1, -15, 0, 0), longe = inimigo(s, 0, 1, -30, 0, 0); s.ev[perto] = s.ev[longe] = 0; const ids = [s.eid[perto], s.eid[longe]], z = [-15, -30]; calar(s); for (let q = 0; q < 30; q++) passo(s, 1 / 60); const anda = ids.map((id, k) => s.ez[s.eid.indexOf(id)] - z[k]); assert.ok(anda[0] > anda[1] + 0.8, 'quem está perto dele desce mais rápido'); s.cd = 0;
-  const c = novo('casca'); for (let k = 0; k < 3; k++) ferir(s, c.i, 1e30, 0); assert.equal(s.ehp[c.i], c.hp); ferir(s, c.i, 1e30, 0); assert.ok(s.ehp[c.i] <= 0);
-  const p = novo('cuspidor'), tn = s.tn; ferir(s, p.i, 1e30, 0); assert.equal(s.tn, tn + 1);
-  const d = novo('dupla'), n = s.n, m = s.moedas; ferir(s, d.i, 1e30, 0); assert.equal(s.n, n + 2); assert.equal(s.emut[n], 0); assert.equal(s.moedas, m + 2);
+  const c = novo('casca'); for (let k = 0; k < 3; k++) ferir(s, c.i, 1e90, 0); assert.equal(s.ehp[c.i], c.hp); ferir(s, c.i, 1e90, 0); assert.ok(s.ehp[c.i] <= 0);
+  const p = novo('cuspidor'), tn = s.tn; ferir(s, p.i, 1e90, 0); assert.equal(s.tn, tn + 1);
+  const d = novo('dupla'), n = s.n, m = s.moedas; ferir(s, d.i, 1e90, 0); assert.equal(s.n, n + 2); assert.equal(s.emut[n], 0); assert.equal(s.moedas, m + 2);
   const r = novo('regenera'); s.ehp[r.i] = 1; calar(s); for (let q = 0; q < 60; q++) passo(s, 1 / 60); assert.ok([...s.ehp.slice(0, s.n)].some((h, i) => s.emut[i] === bit('regenera') && h > 1.5));
 });

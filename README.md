@@ -14,6 +14,10 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 - **Uma arma só, feita de runas**: nos portões do começo e no fim de cada ato, cada faixa tem uma runa. A que você atravessar encaixa na arma, na conta e no visual. São 38, e a mesma runa soma quantas vezes você pegar.
 - **20 armas iniciais**, cada uma com tiro, som e skill próprios: a Pistolinha, 8 exclusivas da loja de estrelas (na tela Rebirth) e 11 que só caem de chefão, como o Tentáculo do Polvo e o Lança-Teia. A chance é de 2% por chefão vencido e sobe meio ponto cada vez que não cai. Repetida sobe o nível da arma.
 - **Escorpião Rei**: aparece de surpresa do mapa 2 em diante, e só ele carrega a cauda venenosa.
+- **O jogo é sempre contra você**: cada mapa novo traz uma lei que nunca mais sai, como monstros mais rápidos, armadura enferrujada ou capangas mais fortes. Elas se acumulam.
+- **Todo mapa tem fraqueza e resistência**: impacto, fogo, água, raio, veneno ou magia. A lojinha avisa o que vem e deixa trocar de arma ali mesmo. E a memória da horda enfraquece o que mais bateu no mapa anterior: repetir a mesma receita não dá certo.
+- **Árvore de habilidades com 306 poderes** e seis especializações, cada uma com a coroa dela. Cada ato vencido pela primeira vez rende pontos, e dá para redistribuir.
+- **9 montarias**, todas com velocidade e uma habilidade própria. Qualquer monstro pode soltar uma, com chance de 0,2% na mais fácil até 0,001% no Leão Albino.
 - **9 personagens** para escolher, cada uma com poder, asas e voz: umas se ganham vencendo mapas, outras se compram com estrelas.
 - **Peso**: runa forte costuma pesar, e arma pesada atira mais devagar.
 - **Joias comuns** a cada nível, em seis cores: dano, vida máxima, cadência, armadura, vida por segundo e especial.
@@ -38,7 +42,7 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 
 ## Som
 
-Voz, música e efeitos são gerados por código. A voz da Prilili é uma imitação sintetizada do balbucio dela, não a gravação original. Quem tiver gravações próprias, ou com permissão de quem gravou, pode colocar os arquivos em [`src/som/gravacoes/`](src/som/gravacoes/LEIA.md), que o jogo usa no lugar.
+A música é uma orquestra calculada nota por nota pelo próprio jogo: cordas, trompas, metais, coro, harpa, órgão e tambores, sem nenhum arquivo de áudio. Cada mapa tem a sua, o tema da Prilili volta em todas, e quanto mais monstros na tela, mais naipes entram. Voz e efeitos também são gerados por código. A voz da Prilili é uma imitação sintetizada do balbucio dela, não a gravação original. Quem tiver gravações próprias, ou com permissão de quem gravou, pode colocar os arquivos em [`src/som/gravacoes/`](src/som/gravacoes/LEIA.md), que o jogo usa no lugar.
 
 ## Controles
 

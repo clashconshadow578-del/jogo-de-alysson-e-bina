@@ -24,6 +24,10 @@ test/          Testes automáticos
 | Preço ou efeito de um upgrade da loja | `src/conteudo/loja.js` |
 | Estrelas, árvore do rebirth, níveis de caos | `src/conteudo/rebirth.js` |
 | Dificuldade geral (vida, dano e tempo por mapa) | `src/conteudo/ritmo.js` |
+| Lei que cada mapa acrescenta | `src/conteudo/leis.js` |
+| Elementos: quanto a fraqueza ajuda e a resistência atrapalha | `src/conteudo/elementos.js` (e `fraco` e `resiste` em `fases.js`) |
+| Árvore de habilidades: poderes, galhos e coroas | `src/conteudo/arvore/` (a tela é `src/telas/arvore.js`, o visual dos poderes é `src/visual/talentos.js`) |
+| Montarias: chance, velocidade e habilidade | `src/conteudo/montarias.js` |
 | Tarefas de cada trecho, quanto pedem e quantos trechos tem um ato | `src/conteudo/tarefas.js` |
 | Quanto quem foge deixa o chefão mais forte (`FUGA`) | `src/conteudo/tarefas.js` |
 | Quantos monstros por segundo (`fluxo`) e o tamanho do caminho (`duracao`) | `src/conteudo/ritmo.js` |
@@ -80,8 +84,10 @@ test/          Testes automáticos
 | Cores e tamanhos das telas | `src/estilo/` |
 | Roupas da Prilili em 3D | `src/visual/modelos/itens.js` |
 | Um som | `src/som/som.js` |
-| Música de cada mapa | `src/som/trilhas.js` |
-| O quanto a música acelera com a multidão | `src/som/musica.js` |
+| Música de cada mapa, do chefão e da vitória (melodia, acordes, tambor) | `src/som/trilhas.js` |
+| Quem toca o quê conforme a multidão cresce, e o quanto acelera | `src/som/composicao.js` |
+| Timbre, volume e lugar de cada instrumento | `src/som/orquestra.js` |
+| Volume geral da música | `VOL` em `src/som/musica.js` |
 | Barulho de fundo de cada mapa | `src/som/ambiente.js` |
 | Voz da Prilili: o que ela fala e quando | `src/som/voz.js` |
 | Trocar a voz por gravações suas | `src/som/gravacoes/LEIA.md` |

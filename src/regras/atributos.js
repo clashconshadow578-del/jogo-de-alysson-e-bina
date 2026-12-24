@@ -12,6 +12,8 @@ import { MONTARIAS, forcaDaMontaria } from '../conteudo/montarias.js';
 import { ARMAS, forcaDaSkill } from '../conteudo/armas/index.js';
 import { ARMA_W, HEROI_W } from './armas.js';
 import { DONS } from '../conteudo/dons.js';
+import { elementoDaArma, elementoDaRuna, vantagem } from '../conteudo/elementos.js';
+import { leis } from '../conteudo/leis.js';
 
 export function recalcular(s) {
   const S = { dano: 0, cad: 0, crit: 0.03, critD: 1, proj: 0, tam: 0, perf: 0, vida: 1, regen: 0, arm: 0, sorte: 0, ouro: 0, xp: 0, joiaIni: 0, trocas: 1, ult: 0 };
@@ -53,9 +55,17 @@ export function recalcular(s) {
   const antes = s.S.vida || S.vida;
   s.S = S;
   if (S.vida > antes) s.vida = Math.min(S.vida, s.vida + S.vida - antes); else if (s.vida > S.vida) s.vida = S.vida;
-  montarArma(s, R);
+  montarArma(s, R); contarElementos(s);
 }
 
+// s.vale = quanto cada origem de dano vale neste mapa (0 e 125 são a arma; 1 em diante, as runas; ver ferir em dano.js)
+function contarElementos(s) {
+  s.vale.fill(1); s.vale[0] = s.vale[ARMA_W] = vantagem(s.fase, elementoDaArma(s.arma)); for (const r of s.lista) s.vale[r.idx] = vantagem(s.fase, elementoDaRuna(r.id));
+  const m = s.manjado, k = leis(s.fase).memoria; if (m && k < 1 && (m.w || m.arma === s.arma)) s.vale[m.w] *= k; // Lei da Memória. Trocou de arma, a masmorra se perde
+}
+// saiu do mapa: a masmorra decora o que mais bateu nele
+export function decorar(s) { let w = 0; for (let k = 0; k < s.danos.length; k++) if (s.danos[k] - s.danosAntes[k] > s.danos[w] - s.danosAntes[w]) w = k; s.manjado = { w, arma: s.arma }; s.danosAntes.set(s.danos); }
+
 export function curar(s, n) {
-  s.vida = Math.min(s.S.vida, s.vida + n);
+  s.vida = Math.min(s.S.vida, s.vida + n * leis(s.fase).cura);
 }

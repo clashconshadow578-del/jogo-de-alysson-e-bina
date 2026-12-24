@@ -54,6 +54,7 @@ import { inimigo, sortearTipo } from './regras/hordas.js';
 import { TAREFAS } from './conteudo/tarefas.js';
 import { LOJA } from './conteudo/loja.js';
 import { FASES, mapaDe } from './conteudo/fases.js';
+import { leiDoMapa } from './conteudo/leis.js';
 import { ATOS } from './conteudo/atos.js';
 
 const canvas = document.getElementById('jogo');
@@ -86,7 +87,7 @@ const entrada = criarEntrada(canvas, { aoPoder: poder, aoPausar: pausar, ...noPo
 
 // O que as telas fazem quando algo acontece na partida
 const telasFx = {
-  dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.palco.escurecer(); setTimeout(() => hud.palco.limpar(), 2600); hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('jogo', mapaDe(fase).id); },
+  dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.palco.escurecer(); setTimeout(() => hud.palco.limpar(), 2600); hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('vitoria', mapaDe(fase).id); },
   alerta: () => hud.faixa('Silêncio...', 'Tem alguma coisa enorme vindo aí', 'mal'),
   chefe: () => { hud.palco.escurecer(); clima('silencio', mapaDe(s.fase).id); const al = Math.round(alerta(s) * 100); if (al >= 5) hud.faixa(`${num(s.fugas)} fugiram e contaram tudo`, `${dadosChefe(s).nome} chega com +${al}% de vida`, 'mal'); }, passoChefe: () => vibrar(18),
   chefeChegou: (b) => { hud.palco.nome(b.d, AURA_CHEFE[b.d.id]); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 160]); },
@@ -109,7 +110,7 @@ const fx = new Proxy({}, { get: (alvo, nome) => (alvo[nome] ||= (...a) => { for 
 // a arma troca de corpo conforme junta runas
 function novaArma() { const k = nivelArma(totalRunas(s)); if (k <= corpoArma) return false; corpoArma = k; hud.faixa(`${nomeDaArma(totalRunas(s), ARMAS[s.arma].nome)}!`, '', 'bom'); return true; }
 function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `Ato ${s.ato} de ${ATOS.length}`); }
-function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); hud.faixa(f.nome, `Mapa ${s.fase}`); }
+function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); const lei = leiDoMapa(s.fase); hud.faixa(f.nome, lei ? `${lei.nome}: ${lei.desc.toLowerCase()}` : `Mapa ${s.fase}`, lei ? 'lei' : ''); }
 
 function jogar() {
   ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = aprendido = 0; folga = 0; corpoArma = 0; novidade = null; modo = 'jogo'; cena.arsenal.zerar(s);

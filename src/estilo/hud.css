@@ -107,3 +107,5 @@
   .hud:not(.no-chefe) .topo { grid-template-columns: auto minmax(0, 236px) 1fr; } .hud:not(.no-chefe) .topo .meio { text-align: left; } .hud:not(.no-chefe) .atos { justify-content: start; }
   .itens { top: calc(112px + var(--cima)); } .faixa { top: 20%; padding: 5px 16px 8px; }
 }
+
+.ficha-runa .selo-elem { position: absolute; left: 4px; top: 4px; font-size: 16px; } .faixa.lei strong { color: #ffb3a8; } .faixa.lei.on { animation-duration: 3.4s; }

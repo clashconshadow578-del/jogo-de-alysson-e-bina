@@ -20,6 +20,7 @@ import { RITMO } from '../src/conteudo/ritmo.js';
 import { PRESSAO } from '../src/conteudo/pressao.js';
 import { CORPO } from '../src/conteudo/runas/index.js';
 import { ITENS } from '../src/conteudo/itens/index.js';
+import { elementoDaArma, elementoDaRuna, vantagem } from '../src/conteudo/elementos.js';
 import { LOJA } from '../src/conteudo/loja.js';
 import { NOS, RAMOS } from '../src/conteudo/arvore/index.js';
 import { aprender, aprenderCaminho, pontosLivres, impede } from '../src/progresso/arvore.js';
@@ -93,12 +94,12 @@ export function partida(save, rng, limite = 4500, prazo = Infinity, espia = null
 const NOTA = { porrada: 6, pressa: 6, escopeta: 7, rajada: 6, furar: 5, boca: 5, brasa: 6, catapora: 5, eco: 6, coquinho: 5, cutucao: 5, raio: 6, bazuca: 6, estrelas: 6, bolhas: 5, drone: 4, trambolho: 6, soluco: 5, onda: 5, cotovelo: 5, chilique: 5, laser: 5, arcoiris: 5 };
 const notaRuna = (s, o) => ((NOTA[o.id] || 3.5) + (s.runas[o.id] ? 1.5 : 0) + ((o.id === 'trambolho' && s.A.peso > 60) || ((o.id === 'chilique' || o.id === 'cotovelo') && s.S.vida < 80) ? -4 : 0)) * (1 + (o.q - 1) * 0.6);
 function escolherRuna(s) {
-  const e = s.escolha, m0 = medo(s), notas = e.ops.map((o) => CORPO.includes(o.id) ? 3 + m0 * 3.5 : notaRuna(s, o)); let m = notas.indexOf(Math.max(...notas));
+  const e = s.escolha, m0 = medo(s), notas = e.ops.map((o) => CORPO.includes(o.id) ? 3 + m0 * 3.5 : notaRuna(s, o) * vantagem(s.fase, elementoDaRuna(o.id)) ** 0.7); let m = notas.indexOf(Math.max(...notas));
   if (notas[m] < 6 && trocarRunas(s)) return escolherRuna(s);
   e.pressa = e.z > -14; return centroDa(e, m);
 }
 function compras(s) {
-  const l = abrirLojinha(s); if (s.vida < s.S.vida * 0.5 && s.cristais > precoCura(s) * 2) curarNaLojinha(s);
+  const l = abrirLojinha(s); if (!SEM) { const nota = (id) => (10 + gostaDaArma(id)) * vantagem(s.fase, elementoDaArma(id)), boa = Object.keys(ARMAS).filter((id) => nivelDaArma(s.save, id)).sort((a, b) => nota(b) - nota(a))[0]; if (boa !== s.arma) trocarArma(s, boa); } if (s.vida < s.S.vida * 0.5 && s.cristais > precoCura(s) * 2) curarNaLojinha(s);
   for (let volta = 0; volta < 6; volta++) {
     for (const t of ['unica', 'reliquia', 'runa', 'livro', 'treco']) l.itens.forEach((p, i) => { if (p.tipo === t) comprarNaLojinha(s, i); });
     if (s.cristais < precoTroca(s) + 60 || !trocarPrateleira(s)) break;

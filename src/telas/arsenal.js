@@ -3,6 +3,8 @@ import { h, mostrar } from './dom.js';
 import { ic, foto } from './icones.js';
 import { num } from './formato.js';
 import { cartao, usar, br, pct } from './peca.js';
+import { comNome } from './elemento.js';
+import { elementoDaArma } from '../conteudo/elementos.js';
 import { cartoesMontaria, quantasMontarias } from './montarias.js';
 import { MONTARIAS } from '../conteudo/montarias.js';
 import { ARMAS, NIVEL, danoDaArma, forcaDaSkill, chanceDaArma } from '../conteudo/armas/index.js';
@@ -26,7 +28,7 @@ const ESTRELA = (n) => h('span', { class: 'preco estrelas' }, ic('estrela'), num
 function cartaoArma(save, id, pegar) {
   const w = ARMAS[id], nv = nivelDaArma(save, id), usa = save.arma === id;
   if (!nv) return cartao({ id, classe: 'arma ' + familia(id), trava: true, medalha: w.de ? h('span', { class: 'medalha' }, ic('segredo')) : fotoArma(id), titulo: w.de ? '???' : w.nome, textos: [h('span', {}, w.de ? ondeCai(save, id) : 'À venda na loja de estrelas, no Rebirth')] });
-  return cartao({ id, classe: 'arma ' + familia(id), usa, medalha: fotoArma(id), titulo: w.nome + (nv > 1 ? ` nv. ${nv}` : ''), textos: [h('span', {}, w.desc), skill(w.skill, forcaDaSkill(nv)), h('small', {}, numeros(id, nv))], estado: usar(usa), clique: usa ? null : () => pegar(id) });
+  return cartao({ id, classe: 'arma ' + familia(id), usa, medalha: fotoArma(id), titulo: w.nome + (nv > 1 ? ` nv. ${nv}` : ''), textos: [h('span', {}, w.desc), skill(w.skill, forcaDaSkill(nv)), h('small', {}, comNome(elementoDaArma(id)), numeros(id, nv))], estado: usar(usa), clique: usa ? null : () => pegar(id) });
 }
 
 const SINAL = (v) => (v < 0 ? '−' : '+');
@@ -66,7 +68,7 @@ export function lojaDeArmas({ save, som, salvar, mudou, refaz }) {
     h('div', { class: 'grade' }, Object.keys(ESTRELAS).map((id) => {
       const w = ARMAS[id], nv = nivelDaArma(save, id), c = custoDaArma(save, id), da = c !== null && save.estrelas >= c, usa = save.arma === id;
       return h('div', { class: `item peca arma estelar vitrine ${usa ? 'usa' : ''} ${da ? 'da' : ''}` }, fotoArma(id),
-        h('span', { class: 'txt' }, h('strong', {}, w.nome), h('span', {}, w.desc), skill(w.skill, forcaDaSkill(Math.max(1, nv))), h('small', {}, `${numeros(id, Math.max(1, nv))}${nv ? `. Nível ${nv} de ${NIVEL.max}` : ''}`)),
+        h('span', { class: 'txt' }, h('strong', {}, w.nome), h('span', {}, w.desc), skill(w.skill, forcaDaSkill(Math.max(1, nv))), h('small', {}, comNome(elementoDaArma(id)), `${numeros(id, Math.max(1, nv))}${nv ? `. Nível ${nv} de ${NIVEL.max}` : ''}`)),
         h('span', { class: 'botoes' }, h('button', { class: 'botao mini', 'data-id': id, disabled: !da, 'aria-label': c === null ? 'Nível máximo' : `${nv ? 'Subir nível de' : 'Comprar'} ${w.nome} por ${c} estrelas`, onclick: () => { if (comprarArma(save, id)) { if (!nv) escolherArma(save, id); fim(id, 'compra'); } } }, c === null ? 'Máximo' : [ic('estrela'), num(c)]),
           nv ? h('button', { class: `botao mini ${usa ? 'fraco' : ''}`, disabled: usa, onclick: () => { escolherArma(save, id); fim(id, 'carta'); } }, usa ? 'Usando' : 'Usar') : null));
     }))];
@@ -78,7 +80,7 @@ export function telaArmaCaiu({ id, res, usando, aoUsar, aoSeguir }) {
   mostrar(h('section', { class: 'tela escolha caiu descoberta', 'aria-label': 'Arma de chefão' },
     h('header', {}, h('h2', {}, nova ? 'Arma de chefão!' : 'A arma subiu de nível!'), h('p', {}, nova ? `${dono(w.de)} deixou um pedaço para trás. É seu para sempre, até depois do rebirth` : `Agora é nível ${res.nivel}: +${pct(NIVEL.dano)} de dano e +${pct(NIVEL.skill)} na skill`)),
     h('div', { class: 'cartas', style: '--n:1' }, h('div', { class: 'carta grande secreta', style: '--i:0' }, h('span', { class: 'selo' }, nova ? 'Raríssima' : `Nível ${res.nivel}`), fotoArma(id),
-      h('span', { class: 'txt' }, h('strong', {}, w.nome), h('small', {}, w.desc), h('span', { class: 'linha' }, numeros(id, res.nivel)), skill(w.skill, forcaDaSkill(res.nivel))))),
+      h('span', { class: 'txt' }, h('strong', {}, w.nome), h('small', {}, w.desc), h('span', { class: 'linha' }, comNome(elementoDaArma(id)), numeros(id, res.nivel)), skill(w.skill, forcaDaSkill(res.nivel))))),
     h('footer', {}, usando ? h('button', { class: 'botao jogar', autofocus: true, onclick: aoSeguir }, 'Continuar') : [h('button', { class: 'botao jogar', autofocus: true, onclick: aoUsar }, 'Usar agora'), h('button', { class: 'botao', onclick: aoSeguir }, 'Guardar')])));
 }
 export const TROFEUS_IDS = Object.keys(TROFEUS);

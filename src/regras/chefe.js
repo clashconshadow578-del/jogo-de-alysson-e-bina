@@ -9,6 +9,7 @@ import { LONGE, MAX_INI } from './memoria.js';
 import { clamp } from './util.js';
 import { ganharXp, matar, moeda } from './dano.js';
 import { curar } from './atributos.js';
+import { leis } from '../conteudo/leis.js';
 import { dadosChefe } from './diretor.js';
 import { sortearItem } from './itens.js';
 import { sortearArma } from './armas.js';
@@ -26,7 +27,7 @@ export const LIM = PISTA - 0.7; // até onde a Prilili anda para cada lado
 
 export function entrarChefe(s) {
   const d = dadosChefe(s);
-  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo) * (1 + alerta(s)); // quem fugiu contou tudo para ele
+  const hp = RITMO.hpChefe(s.fase) * (d.vida || 1) * (1 + CAOS.vida * s.caos) * PRESSAO.hpChefe(s.perigo) * leis(s.fase).nobre * (1 + alerta(s)); // quem fugiu contou tudo para ele
   limparEstados(s, MAX_INI); s.modo = 'chefe'; s.cs.antes = s.recebido; soltar(s);
   s.chefe = {
     d, x: 0, y: 0, z: LONGE, r: d.r, hp, max: hp, flash: 0, entrando: true, t: 0, cd: 1.6, ataque: 0, alvoX: 0, furia: false, seq: null, anim: 0,

@@ -2,6 +2,7 @@
 import { PISTA } from '../conteudo/fases.js';
 import { MAX_TIRO } from './memoria.js';
 import { apanhar } from './dano.js';
+import { leis } from '../conteudo/leis.js';
 
 // Tipos: mudam a aparência (visual/cena.js), e os de PRENDE deixam a Prilili lenta por um instante.
 export const TK = { magia: 0, faixa: 1, esporo: 2, flecha: 3, espinho: 4, raio: 5, pedra: 6, neve: 7, cabeca: 8 };
@@ -9,8 +10,8 @@ const PRENDE = { [TK.faixa]: 1.1, [TK.neve]: 0.8, [TK.cabeca]: 0.8 };
 
 export function tiro(s, x, z, vx, vz, dano, r = 0.3, k = TK.magia) {
   if (s.tn >= MAX_TIRO) return;
-  const i = s.tn++;
-  s.tx[i] = x; s.tz[i] = z; s.tvx[i] = vx; s.tvz[i] = vz; s.td[i] = dano; s.tr[i] = r; s.tk[i] = k;
+  const i = s.tn++, lei = leis(s.fase); // a mira continua a mesma: as duas direções aceleram juntas
+  s.tx[i] = x; s.tz[i] = z; s.tvx[i] = vx * lei.tiroVel; s.tvz[i] = vz * lei.tiroVel; s.td[i] = dano * lei.tiroDano; s.tr[i] = r; s.tk[i] = k;
 }
 
 export function moverTiros(s, dt) {
