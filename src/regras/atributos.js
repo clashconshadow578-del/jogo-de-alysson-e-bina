@@ -37,17 +37,19 @@ export function recalcular(s) {
     lista.push({ mod: ITENS[id].mod, f: forcaDoItem(rar) + extra });
   }
   const hero = HEROINAS[s.heroina], arma = ARMAS[s.arma].skill, fa = forcaDaSkill(s.arma === 'pistolinha' ? 1 : s.save.armas[s.arma]); soma(hero.bonus); lista.push({ mod: hero.skill, f: 1 }); if (arma) lista.push({ mod: arma, f: fa }); // a personagem e a arma escolhida
-  if (s.montaria) lista.push({ mod: MONTARIAS[s.montaria].skill, f: forcaDaMontaria(s.save.montarias[s.montaria]) });
+  if (s.montaria) lista.push({ mod: MONTARIAS[s.montaria].skill, f: forcaDaMontaria(s.save.montarias[s.montaria]) * (1 + s.T.monta) });
+  const T = s.T; for (const mod of T.mods) lista.push({ mod, f: 1 }); // a árvore de habilidades
   for (const id in s.dons) lista.push({ mod: DONS[id], f: s.dons[id].v / 100 }); // o que os portais deram
   s.vaza = s.arma === 'ferrao' ? ARMA_W : s.heroina === 'belladonna' ? HEROI_W : 0;
-  s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre); s.modApanhar = lista.filter((m) => m.mod.apanhar); s.modTiro = lista.filter((m) => m.mod.tiro && m.mod.id in s.dons); s.modTarefa = lista.filter((m) => m.mod.tarefa);
+  s.modAcertar = lista.filter((m) => m.mod.acertar); s.modMatar = lista.filter((m) => m.mod.matar); s.modSempre = lista.filter((m) => m.mod.sempre); s.modApanhar = lista.filter((m) => m.mod.apanhar); s.modTiro = lista.filter((m) => m.mod.tiro && (m.mod.id in s.dons || T.mods.includes(m.mod))); s.modForca = T.mods.filter((m) => m.forca); s.modRitmo = T.mods.filter((m) => m.ritmo); s.modTarefa = lista.filter((m) => m.mod.tarefa);
   const a = s.save.arvore, rb = s.save.rebirths, eterno = s.bonusMetas * 1.1 ** (a.constelacao || 0);
-  S.dano = Math.max(0.2, 1 + S.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano * eterno;
-  S.cad = Math.max(0.2, 1 + S.cad) * lojaCad * item.cad;
-  S.ouro = (1 + S.ouro) * lojaOuro * (1 + REBIRTH.bonusOuro * rb) * (1 + 0.4 * (a.tesouro || 0)) * (1 + CAOS.ouro * s.caos) * item.ouro * eterno;
+  for (const k of ['crit', 'critD', 'arm', 'regen', 'sorte', 'xp', 'ult', 'tam', 'perf']) S[k] += T[k];
+  S.dano = (1 + T.dano) * Math.max(0.2, 1 + S.dano) * loja * (1 + REBIRTH.bonusDano * rb) * (1 + 0.35 * (a.forca || 0)) * item.dano * eterno;
+  S.cad = (1 + T.cad) * Math.max(0.2, 1 + S.cad) * lojaCad * item.cad;
+  S.ouro = (1 + T.ouro) * (1 + S.ouro) * lojaOuro * (1 + REBIRTH.bonusOuro * rb) * (1 + 0.4 * (a.tesouro || 0)) * (1 + CAOS.ouro * s.caos) * item.ouro * eterno;
   S.tam = 1 + S.tam; S.xp = 1 + S.xp;
   s.rTiro = s.lista.filter((r) => r.def.tiro); s.rSempre = s.lista.filter((r) => r.def.sempre); s.rAcertar = s.lista.filter((r) => r.def.acertar); s.rMatar = s.lista.filter((r) => r.def.matar); s.rApanhar = s.lista.filter((r) => r.def.apanhar);
-  const R = somarRunas(s); S.arm = Math.max(0, S.arm + R.arm); S.regen = Math.max(0, S.regen + R.regen); S.ult += R.ult; S.vida = Math.max(20, corpo * S.vida * Math.max(0.2, gemas) * R.xvida * (1 + s.cresce.vida)); // itens e livros x portais x loja x runas
+  const R = somarRunas(s); S.arm = Math.max(0, S.arm + R.arm); S.regen = Math.max(0, S.regen + R.regen); S.ult += R.ult; S.vida = Math.max(20, corpo * (1 + T.vida) * S.vida * Math.max(0.2, gemas) * R.xvida * (1 + s.cresce.vida)); // itens e livros x portais x loja x runas
   const antes = s.S.vida || S.vida;
   s.S = S;
   if (S.vida > antes) s.vida = Math.min(S.vida, s.vida + S.vida - antes); else if (s.vida > S.vida) s.vida = S.vida;

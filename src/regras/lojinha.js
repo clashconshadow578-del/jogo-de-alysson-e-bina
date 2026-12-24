@@ -7,7 +7,7 @@ import { montarLivro, lerLivro, sortearReliquias, pegarReliquia } from './premio
 import { recalcular } from './atributos.js';
 
 export const preco = (s, base) => Math.max(1, Math.round(base * carestia(s.fase)));
-export const cristal = (s, tipo) => { s.cristais += CRISTAIS[tipo]; };
+export const cristal = (s, tipo) => { s.cristais += CRISTAIS[tipo] * (1 + s.T.cristal); };
 
 const FAZ = {
   unica: (s, p) => encaixarJoia(s, p.id), runa: (s, p) => ganharRuna(s, p.id, p.q), reliquia: (s, p) => pegarReliquia(s, p.id), livro: lerLivro,

@@ -13,6 +13,7 @@ import { JOIAS } from '../conteudo/joias.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
 import { MONTARIAS } from '../conteudo/montarias.js';
+import { somarArvore } from '../conteudo/arvore/index.js';
 import { moverEstados } from './estados.js';
 import { diretor } from './diretor.js';
 import { montarGrade } from './grade.js';
@@ -73,9 +74,10 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
   s.danoTotal = 0; s.danos = new Float64Array(128); s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.fenixUsada = false; s.girar = 0;
+  s.T = somarArvore(save.talentos); s.saber = 0; // o que a árvore de habilidades soma, e a sabedoria desta partida
   s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js
 
-  recalcular(s);
+  recalcular(s); s.vida = s.S.vida; // já vale para as contas daqui em diante: tem poder que olha quanto falta de vida
   s.perigo = perigoInicial(s); novaTarefa(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
   s.trocas = s.S.trocas;
   const tipos = ['dano', 'cad']; for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez

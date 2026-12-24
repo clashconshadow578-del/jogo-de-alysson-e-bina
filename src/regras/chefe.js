@@ -75,7 +75,7 @@ export function matarChefe(s) {
   s.save.chefeNaVida = Math.max(s.save.chefeNaVida, s.fase);
   if (s.recebido === s.cs.antes) s.cs.perfeitos.push(b.d.id); // sem tomar nenhum golpe
   if (s.fase === FASES.length) s.venceu = true;
-  s.fx.chefeMorto(b, s.fase);
+  s.saber += 2 * s.fase; s.fx.chefeMorto(b, s.fase);
 }
 
 // para tudo o que ele estava fazendo

@@ -105,6 +105,7 @@ const D = {
   lua: '<path d="M15 1a11 11 0 1 0 8 15A9 9 0 0 1 15 1z"/><path d="m18 5 1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/>',
   ovo: '<path d="M12 1c4 0 8 7 8 13a8 9 0 0 1-16 0C4 8 8 1 12 1z"/><path d="M9 8a1.800 2 0 1 0 .1 0zM15 11.500a2 2.200 0 1 0 .1 0zM9.500 16a1.500 1.600 0 1 0 .1 0z" fill="#0006"/>',
   fuga: '<path d="M14 1a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 7l6-.5 3 4 4 .5v2.500l-5-.5-2-2-1.500 4L16 18l-1 5h-3l.8-4-3.800-3-3 4H1v-2.500h3.500L9 10l-3 .8L4.500 14 2 13l2-4.500z"/>',
+  arvore: '<path d="M10.500 23c.5-4 .3-6-.5-8C6 15.500 2 14 2 10.500 2 8 3.500 6.500 5.500 6.500 5.500 3.500 8.500 1 12 1s6.500 2.500 6.500 5.500c2 0 3.500 1.500 3.500 4 0 3.500-4 5-8 4.500-.8 2-1 4-.5 8z"/><path d="M12 15V8m0 4 3.500-3M12 13.500 8 10" stroke="#0008" stroke-width="1.500" fill="none"/>',
   // botões
   trocar: '<path d="M16 2l7 6-7 6V10H3V6h13zM8 10 1 16l7 6v-4h13v-4H8z"/>',
   pausa: '<path d="M5 3h5v18H5zM14 3h5v18h-5z"/>',
@@ -123,5 +124,6 @@ export function foto(tipo, id, nivel = 0, brilho = tipo === 'peca' ? nivel : 0, 
   return h('span', { class: `medalha foto b${brilho}`, style: f.cores ? `--a:${f.cores[0]};--b:${f.cores[1]}` : '' }, h('img', { src: f.url, alt: '', draggable: 'false' }));
 }
 
+export const desenhoDe = (id) => D[id] || D[IGUAL[id]] || D.ult; // o miolo do SVG, para quem pinta em canvas
 export const temIcone = (id) => !!(D[id] || D[IGUAL[id]]);
 export const ic = (id, cls = '') => h('i', { class: `ic ${cls}`, 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="currentColor">${D[id] || D[IGUAL[id]] || D.ult}</svg>` });

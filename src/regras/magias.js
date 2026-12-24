@@ -9,7 +9,7 @@ export const forca = (s) => 0.12 * danoTiro(s); // cresce junto com a arma: quem
 
 // relógio de cada efeito: devolve true a cada t segundos (o primeiro vem na metade do tempo)
 export function cada(s, k, dt, t) {
-  s.relogio[k] = (s.relogio[k] ?? t * 0.5) - dt;
+  s.relogio[k] = (s.relogio[k] ?? t * 0.5) - dt * (1 + s.T.giro);
   if (s.relogio[k] > 0) return false;
   s.relogio[k] = t; return true;
 }

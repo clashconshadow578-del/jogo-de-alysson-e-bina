@@ -23,6 +23,6 @@ export function sortearDons(s, q = 2) {
   s.nPortal++; s.ultDons = out.map((o) => o.g); return out;
 }
 export function ganharDom(s, id, v, preco) {
-  const d = (s.dons[id] ||= { q: 0, v: 0 }); d.q++; d.v += v; s.conta.dons++; if (preco) s.pacto[preco] += PRECOS[preco].v;
+  const d = (s.dons[id] ||= { q: 0, v: 0 }); d.q++; d.v += v * (1 + s.T.portal); s.conta.dons++; if (preco) s.pacto[preco] += PRECOS[preco].v;
   recalcular(s);
 }

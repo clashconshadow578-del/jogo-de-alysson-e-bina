@@ -34,6 +34,7 @@ export function ferir(s, i, dano, w, crit = true) {
     c = Math.floor(ch) + (s.rng() < ch - Math.floor(ch) ? 1 : 0); // passou de 100%? crítico duplo
     if (c) dano *= 1 + s.S.critD * c;
   }
+  const T = s.T; dano *= (w & 127 ? 1 + T.magia : 1 + T.tiro) * (chefe || s.eelite[i] ? 1 + T.grande : 1 + T.miudo); // a árvore de habilidades
   if (s.reliquias.algoz && (chefe || s.eelite[i])) dano *= 1.45;
   if (s.dons.grandao && (chefe || s.eelite[i])) dano *= 1 + s.dons.grandao.v / 100; if (s.dons.cara && (chefe ? s.chefe.z + s.chefe.r : s.ez[i]) > -8) dano *= 1 + s.dons.cara.v / 100;
   if (!chefe && w < SEC) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);

@@ -10,12 +10,14 @@ import { HEROINAS } from '../conteudo/heroinas.js';
 import { ARMAS } from '../conteudo/armas/index.js';
 import { MONTARIAS } from '../conteudo/montarias.js';
 import { fotoMontaria } from './montarias.js';
+import { RAMOS, especialidade } from '../conteudo/arvore/index.js';
+import { pontosLivres } from '../progresso/arvore.js';
 
 export const carteira = (s) => h('div', { class: 'carteira' }, h('span', { class: 'ouro' }, ic('ouro'), num(s.moedas)), s.rebirths || s.estrelas ? h('span', { class: 'estrelas' }, ic('estrela'), num(s.estrelas)) : null);
 
 export function telaMenu({ save, salvar, compraveis, ir }) {
   const refaz = () => telaMenu({ save, salvar, compraveis, ir });
-  const n = compraveis();
+  const n = compraveis(), pontos = pontosLivres(save), esp = especialidade(save.talentos);
   mostrar(h('section', { class: 'tela menu' },
     carteira(save), h('button', { class: 'redondo engrenagem', 'aria-label': 'Ajustes', onclick: () => ir('ajustes') }, ic('ajustes')),
     h('button', { class: 'redondo trofeu', 'aria-label': 'Metas', onclick: () => ir('metas') }, ic('trofeu')),
@@ -31,6 +33,7 @@ export function telaMenu({ save, salvar, compraveis, ir }) {
         h('span', {}, h('strong', {}, `Caos ${save.caos}`), h('small', {}, save.caos ? `Monstros +${Math.round(save.caos * CAOS.vida * 100)}% de vida, moedas +${Math.round(save.caos * CAOS.ouro * 100)}%` : 'Aumente para ganhar mais moedas')),
         h('button', { class: 'redondo', 'aria-label': 'Mais caos', disabled: save.caos >= save.rebirths, onclick: () => { save.caos++; salvar(); refaz(); } }, '+')) : null,
       save.reliquias.length ? h('p', { class: 'guardadas' }, save.reliquias.slice(0, 6).map((id) => ic(id)), h('span', {}, save.reliquias.length > 1 ? `${save.reliquias.length} relíquias guardadas para esta partida` : `${RELIQUIAS[save.reliquias[0]].nome} guardada para esta partida`)) : null,
+      h('button', { class: 'botao habilidades', style: esp ? `--c:${RAMOS[esp].cor[0]}` : '', onclick: () => ir('habilidades') }, ic(esp ? RAMOS[esp].icone : 'arvore'), esp ? `Habilidades: ${RAMOS[esp].nome}` : 'Árvore de habilidades', pontos ? h('b', { class: 'bolinha' }, pontos) : null),
       h('button', { class: 'botao jogar', onclick: () => ir('jogar') }, 'Jogar'),
       h('nav', {},
         h('button', { class: 'botao', onclick: () => ir('loja') }, 'Upgrades', n ? h('b', { class: 'bolinha' }, n) : null),

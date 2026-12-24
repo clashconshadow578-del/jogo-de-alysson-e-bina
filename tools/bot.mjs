@@ -21,6 +21,8 @@ import { PRESSAO } from '../src/conteudo/pressao.js';
 import { CORPO } from '../src/conteudo/runas/index.js';
 import { ITENS } from '../src/conteudo/itens/index.js';
 import { LOJA } from '../src/conteudo/loja.js';
+import { NOS, RAMOS } from '../src/conteudo/arvore/index.js';
+import { aprender, aprenderCaminho, pontosLivres, impede } from '../src/progresso/arvore.js';
 import { ARVORE } from '../src/conteudo/rebirth.js';
 
 // falta vida? compara a dela com a de um monstro comum no fim deste mapa: 0 = está sobrando, 2 = encostou, morreu
@@ -83,7 +85,7 @@ export function partida(save, rng, limite = 4500, prazo = Infinity, espia = null
     if (s.ult >= 1 && (s.chefe || s.n > 12)) usarPoder(s);
     passo(s, 1 / 40); espia?.(s);
   }
-  ganharMoedas(save, s.moedas); guardarReliquias(save, s.doChefe, rng);
+  ganharMoedas(save, s.moedas); save.saber += s.saber; guardarReliquias(save, s.doChefe, rng);
   fecharPartida(save, s);
   return s;
 }
@@ -106,7 +108,15 @@ function compras(s) {
 // ordem de força medida em test/armas.test.js (TABELA=1). SEM_ARMAS=1 joga só de Pistolinha, para comparar
 const FORCA = ['pistolinha', 'cajado', 'estilingue', 'varinha', 'sapo', 'pipoqueira', 'guardachuva', 'pinca', 'regador', 'nuvem', 'olho', 'femur', 'ferrao', 'teia', 'tentaculo', 'colher', 'secador', 'microfone', 'bafo', 'punho'];
 const SEM = process.env.SEM_ARMAS, gostaDaArma = (id) => (SEM ? 0 : FORCA.indexOf(id));
+// árvore de habilidades: escolhe um galho (GALHO=bruxa troca, GALHO=nenhum joga sem) e vai até a coroa; depois só o broto sem fim e o galho vizinho
+const GALHO = process.env.GALHO || 'atiradora';
+export function crescer(save, galho = GALHO) {
+  if (!RAMOS[galho]) return; const outro = galho === 'muralha' ? 'atiradora' : 'muralha', rota = (g) => ['marco', '1.a', '1.b', '1.c', '0.a', '0.b', '0.c', '2.a', '2.b', '2.c'].map((k) => `${g}.${k}`);
+  for (const id of [...rota(galho), ...Object.keys(NOS).filter((id) => NOS[id].ramo === galho && NOS[id].tipo === 'folha'), `${galho}.coroa`, ...rota(outro)]) { if (!pontosLivres(save)) return; if (id.endsWith('coroa') && !impede(save, id)) aprender(save, id); else if (!save.talentos[id] && !id.endsWith('coroa')) aprenderCaminho(save, id); }
+  while (pontosLivres(save) && aprender(save, `${galho}.broto`));
+}
 export function gastar(save) {
+  crescer(save);
   if (!SEM) { for (const id of ['microfone', 'secador', 'regador', 'estilingue']) if (!nivelDaArma(save, id) && save.estrelas >= ARMAS[id].preco) { comprarArma(save, id); if (gostaDaArma(id) > gostaDaArma(save.arma)) escolherArma(save, id); break; } for (const h of ['tempestade', 'belladonna']) if (heroinaLivre(save, h)) { escolherHeroina(save, h); break; } }
   const peso = { dano: 1, cad: 1.1, vida: 1.3, joia: 1.6, ouro: 1.3, crit: 1.5, arm: 1.6, regen: 1.8, xp: 1.4, sorte: 1.9, troca: 5, ult: 2 };
   for (;;) {

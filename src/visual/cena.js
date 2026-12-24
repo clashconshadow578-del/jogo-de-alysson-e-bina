@@ -12,6 +12,7 @@ import { modeloHeroina, modeloAsas, enfeite } from './modelos/heroinas.js';
 import { HEROINAS } from '../conteudo/heroinas.js';
 import { MODELOS_MONTARIA, SELA, cabecaBoitata, anelBoitata } from './modelos/montarias.js';
 import { AURA_MONTARIA, alturaMontaria, peleMontaria } from './montarias.js';
+import { lerTalentos, auraTalentos, manada } from './talentos.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { Chefao } from './chefao.js';
 import { TK } from '../regras/tiros.js';
@@ -99,6 +100,7 @@ export class Cena {
     });
     this.conjunto = conjuntoCompleto(equip); const mo = save.montaria || null, pele = mo && (() => material({ quica: true, dois: true, encanto: peleMontaria(mo) }));
     this.monta = mo && { id: mo, sela: SELA[mo], ...(mo === 'boitata' ? { cabeca: this.malha('monta cabeca', () => new Lote(c, cabecaBoitata(), pele(), 1)), anel: this.malha('monta anel', () => new Lote(c, anelBoitata(), pele(), 16)), xs: new Array(14).fill(0) } : { lote: this.malha('monta ' + mo, () => new Lote(c, MODELOS_MONTARIA[mo](), pele(), 1)) }) };
+    this.tal = lerTalentos(save); this.fantasmas = this.tal.coroa === 'domadora' ? ['caramelo', 'javali', 'onca', 'capivara'].map((id) => this.malha('manada ' + id, () => new Lote(c, MODELOS_MONTARIA[id](), material({ quica: true, dois: true, encanto: { forma: 1, forca: 0.85, tam: 2, vel: 2, a: '#5fff6a', b: '#fff08a' } }), 3))) : null;
     this.asas = equip.asas ? null : this.malha('asas ' + quem, () => new Lote(c, modeloAsas(quem), this.mAsa, 1, 4));
   }
 
@@ -188,6 +190,7 @@ export class Cena {
       if (lote) lote.poe(X, y, espaco === 'asas' ? 0 : this.fx.recuo * 0.12, porte, rot, espaco === 'asas' ? fase * 1.6 : fase, 0, 0, 1, 1, 1, espaco === 'asas' ? 1 : bate);
       if (tem) desenharAura(L, id, rar, t, X, y, 0, sr, cr);
     }
+    auraTalentos(L, this.tal, t, s, X, y); if (s?.manada > 0 && this.fantasmas) manada(s, (k, x, z, e, f) => this.fantasmas[k].poe(x, 0.05, z, e, Math.PI, this.passo * 1.5 + f));
     if (this.conjunto) desenharConjunto(L, this.conjunto, t, X, 0);
     L.sombra.poe(F.risco, X, 0.03, 0, this.monta ? 2.3 : 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);

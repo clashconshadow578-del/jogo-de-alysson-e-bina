@@ -35,6 +35,7 @@ import { novoSave, ganharMoedas, guardarReliquias, custo } from './progresso/pro
 import { abrirBau } from './regras/bau.js';
 import { telaBau } from './telas/bau.js';
 import { telaMetas } from './telas/metas.js';
+import { telaArvore } from './telas/arvore.js';
 import { telaAlbum, telaSegredo } from './telas/album.js';
 import { telaVestiario, telaArmaCaiu } from './telas/arsenal.js';
 import { telaMontariaCaiu } from './telas/montarias.js';
@@ -61,7 +62,7 @@ let modo = 'menu'; // menu | jogo | escolha | pausa | morrendo | fim
 let metasAntes = {}; // nível das metas quando a partida começou
 let novidade = null, corpoArma = 0; // joia única que acabou de encaixar: o aviso sai quando o jogo volta. corpoArma = o corpo da arma que ela já viu
 let tarefaVista = null; // a última tarefa que a tela anunciou
-let s = null, guardado = 0, relogioSalvar = 0, tMorte = 0, folga = 0;
+let s = null, guardado = 0, aprendido = 0, relogioSalvar = 0, tMorte = 0, folga = 0;
 
 const compraveis = () => Object.keys(LOJA).filter((k) => (save.loja[k] || 0) < LOJA[k].max && save.moedas >= custo(LOJA[k], save.loja[k] || 0)).length;
 const vibrar = (p) => { if (save.vibrar) try { navigator.vibrate?.(p); } catch { /* sem vibração */ } };
@@ -111,18 +112,18 @@ function entrarAto() { cena.cenario.ato(s.ato); hud.faixa(dadosFase(s).ato, `Ato
 function entrarFase() { const f = dadosFase(s); cena.cenario.trocar(f.id); cena.chefao.preparar(dadosChefe(s).id); clima('jogo', f.id); ambiente(f.id); hud.faixa(f.nome, `Mapa ${s.fase}`); }
 
 function jogar() {
-  ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = 0; folga = 0; corpoArma = 0; novidade = null; modo = 'jogo'; cena.arsenal.zerar(s);
+  ligarAudio(); metasAntes = niveisMetas(save); s = novaPartida({ save, fx, bonus: bonusMetas(save) }); guardado = aprendido = 0; folga = 0; corpoArma = 0; novidade = null; modo = 'jogo'; cena.arsenal.zerar(s);
   entrada.zerar(); entrada.ativo = true; mostrar(null); hud.ver(true); hud.comecar(s); entrarFase(); dizer('comeco');
   if (save.partidas === 0) hud.dica('Corra para a faixa da runa que você quer!');
 }
-function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.moedas - guardado); guardado = s.moedas; } salvar(); }
+function guardarMoedas() { if (s && s.moedas > guardado) { ganharMoedas(save, s.moedas - guardado); guardado = s.moedas; } if (s && s.saber > aprendido) { save.saber += s.saber - aprendido; aprendido = s.saber; } salvar(); }
 
 function encerrar() { // morreu ou desistiu
   const recorde = s.fase * 10 + s.ato > save.melhorFase * 10 + save.melhorAto && save.partidas > 0;
   const guardadas = guardarReliquias(save, s.doChefe); guardarMoedas();
   const metas = fecharPartida(save, s, metasAntes); salvar(); if (metas.length) tocar('item'); else if (guardadas.length) tocar('reliquia');
   entrada.ativo = false; hud.ver(false); modo = 'fim'; clima('menu'); ambiente('menu');
-  telaFim({ s, recorde, guardadas, metas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, menu: () => { s = null; ir('menu'); } });
+  telaFim({ s, recorde, guardadas, metas, compraveis, denovo: () => { tocar('toque'); jogar(); }, loja: () => { s = null; ir('loja'); }, habilidades: () => { s = null; ir('habilidades'); }, menu: () => { s = null; ir('menu'); } });
 }
 function pausar() {
   if (modo === 'pausa') { modo = 'jogo'; entrada.ativo = true; mostrar(null); return; }
@@ -170,7 +171,8 @@ function ir(onde) {
   if (onde === 'jogar') return jogar();
   modo = 'menu'; s = null; hud.ver(false); clima('menu'); ambiente('menu'); cena.cenario.trocar('catacumba');
   const voltar = () => ir('menu'), vestir = () => { trocarRoupa(); dizer('vestiu'); }, base = { save, salvar, som: tocar, voltar, mudou: vestir };
-  if (onde === 'loja') telaLoja({ ...base, jogar });
+  if (onde === 'habilidades') { modo = 'arvore'; telaArvore(base); } // a tela cobre tudo: a cena 3D descansa
+  else if (onde === 'loja') telaLoja({ ...base, jogar });
   else if (onde === 'rebirth') telaRebirth(base);
   else if (onde === 'metas') telaMetas(base);
   else if (onde === 'album') telaAlbum(base);
@@ -208,8 +210,8 @@ function quadro(agora) {
   } else if (modo === 'menu') { distrair(1, dt); }
   else if (modo === 'morrendo') { anda = dt * 0.4; if ((tMorte -= real) <= 0) encerrar(); }
   const parado = modo === 'pausa' || modo === 'escolha';
-  cena.desenhar(parado ? dt * 0.06 : modo === 'jogo' ? anda : dt, s, modo === 'menu');
-  if (!document.hidden) cena.regular(real);
+  if (modo !== 'arvore') cena.desenhar(parado ? dt * 0.06 : modo === 'jogo' ? anda : dt, s, modo === 'menu');
+  if (!document.hidden && modo !== 'arvore') cena.regular(real);
 }
 trocarRoupa(); aplicarSom(); ir('menu');
 requestAnimationFrame(quadro);

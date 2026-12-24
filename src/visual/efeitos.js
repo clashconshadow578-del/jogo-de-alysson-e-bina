@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { F } from './brilhos.js';
 import { GOLPES } from './golpes.js';
 import { SKILL_MONTARIA, caiuMontaria } from './montarias.js';
+import { SKILL_TALENTO } from './talentos.js';
 import { CARA, SKILL, SKILL_HEROI, PAUSA_ARMA } from './armas.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
@@ -59,6 +60,7 @@ export class Efeitos {
   freio(id, T) { if (this.t - (this.ultima[id] || 0) < T) return true; this.ultima[id] = this.t; }
   arma(id, x, z, ...a) { if (z > -48 && !(PAUSA_ARMA[id] && this.freio('arma ' + id, PAUSA_ARMA[id]))) SKILL[id](this, x, z, ...a); }
   heroi(id, x, z, ...a) { if (z > -48 && !(id === 'belladonna' && this.freio(id, 0.1))) SKILL_HEROI[id]?.(this, x, z, ...a); }
+  talento(id, x, z, ...a) { if (z > -48) SKILL_TALENTO[id](this, x, z, ...a); }
   montaria(id, x, z, ...a) { SKILL_MONTARIA[id](this, x, z, ...a); }
   montariaCaiu(id, x, z) { caiuMontaria(this, id, x, Math.max(z, -20)); }
   ergueCauda(x, z) { this.grande(F.gota, x, 3.2, z, 0.4, 1.6, '#9aff3c', 0.7, { rot: Math.PI }); this.grande(F.anel, x, 0.1, z, 1, 4, '#9aff3c', 0.6); }

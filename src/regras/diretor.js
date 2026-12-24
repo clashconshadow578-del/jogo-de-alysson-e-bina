@@ -35,7 +35,7 @@ export function diretor(s, dt) {
   } else if (s.modo === 'limpando') {
     s.pausaFase -= dt;
     if (atoDe(s).chefe) { if (s.pausaFase <= 0 || (s.n === 0 && s.pausaFase < 7)) entrarChefe(s); }
-    else { brotar(s, dt, CALMA.capanga); if (!temElite(s)) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.fx.atoVencido(s.ato); } }
+    else { brotar(s, dt, CALMA.capanga); if (!temElite(s)) { s.modo = 'vitoria'; s.pausaFase = 1.5; s.tn = 0; if (s.perigoAto1 < 0) s.perigoAto1 = s.perigo; curar(s, s.S.vida * 0.25); s.saber += s.fase; s.fx.atoVencido(s.ato); } }
   } else if (s.modo === 'vitoria') {
     if ((s.pausaFase -= dt) <= 0) {
       const mudou = s.ato >= ATOS.length; if (atoDe(s).loja) s.lojaPend = true; if (mudou) { s.fase++; s.ato = 1; s.fugas = s.nascidos = 0; s.pacto = semPreco(); recalcular(s); } else s.ato++;

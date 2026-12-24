@@ -7,10 +7,11 @@ import { ferir, CHEFE } from './dano.js';
 import { lugarDe } from './estados.js';
 import { recalcular } from './atributos.js';
 
-export const ARMA_W = 125, HEROI_W = 124, MONTA_W = 122; // de quem é o dano, na conta do fim da partida (ver ferir em dano.js)
+export const ARMA_W = 125, HEROI_W = 124, MONTA_W = 122, TAL_W = 121; // de quem é o dano, na conta do fim da partida (ver ferir em dano.js)
 export const baterArma = (s, i, tiros) => ferir(s, i, tiros * danoTiro(s), ARMA_W + 128, false);
 export const baterHeroi = (s, i, tiros) => ferir(s, i, tiros * danoTiro(s), HEROI_W + 128, false);
 export const baterMontaria = (s, i, tiros) => ferir(s, i, tiros * danoTiro(s), MONTA_W + 128, false);
+export const baterTalento = (s, i, tiros) => ferir(s, i, tiros * danoTiro(s), TAL_W + 128, false);
 export const atordoar = (s, i, t) => { if (i !== CHEFE) s.elento[i] = Math.max(s.elento[i], t); };
 
 // freio das skills que saem a cada acerto: com a arma a mil, não deixa virar mil balas
@@ -31,13 +32,13 @@ export function montar(s, id) { s.montaria = id; s.casco = s.relincho = s.olhos 
 
 // Todo monstro morto pode deixar uma montaria: um sorteio só, e cada uma ocupa o pedacinho dela
 export function sortearMontaria(s, x, z) {
-  let k = s.rng(); for (const id in MONTARIAS) if ((k -= MONTARIAS[id].chance) < 0) { s.montariasPend.push(id); s.fx.montariaCaiu(id, x, z); return id; }
+  let k = s.rng(); for (const id in MONTARIAS) if ((k -= MONTARIAS[id].chance * (1 + s.T.isca)) < 0) { s.montariasPend.push(id); s.fx.montariaCaiu(id, x, z); return id; }
   return null;
 }
 
 // O dono caiu: será que deixou um pedaço? De quem = id do chefão (ou escorpiao)
 export function sortearArma(s, deQuem) {
   const id = ARMA_DE[deQuem]; if (!id) return null; const azar = s.save.azar[id] || 0;
-  if (s.rng() >= chanceDaArma(azar, s.S.sorte)) { s.save.azar[id] = azar + 1; return null; }
+  if (s.rng() >= chanceDaArma(azar, s.S.sorte) * (1 + s.T.isca)) { s.save.azar[id] = azar + 1; return null; }
   s.save.azar[id] = 0; s.armasPend.push(id); return id;
 }

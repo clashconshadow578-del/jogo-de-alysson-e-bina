@@ -36,15 +36,16 @@ export function montarArma(s, R) {
     eco: R.eco, ecoT: r.eco?.joia ? 0.45 : 0.9, tam: (1 + 1.1 * Math.log(1 + R.tam) + Math.min(0.6, (flat - ARMA.dano) * 0.012)) * S.tam * (w.tam || 1), balao: !!r.balao, cresce: !!r.balao?.joia,
     boca: Math.min(2.4, R.boca), ruido: R.ruido + (w.ruido || 0), sorte: !!r.soluco?.joia, rolo: !!r.trambolho?.joia, corpo: Math.min(0.6, R.corpo),
   };
-  s.A.vel = (HEROINAS[s.heroina].vel || 1) * (s.montaria ? passoDaMontaria(s.montaria, s.save.montarias[s.montaria]) : 1) * (1 + Math.min(1, R.vel)) / Math.max(0.6, 1 + ARMA.andaPeso * (s.A.freio - 1));
+  s.A.vel = (HEROINAS[s.heroina].vel || 1) * (s.montaria ? passoDaMontaria(s.montaria, s.save.montarias[s.montaria]) : 1) * (1 + s.T.vel) * (1 + Math.min(1, R.vel)) / Math.max(0.6, 1 + ARMA.andaPeso * (s.A.freio - 1));
 }
 
 export function multHeroi(s) {
   const falta = 1 - Math.max(0, Math.min(1, s.vida / s.S.vida));
-  return s.S.dano * (1 + s.cresce.dano) * (s.runas.fermento?.joia ? 1.2 ** Math.max(0, Math.log2(s.S.vida / 100)) : 1) * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
+  return s.S.dano * vezes(s, s.modForca, 'forca') * (1 + s.cresce.dano) * (s.runas.fermento?.joia ? 1.2 ** Math.max(0, Math.log2(s.S.vida / 100)) : 1) * (s.reliquias.pimenta ? 1 + 0.9 * falta : 1) * (s.trecos.balanca ? 1 + Math.min(0.6, s.cristais / (400 * carestia(s.fase)) * s.trecos.balanca) : 1);
 }
 // cadência que não vem das runas: loja, itens, especial, açúcar
-export const multCad = (s) => s.S.cad * (s.refrao > 0 ? 1.3 : 1) * (s.tarefa?.dentro ? 1.25 : 1) * (s.embalo ? 1 + s.embalo * s.embaloF : 1) * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
+const vezes = (s, l, k) => { let m = 1; for (const x of l) m *= x[k](s); return m; }; // poderes da árvore que mudam a força e o ritmo na hora
+export const multCad = (s) => s.S.cad * vezes(s, s.modRitmo, 'ritmo') * (s.refrao > 0 ? 1.3 : 1) * (s.tarefa?.dentro ? 1.25 : 1) * (s.embalo ? 1 + s.embalo * s.embaloF : 1) * (s.ultAtivo > 0 ? BENCAOS[s.bencao].cadencia || 1 : 1) * (1 + (s.acucar || 0) * (s.acucarF || 0));
 const cheia = (s) => s.vida >= s.S.vida * 0.98;
 
 // dano de um tiro agora
