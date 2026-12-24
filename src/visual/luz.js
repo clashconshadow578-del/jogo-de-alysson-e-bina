@@ -18,6 +18,7 @@ export const U = {
   uSolDir: { value: new THREE.Vector3(0.25, 0.8, 0.55).normalize() }, // para que lado fica o sol (ou a lua)
   uSolK: { value: new THREE.Vector4(0, 0, 0, 1) }, // quanto a sombra anda para x e para z a cada metro de altura, a força dela (0 = desligada) e a maciez
   uMapa: { value: null }, uPonto: { value: new THREE.Vector2(1 / 1024, 1 / 2048) }, uLuzMat: { value: new THREE.Matrix4() }, uContato: { value: 1 }, // o mapa de sombras: ver sombras.js
+  uVidroLuz: { value: [0, 1, 2].map(() => new THREE.Color('#ffffff')) }, // cores que o vidro das janelas joga no chão
   uCena: { value: new THREE.Vector2() }, // força do luar que entra pelas grades da masmorra, e das nuvens que passam nos mapas abertos
 };
 
@@ -40,7 +41,7 @@ export const FRAG_COMUM = /* glsl */`
   uniform float uFim;
   uniform vec4 uLuz[${MAX_LUZ}], uSolK;
   uniform vec3 uLuzCor[${MAX_LUZ}];
-  uniform vec2 uCena, uPonto;
+  uniform vec2 uCena, uPonto; uniform vec3 uVidroLuz[3];
   uniform highp sampler2DShadow uMapa;
   varying vec3 vMundo;
   // o material diz como ele é antes de chamar iluminar: aspereza (0 = espelho), força do reflexo e quanto está encoberto. O reflexo sai em gReflexo
@@ -57,11 +58,13 @@ export const FRAG_COMUM = /* glsl */`
     s += 0.5 * (texture(uMapa, vec3(u + e, d)) + texture(uMapa, vec3(u - e, d)) + texture(uMapa, vec3(u + vec2(e.x, -e.y), d)) + texture(uMapa, vec3(u + vec2(-e.x, e.y), d)));
     return mix(1.0, s * 0.125, uSolK.z * smoothstep(0.0, 0.14, u.y));
   }
-  // o luar que entra pela grade das janelas da masmorra: um retalho de luz a cada 12 metros, de um lado e do outro
-  float janela(vec3 p) {
-    vec2 u = vec2(p.x - p.y * uSolK.x, p.z - p.y * uSolK.y - uRol); float k = floor(u.y / ${PASSO_TOCHA.toFixed(1)} + 0.5); u.y -= k * ${PASSO_TOCHA.toFixed(1)}; u.x -= (mod(k, 2.0) - 0.5) * 4.4;
-    vec2 q = abs(u), m = smoothstep(vec2(1.45, 2.3), vec2(1.15, 1.9), q); float g = smoothstep(0.03, 0.13, abs(q.x - 0.5)) * smoothstep(0.03, 0.15, q.y) * smoothstep(0.03, 0.13, abs(q.y - 1.05));
-    return m.x * m.y * (0.18 + 0.82 * g);
+  // a luz que entra pelas janelas da masmorra: um retalho a cada 12 metros. Do lado esquerdo ela passa pelo vidro e chega colorida; do direito é luar
+  vec3 janela(vec3 p) {
+    vec2 u = vec2(p.x - p.y * uSolK.x, p.z - p.y * uSolK.y - uRol); float k = floor((u.y + 1.7) / ${PASSO_TOCHA.toFixed(1)}), t = mod(k * 3.0, 5.0); if (t > 0.5 && t < 1.5) return vec3(0.0);
+    bool esq = t < 0.5 || (t > 2.5 && t < 3.5); u.y -= k * ${PASSO_TOCHA.toFixed(1)} + 4.3; u.x += esq ? 2.3 : -2.3;
+    vec2 q = abs(u), m = smoothstep(vec2(1.45, 2.3), vec2(1.15, 1.9), q); float g = smoothstep(0.03, 0.13, abs(q.x - 0.5)) * smoothstep(0.03, 0.15, q.y) * smoothstep(0.03, 0.13, abs(q.y - 1.05)); vec3 c = vec3(1.0);
+    if (esq) { float v = fract(sin(dot(floor(vec2(u.x + 0.5, u.y / 1.05)) + k, vec2(12.99, 78.23))) * 43758.5); c = (v < 0.4 ? uVidroLuz[0] : v < 0.72 ? uVidroLuz[1] : uVidroLuz[2]) * 1.35; }
+    return c * m.x * m.y * (0.18 + 0.82 * g);
   }
   // o brilho que uma luz deixa numa superfície: miúdo e forte no molhado, largo e fraco no áspero
   float lustro(vec3 n, vec3 l) {
@@ -73,7 +76,7 @@ export const FRAG_COMUM = /* glsl */`
     vec3 l = uAmb * (uCena.x > 0.0 ? 0.72 + 0.42 * n.y : 0.50 + 0.30 * n.y) * gAberto, re = vec3(0.0);
     // sol, lua ou luar das janelas: a única luz que faz sombra
     float s = solAqui(p, n), nl = max(dot(n, uSolDir), 0.0); vec3 sol = uSol * s;
-    if (uCena.x > 0.0) sol *= 1.25 + janela(p) * uCena.x;
+    if (uCena.x > 0.0) sol *= 1.25 + janela(p) * uCena.x * (p.y < 0.06 ? 1.0 : 0.14); // quem passa pelo feixe clareia só um pouco, senão estoura
     if (uCena.y > 0.0) sol *= 1.0 - uCena.y * (0.5 + 0.5 * sin(p.x * 0.13 + (p.z - uRol) * 0.052 + uTempo * 0.17)) * (0.5 + 0.5 * sin((p.z - uRol) * 0.0785 - p.x * 0.05 - uTempo * 0.11));
     l += sol * nl; re += sol * lustro(n, uSolDir);
     // tochas: a mais próxima de cada lado

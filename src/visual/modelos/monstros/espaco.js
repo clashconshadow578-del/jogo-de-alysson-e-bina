@@ -1,0 +1,54 @@
+// Monstros do Vazio Estrelado. A chave é o id usado em conteudo/inimigos.
+import { bola, cipo, cone, massa, pano, rosca, tubo, METAL, PANO, PELE, ROCHA } from '../../construtor.js';
+import { P } from '../../lote.js';
+import { abs, braco, cab, cos, DEITA, hypot, max, membro, mola, PI, roda, sin, sorte } from './partes.js';
+
+// invasor: cabeção com veias, olhos de vidro negro, traje costurado e uma pistola de raios
+function alien(m) {
+  const c = '#7fc46a', e = '#3f7a3c', r = '#2c3458', l2 = '#5cf0ff', h = cab(1.14, 0), veia = { ...h, brilho: 0.45 };
+  m.poe(massa(20, (x, y, z) => { const t = y > 0 ? 1 + y * 0.12 : 1 + y * 0.36; return [x * 0.42 * t, y * 0.41 + (y > 0 ? 0.04 : -0.03), z * 0.4 * t - (y > 0 ? 0.06 * y : 0) + (y < 0 ? 0.05 : 0)]; }), c, [0, 1.55, 0], { ...h, pinta: (x, y) => 0.68 + (y - 1.1) * 0.42 });
+  for (const pts of [[[0.08, 1.95, 0.14], [0.17, 1.86, 0.24], [0.13, 1.76, 0.33]], [[-0.1, 1.98, 0.08], [-0.2, 1.86, 0.2], [-0.3, 1.78, 0.19]], [[0.32, 1.78, -0.12], [0.36, 1.66, 0.02], [0.35, 1.52, 0.08]], [[-0.2, 1.92, -0.16], [-0.3, 1.78, -0.18], [-0.36, 1.6, -0.12]], [[0.04, 2.0, -0.1], [0.14, 1.9, -0.26], [0.1, 1.72, -0.38]]]) m.poe(cipo(pts, [0.004, 0.018, 0.004], 8, 4), '#c8ff7a', [0, 0, 0], veia);
+  m.par((l) => {
+    const o = { r: [0.12, l * 0.42, l * 0.5], ...h }; m.poe(massa(14, (x, y, z) => [x * 0.135, y * 0.19, z * 0.075]), e, [l * 0.175, 1.5, 0.285], o); m.poe(massa(14, (x, y, z) => [x * 0.115, y * 0.168, z * 0.09]), '#07060f', [l * 0.178, 1.5, 0.3], o); m.poe(massa(7, (x, y, z) => [x * 0.03, y * 0.05, z * 0.015]), '#e8fbff', [l * 0.15, 1.58, 0.388], { brilho: 1.2, ...o }); m.poe(massa(6, (x, y, z) => [x * 0.06, y * 0.016, z * 0.012]), '#7a4aff', [l * 0.2, 1.42, 0.38], { brilho: 0.9, ...o });
+    m.poe(massa(5, (x, y, z) => [x * 0.01, y * 0.022, z * 0.012]), '#16240f', [l * 0.025, 1.36, 0.365], h);
+    const an = mola(l * 0.14, 1.9, 0); m.poe(cipo([[l * 0.14, 1.88, 0], [l * 0.24, 2.06, 0.02], [l * 0.22, 2.22, 0.1], [l * 0.32, 2.34, 0.16]], [0.03, 0.02, 0.018, 0.014], 9, 5), e, [0, 0, 0], an); m.poe(bola(0.062, 9), '#ff5af0', [l * 0.33, 2.37, 0.17], { brilho: 1.5, ...an });
+    const k = membro(m, l, { x: 0.13, H: 0.52, r: [0.105, 0.075, 0.08], cor: r, sombra: '#1a2038', q: 8, tipo: PANO }); m.poe(massa(10, (x, y, z) => [x * 0.1, y * 0.07, z * 0.17]), '#8a94b8', [l * 0.13, 0.055, 0.06], { ...k, tipo: METAL }); m.poe(rosca(0.082, 0.018, 12), l2, [l * 0.13, 0.13, 0.0], { r: DEITA, brilho: 1, ...k });
+    const b = braco(l, 0.2, 1.0), M = l > 0 ? [0.38, 0.92, 0.42] : [-0.46, 0.7, 0.28]; m.poe(massa(9, (x, y, z) => [x * 0.1, y * 0.085, z * 0.1]), '#8a94b8', [l * 0.22, 1.02, 0], { tipo: METAL }); m.poe(cipo([[l * 0.2, 1.0, 0], [l * 0.38, 0.8, 0.04], M], [0.062, 0.05, 0.045], 8, 7), r, [0, 0, 0], { ...b, tipo: PANO }); m.poe(rosca(0.052, 0.016, 10), l2, [M[0], M[1], M[2] - 0.05], { brilho: 1, ...b }); m.poe(massa(7, (x, y, z) => [x * 0.05, y * 0.045, z * 0.06]), c, M, b);
+    for (let i = 0; i < 3; i++) { const d = (i - 1) * 0.04; m.poe(cipo([[M[0] + d, M[1], M[2] + 0.04], [M[0] + d * 1.8, M[1] - 0.01, M[2] + 0.13], [M[0] + d * 1.6, M[1] - 0.06, M[2] + 0.19]], [0.019, 0.015, 0.02], 5, 5), c, [0, 0, 0], b); }
+  });
+  m.poe(cipo([[-0.09, 1.245, 0.33], [0, 1.262, 0.35], [0.09, 1.245, 0.33]], [0.004, 0.016, 0.004], 6, 4), '#16240f', [0, 0, 0], h); m.poe(cipo([[0, 1.0, 0], [0, 1.2, 0.02]], [0.085, 0.09], 3, 9), c);
+  m.poe(massa(16, (x, y, z) => [x * (0.2 + 0.05 * y), y * 0.32, z * 0.155]), r, [0, 0.78, 0], { tipo: PANO }); m.poe(rosca(0.135, 0.035, 18), '#aab4d8', [0, 1.05, 0], { r: DEITA, tipo: METAL }); m.poe(rosca(0.17, 0.03, 18), '#8a94b8', [0, 0.58, 0], { r: DEITA, e: [1, 0.85, 1], tipo: METAL });
+  m.poe(massa(10, (x, y, z) => [x * 0.085, y * 0.085, z * 0.04]), '#aab4d8', [0, 0.86, 0.15], { tipo: METAL }); m.poe(bola(0.05, 9), l2, [0, 0.86, 0.17], { brilho: 1.5 }); m.par((l) => m.poe(cipo([[l * 0.06, 0.84, 0.16], [l * 0.17, 0.76, 0.12], [l * 0.16, 0.62, 0.1]], [0.014, 0.014, 0.014], 7, 5), l2, [0, 0, 0], { brilho: 0.8 }));
+  m.poe(massa(9, (x, y, z) => [x * 0.15, y * 0.19, z * 0.09]), '#6a7498', [0, 0.84, -0.18], { tipo: METAL }); m.par((l) => m.poe(tubo(0.045, 0.05, 0.3, 9), '#aab4d8', [l * 0.09, 0.84, -0.25], { tipo: METAL })); // mochila
+  const g = braco(1, 0.2, 1.0), G = [0.38, 0.99, 0.5]; m.poe(massa(10, (x, y, z) => [x * 0.06, y * 0.07, z * 0.15]), '#d8dff4', G, { ...g, tipo: METAL }); m.poe(tubo(0.026, 0.034, 0.24, 9), '#8a94b8', [G[0], G[1] + 0.01, G[2] + 0.22], { r: DEITA, ...g, tipo: METAL }); for (let i = 0; i < 3; i++) m.poe(rosca(0.062 - i * 0.012, 0.013, 12), '#ff5af0', [G[0], G[1] + 0.01, G[2] + 0.16 + i * 0.065], { brilho: 1.1, ...g }); m.poe(bola(0.038, 8), '#ffb0f8', [G[0], G[1] + 0.01, G[2] + 0.36], { brilho: 1.8, ...g });
+}
+
+// disco voador: casco em anéis, luzes que giram, piloto na cúpula e garras de puxar gente
+function disco(m) {
+  const a = '#8a94bc', b = '#5a6288', g = { parte: P.gira, junta: [0, 1.4, 0] }; m.de(METAL);
+  m.poe(massa(30, (x, y, z) => { const r = hypot(x, z), k = y > 0 ? 0.24 * (1 - r ** 3) + 0.03 : -0.17 * (1 - r ** 4) - 0.03; return [x * 0.86, k, z * 0.86]; }), a, [0, 1.4, 0], { pinta: (x, y, z) => { const r = hypot(x, z); return (sin(Math.atan2(x, z) * 12) > 0.94 || abs(r - 0.55) < 0.025 ? 0.45 : 1) * (y > 1.4 ? 1.08 : 0.75); } });
+  m.poe(rosca(0.85, 0.05, 32), '#c8d0ec', [0, 1.4, 0], { r: DEITA }); m.poe(rosca(0.42, 0.045, 24), b, [0, 1.6, 0], { r: DEITA }); m.poe(rosca(0.5, 0.05, 24), b, [0, 1.24, 0], { r: DEITA }); m.poe(tubo(0.4, 0.26, 0.16, 18), b, [0, 1.18, 0]);
+  roda(12, (x, z, i) => { m.poe(massa(7, (p, q, w) => [p * 0.062, q * 0.045, w * 0.062]), ['#ffe14d', '#ff5af0', '#5cf0ff'][i % 3], [x * 0.7, 1.505, z * 0.7], { brilho: 1.5, tipo: PELE, ...g }); m.poe(rosca(0.066, 0.014, 9), '#3a4060', [x * 0.7, 1.49, z * 0.7], { r: DEITA, ...g }); });
+  roda(4, (x, z) => { m.poe(cipo([[x * 0.5, 1.26, z * 0.5], [x * 0.8, 1.08, z * 0.8], [x * 0.72, 0.84, z * 0.72], [x * 0.56, 0.72, z * 0.56]], [0.05, 0.04, 0.034, 0.008], 10, 7), '#c8d0ec', [0, 0, 0], mola(x * 0.5, 1.26, z * 0.5)); m.poe(bola(0.05, 7), b, [x * 0.8, 1.08, z * 0.8], mola(x * 0.5, 1.26, z * 0.5)); }); // garras
+  m.poe(tubo(0.24, 0.24, 0.05, 18), '#ff9af8', [0, 1.09, 0], { brilho: 1.4, tipo: PELE }); m.poe(tubo(0.17, 0.5, 0.86, 18), '#ff9af8', [0, 0.64, 0], { brilho: 0.75, tipo: PELE, pinta: (x, y) => 0.2 + max(0, y - 0.2) * 0.75 });
+  // piloto, com o vidro da cúpula marcado só pela armação e pelo reflexo
+  const h = cab(1.62), v = { ...h, tipo: PELE }; m.poe(massa(15, (x, y, z) => [x * 0.22 * (1 + y * 0.16), y * 0.2, z * 0.2]), '#7fc46a', [0, 1.84, 0], v); m.par((l) => { m.poe(massa(10, (x, y, z) => [x * 0.066, y * 0.09, z * 0.045]), '#07060f', [l * 0.09, 1.82, 0.165], { r: [0, l * 0.4, l * 0.5], ...v }); m.poe(bola(0.014, 5), '#ffffff', [l * 0.075, 1.86, 0.215], { brilho: 1.4, ...v }); m.poe(cipo([[l * 0.03, 1.9, 0.2], [l * 0.17, 1.98, 0.13]], [0.014, 0.02], 3, 5), '#3f7a3c', [0, 0, 0], v); });
+  m.poe(cipo([[-0.06, 1.72, 0.18], [0, 1.735, 0.195], [0.06, 1.72, 0.18]], [0.005, 0.014, 0.005], 5, 4), '#16240f', [0, 0, 0], v); m.poe(tubo(0.12, 0.2, 0.12, 12), '#2c3458', [0, 1.62, 0], v);
+  for (let i = 0; i < 3; i++) m.poe(rosca(0.385, 0.017, 20, PI), '#c8d0ec', [0, 1.6, 0], { r: [0, 0.52 + i * PI / 3, 0], e: [1, 1.22, 1] }); m.poe(pano([0, 1, 2].map((i) => [0, 1, 2, 3].map((k) => { const t = 0.5 + k * 0.25, w = -1.0 + i * 0.13; return [sin(w) * 0.385 * cos(t * 1.0), 1.6 + sin(t) * 0.44, cos(w) * 0.385 * cos(t * 1.0)]; }))), '#bff6ff', [0, 0, 0], { brilho: 1.1, tipo: PELE });
+  m.poe(cipo([[0, 2.06, 0], [0.02, 2.2, 0], [0, 2.32, 0]], [0.03, 0.014, 0.012], 5, 6), '#c8d0ec', [0, 0, 0], mola(0, 2.06, 0)); m.poe(bola(0.055, 9), '#ff3f5c', [0, 2.35, 0], { brilho: 1.8, tipo: PELE, ...mola(0, 2.06, 0) });
+}
+
+// meteoro vivo: crosta rachada com lava por dentro e um rastro de fogo
+function meteoro(m) {
+  const j = { parte: P.pernaE, junta: [0, 0.85, 0] }, f = { ...j, tipo: ROCHA }, duro = (x, y, z) => 1 + 0.13 * sin(x * 5 + 1) * sin(y * 4.4) + 0.09 * sin(z * 7 + x * 3) + 0.05 * sin(y * 13 + z * 9);
+  m.poe(massa(22, (x, y, z) => { const k = 0.6 * duro(x, y, z), b = z > 0.3 && y < -0.05 && y > -0.62 && abs(x) < 0.62 ? 0.86 : 1; return [x * k, y * k, z * k * b]; }), '#4a2e3a', [0, 0.85, 0], { ...f, pinta: (x, y, z) => 0.7 + 0.45 * (sin(x * 11 + y * 7) * sin(z * 9 + 1) > 0 ? 1 : 0) });
+  for (let i = 0; i < 15; i++) { const y = 1 - (i + 0.5) / 7.5, a = i * 2.4, q = Math.sqrt(1 - y * y), z = cos(a) * q, t = 0.13 + sorte(i) * 0.12; if (z > 0.35 && y > -0.75 && y < 0.55) continue; m.poe(massa(7, (u, v, w) => { const k = t * (1 + 0.22 * sin(u * 7 + i) * sin(v * 6)); return [Math.sign(u) * abs(u) ** 0.7 * k, Math.sign(v) * abs(v) ** 0.7 * k, w * k]; }), i % 2 ? '#5c3a44' : '#33202c', [sin(a) * q * 0.56, 0.85 + y * 0.56, z * 0.56], f); } // placas
+  const racha = (pts, r = 0.03) => m.poe(cipo(pts.map(([x, y, z]) => { const l = hypot(x, y, z), k = 0.605 * duro(x / l, y / l, z / l) / l; return [x * k, 0.85 + y * k, z * k]; }), pts.map((_, i) => (i && i < pts.length - 1 ? r : 0.006)), 12, 5), '#ff7a1c', [0, 0, 0], { brilho: 1.5, ...j });
+  racha([[-0.1, 0.9, 0.3], [0.05, 0.7, 0.6], [-0.06, 0.5, 0.8], [0.03, 0.32, 0.95]]); racha([[0.9, 0.35, 0.2], [0.75, 0.2, 0.6], [0.8, -0.1, 0.62], [0.6, -0.5, 0.6]]); racha([[-0.9, 0.3, 0.1], [-0.82, 0.0, 0.5], [-0.75, -0.3, 0.55], [-0.5, -0.75, 0.4]]); racha([[0.5, 0.8, -0.2], [0.1, 0.75, -0.6], [-0.3, 0.5, -0.8], [-0.6, 0.0, -0.8]]); racha([[0.7, -0.3, -0.6], [0.2, -0.2, -0.95], [-0.2, -0.6, -0.75]]);
+  m.poe(massa(14, (x, y, z) => [x * 0.31, y * 0.14 - x * x * 0.08 + 0.05, z * 0.12]), '#ffb02e', [0, 0.62, 0.44], { brilho: 1.4, ...j }); for (let i = 0; i < 7; i++) { const d = i / 3 - 1; for (const v of [1, -1]) m.poe(cone(0.05, 0.13 + sorte(i + v * 5) * 0.06, 4), '#2a1822', [d * 0.27, 0.63 + v * 0.095 - d * d * 0.03, 0.56 - d * d * 0.08], { r: [v > 0 ? PI : 0, i, 0], ...f }); } // boca de lava
+  m.par((l) => { m.poe(massa(10, (x, y, z) => [x * 0.125, y * 0.09, z * 0.07]), '#170a10', [l * 0.21, 0.98, 0.5], { r: [0, 0, l * 0.35], ...j }); m.poe(bola(0.062, 9), '#fff0a0', [l * 0.2, 0.97, 0.545], { brilho: 1.9, ...j }); m.poe(bola(0.028, 6), '#a01808', [l * 0.195, 0.965, 0.6], j); m.poe(cipo([[l * 0.05, 1.03, 0.6], [l * 0.22, 1.11, 0.58], [l * 0.4, 1.23, 0.42]], [0.05, 0.075, 0.03], 7, 6), '#33202c', [0, 0, 0], f); });
+  for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.12 + (i % 4) * 0.12, g = 0.75 + sorte(i) * 0.85, x = sin(a) * r, y = 0.9 + cos(a) * r, o = { parte: P.mola, junta: [0, 0.85, -0.3] }; m.poe(cipo([[x, y, -0.32], [x * 1.25, y + 0.05, -0.36 - g * 0.4], [x * 0.9, y + 0.16, -0.36 - g]], [0.17 - r * 0.12, 0.115, 0.004], 8, 7), ['#ff5a14', '#ff9a1f', '#ffe06a'][i % 3], [0, 0, 0], { brilho: 1.2, ...o }); }
+}
+
+export const ESPACO = { alien, disco, meteoro };
+export const CABECA_ESPACO = { alien: [1.58, 0, 0.42], disco: [1.86, 0, 0.36], meteoro: [1.08, 0, 0.55] };

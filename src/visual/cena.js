@@ -56,9 +56,10 @@ export class Cena {
     this.cenario = new Cenario(c); this.cenario.lente = true;
     const L = (this.L = {});
     L.sombra = new Brilhos(c, 1700, true, 1); L.chao = new Brilhos(c, 400, false, 2); L.brilhos = new Brilhos(c, 5200, false, 6);
-    L.inimigos = INIMIGOS.map((d) => bicho(MODELOS_INIMIGOS[d.id](), MAX_INI));
+    const perto = INIMIGOS.map((d) => MODELOS_INIMIGOS[d.id](0.8)); L.inimigos = perto.map((g) => bicho(g, MAX_INI));
+    L.longe = INIMIGOS.map((d) => bicho(MODELOS_INIMIGOS[d.id](0.35), MAX_INI)); // o mesmo monstro com menos triângulos, para quem ainda está lá no fundo
     L.inimigos.forEach((l, k) => { l.g.computeBoundingBox(); ALTO[k] = l.g.boundingBox.max.y + 0.28; });
-    L.gas = {}; INIMIGOS.forEach((d, k) => { if (d.passa) L.gas[k] = new Lote(c, MODELOS_INIMIGOS[d.id](), material({ alfa: 0.22, quica: true }), 400, 4); }); // versão transparente
+    L.gas = {}; INIMIGOS.forEach((d, k) => { if (d.passa) L.gas[k] = new Lote(c, perto[k], material({ alfa: 0.22, quica: true, anda: perto[k].userData.anda }), 400, 4); }); // versão transparente
     L.mut = MUTACOES.map((d) => new Lote(c, MODELOS_MUTACOES[d.id](), mq, 700));
     L.mimos = Object.fromEntries(Object.keys(MIMOS).map((k) => [k, new Lote(c, MODELOS_MIMOS[k](), mq, 4)]));
     L.arco = new Lote(c, O.arco(), m, 16); L.painel = new Lote(c, O.painel(), material({ alfa: 0.4 }), 16, 5);
@@ -68,7 +69,7 @@ export class Cena {
     L.serra = new Lote(c, O.serra(), m, 24); L.caco = new Lote(c, O.caco(), m, 500).semSombra();
     L.letras = new Letras(c, 1400, fonte);
     this.fx = new Efeitos();
-    this.lotes = [L.sombra, L.chao, L.brilhos, ...L.inimigos, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, ...Object.keys(MODELOS_TAREFAS).map((k) => L[k]), L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
+    this.lotes = [L.sombra, L.chao, L.brilhos, ...L.inimigos, ...L.longe, ...Object.values(L.gas), ...L.mut, ...Object.values(L.mimos), L.arco, L.painel, L.pino, L.bau, L.barricada, L.barril, L.idolo, ...Object.keys(MODELOS_TAREFAS).map((k) => L[k]), L.moeda, L.escuro, L.peixinho, L.serra, L.caco, L.letras];
     this.arsenal = new Arsenal(c, this.lotes); this.chefao = new Chefao(c, this.lotes); this.luta = 0; this.chefao.pronto = () => this.r.compileAsync?.(this.cena, this.cam).catch(() => {});
     this.fx.boca = this.arsenal.boca; this.mPeca = material({ quica: true, dois: true, heroi: true }); this.mAsa = material({ alfa: 0.55, heroi: true }); this.passo = 0; this.corre = 0; this.tomba = 0; this.po = []; this.pecas = {}; this.roupa = []; this.vestir({ itens: {}, equip: {} });
     this.t = 0; this.rol = 0; this.menu = 1; this.leu = [];
@@ -193,7 +194,7 @@ export class Cena {
 
   monstros(L, s) {
     let vistos = 0; for (let i = 0; i < s.n; i++) if (s.ehp[i] > 0 && s.ez[i] > PERTO) vistos++;
-    const pula = Math.ceil(vistos / NUMEROS), brasa = s.runas.brasa, tt = this.t;
+    const troca = this.nivelLuz < 1 ? 9 : vistos > 45 ? -5 : -12, pula = Math.ceil(vistos / NUMEROS), brasa = s.runas.brasa, tt = this.t;
     for (let i = 0; i < s.n; i++) {
       if (s.ehp[i] <= 0) continue;
       const k = s.etipo[i], el = s.eelite[i], e = s.eesc[i], y = s.ey[i], z = s.ez[i], x = s.ex[i], mut = s.emut[i], fase = s.efase[i] * 1.4, alt = 1 - s.eflash[i] * 0.09;
@@ -206,7 +207,7 @@ export class Cena {
         this.efeito(L, d.id, x, y, z, e, i);
       }
       const d = INIMIGOS[k], gas = d.passa?.(s, i); if (d.id === 'gargula' && s.ecd[i] < 99) { r *= 0.55; g *= 0.55; b *= 0.6; } // dormindo: pedra escura
-      (gas ? L.gas[k] : L.inimigos[k]).poe(x, y, z, e, 0, fase, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, r, g, b, alt);
+      (gas ? L.gas[k] : z < troca && !el ? L.longe[k] : L.inimigos[k]).poe(x, y, z, e, 0, fase, s.eflash[i] * (el ? 0.3 : 1), s.elento[i] > 0 ? 1 : 0, r, g, b, alt);
       this.marca(L, s, i, d.id, x, y, z, e);
       if (z > -46) L.sombra.poe(F.risco, x, 0.025, z, s.er[i] * 3.1, 0, 1, 0.6, 0, 0, 0);
       if (s.ecasca[i] && !mut) L.brilhos.poe(F.bolha, x, y + 0.75 * e, z, s.er[i] * 3.4, 0, 1, 0.55, 0.55, 0.95, 1);

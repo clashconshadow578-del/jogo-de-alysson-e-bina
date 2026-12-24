@@ -2,8 +2,6 @@
 // Tudo é desenhado para uma cabeça de raio 1 no centro; a cena encaixa no tamanho de cada monstro.
 import { Modelo, bola, caixa, cone, cristal, tubo, pedra } from '../construtor.js';
 import { P } from '../lote.js';
-import { CABECA_VISITANTES } from './visitantes.js';
-import { CABECA_MORADORES } from './moradores.js';
 
 const MOLA = { parte: P.mola, junta: [0, 0.6, 0] };
 
@@ -44,5 +42,4 @@ function berrante(m) { // corneta de chifre e bandeirinha
 export const MODELOS_MUTACOES = Object.fromEntries(Object.entries({ gigante, turbo, casca, cuspidor, regenera, dupla, brabo, dourado, berrante }).map(([k, fn]) => [k, () => { const m = new Modelo(); fn(m); return m.geo(); }]));
 // tinta que o corpo do monstro ganha
 export const TINTA = { gigante: [1.3, 0.78, 0.7], turbo: [1.3, 1.2, 0.55], casca: [0.75, 0.88, 1.15], cuspidor: [1.1, 0.6, 1.35], regenera: [0.6, 1.3, 0.6], dupla: [1.15, 1, 0.85], brabo: [1.5, 0.5, 0.48], dourado: [1.6, 1.25, 0.45], berrante: [1.3, 0.95, 0.7] };
-// onde fica a cabeça de cada monstro: altura, distância para a frente, raio
-export const CABECA = { esqueleto: [1.62, 0, 0.29], rato: [0.55, 0.42, 0.25], ogro: [2.02, 0.14, 0.36], cultista: [1.5, -0.03, 0.31], slime: [0.45, 0, 0.42], morcego: [1.4, 0, 0.26], ...CABECA_VISITANTES, ...CABECA_MORADORES };
+export { CABECA } from './monstros/index.js';

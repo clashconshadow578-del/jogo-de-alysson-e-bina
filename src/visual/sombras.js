@@ -14,7 +14,7 @@ export class Sombras {
     this.liga = n > 0; const [w, h] = n > 1 ? [1024, 2048] : n ? [512, 1024] : [4, 4]; this.rt?.dispose(); this.rt?.depthTexture.dispose();
     const d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     this.rt = new THREE.WebGLRenderTarget(w, h, { depthTexture: d, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    U.uMapa.value = d; U.uPonto.value.set(1 / w, 1 / h); U.uSolK.value.w = n > 1 ? 1.7 : 1.1; U.uContato.value = this.liga ? 0.55 : 1;
+    this.r.initRenderTarget(this.rt); U.uMapa.value = d; U.uPonto.value.set(1 / w, 1 / h); U.uSolK.value.w = n > 1 ? 1.7 : 1.1; U.uContato.value = this.liga ? 0.55 : 1;
   }
   desenhar() {
     const d = U.uSolDir.value, k = U.uSolK.value, m = Math.max(1, Math.hypot(d.x, d.z) / d.y / LIMITE); k.x = d.x / d.y / m; k.y = d.z / d.y / m; k.z = this.liga ? 0.92 : 0;

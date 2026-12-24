@@ -4,13 +4,9 @@
 //   lados = enfeites: [modelo, de quantos em quantos metros, x mínimo, x máximo, tamanho mínimo, tamanho máximo, chance, op]
 //   clima = desenha o que voa no ar. hash(i) devolve sempre o mesmo número de 0 a 1.
 import { F } from '../brilhos.js';
+import { fr, hash, solto } from './acaso.js';
 
-const { sin, cos, floor } = Math;
-export const hash = (i) => { const v = sin(i * 91.7 + 1.3) * 43758.5; return v - floor(v); };
-const fr = (v) => v - floor(v);
-// pontinho i num volume em volta da pista que rola junto com o chão: devolve [x, z]
-const solto = (i, rol, larg = 26, comp = 46) => [(hash(i) - 0.5) * larg, fr(hash(i + 500) + rol / comp) * comp - comp + 6];
-
+const { sin, cos } = Math;
 export const MUNDOS = {
   praia: {
     chao: /* glsl */`

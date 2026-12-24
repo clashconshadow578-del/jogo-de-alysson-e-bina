@@ -30,6 +30,7 @@ export class Feixes {
   // forca = quanto aparece; alto = de onde desce; largo = grossura
   desenhar(rol, forca, alto, largo) {
     this.mesh.visible = forca > 0.01; if (!this.mesh.visible) return; this.u.uForca.value = forca; this.u.uAlto.value = alto; this.u.uLargo.value = largo;
-    const k0 = Math.floor((8 - rol) / PASSO_TOCHA), a = this.a.array; for (let i = 0; i < N; i++) { const k = k0 - i, j = i * 4, par = ((k % 2) + 2) % 2; a[j] = (par - 0.5) * 4.4; a[j + 1] = k * PASSO_TOCHA + rol; a[j + 2] = 1; a[j + 3] = ((k % 80) + 80) % 80 * 1.7; } this.a.needsUpdate = true;
+    const k0 = Math.floor((8 - rol) / PASSO_TOCHA), a = this.a.array; for (let i = 0; i < N; i++) { const k = k0 - i, j = i * 4, v = ((k * 3) % 5 + 5) % 5; a[j] = v === 0 || v === 3 ? -2.3 : 2.3; a[j + 1] = k * PASSO_TOCHA + 4.3 + rol; a[j + 2] = v === 1 ? 0 : 1; // v: que janela tem neste lance (ver janela, em luz.js)
+      a[j + 3] = ((k % 80) + 80) % 80 * 1.7; } this.a.needsUpdate = true;
   }
 }

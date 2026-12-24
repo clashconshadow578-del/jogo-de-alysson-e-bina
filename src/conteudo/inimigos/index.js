@@ -1,5 +1,5 @@
 // Para criar um inimigo novo: faça um arquivo nesta pasta, coloque no FIM da lista
-// e crie o modelo dele em src/visual/modelos/ (inimigos.js ou visitantes.js).
+// e esculpa o modelo dele em src/visual/modelos/monstros/, no arquivo do mapa.
 //   vel = velocidade própria (soma com a da corrida)   cor = dos cacos quando morre
 //   Quem mora em qual mapa, e com que chance, fica em conteudo/fases.js (bichos).
 //   reto = não persegue   voa = passa por cima   casca = acertos que ela segura   mover/morrer/horda = comportamento especial
