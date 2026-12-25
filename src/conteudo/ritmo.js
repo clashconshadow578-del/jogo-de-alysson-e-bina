@@ -16,12 +16,14 @@ export const RITMO = {
   objeto: 10, // segundos entre um portal/baú/barricada e o próximo
   hp: (f, t) => base(f) * degrau(f) ** t, // sobe sem degrau: o fim de um mapa é o começo do outro
   dano: (f) => Math.pow(1.6, f - 1),
+  // A vida dela cresce muito mais que isso. Então todo tiro, golpe e fogo de monstro tira pelo menos esta parte da vida máxima (a armadura desconta depois).
+  piso: { tiro: 0.035, golpe: 0.05, chao: 0.02 },
   // monstros por segundo. Não vem em ondas: é um rio que só engrossa, do primeiro passo da partida até o fim, sem voltar atrás quando muda de mapa
   fluxo: (f, t) => { const p = f - 1 + t; return 0.6 + 2 * p + 0.4 * p * p; },
   // Portais. Cada tiro que acerta conta 1, não importa o dano: é o número que aparece no portal.
   //   n = quantas vezes já subiu. Nunca para de subir, mas cada subida pede mais tiros que a anterior.
   portal: (n) => 4 + n + (n / 10) ** 3, // tiros para a próxima subida; cada dom tem o seu passo em conteudo/dons.js
-  hpChefe: (f) => RITMO.hp(f, 1) * (f === 1 ? 340 : 650), // quantos monstros de vida 1 o chefão vale
+  hpChefe: (f) => RITMO.hp(f, 1) * (f === 1 ? 3400 : 6500), // quantos monstros de vida 1 o chefão vale
   moeda: (f) => Math.pow(1.25, Math.max(0, f - 5)), // da fase 6 em diante a moeda vale mais, para o progresso não travar
   xp: (n) => Math.floor(2 + n * 2 + 0.7 * n ** 2.6), // experiência para sair do nível n
 };

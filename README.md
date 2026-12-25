@@ -29,6 +29,9 @@ A Prilili corre pelos mapas com a arma na mão e atira sozinha. Você desvia, es
 - **10 mapas de 5 atos**: catacumba, praia, caverna de cogumelos, reino das nuvens, fornalha, fundo do mar, ruínas, terra dos doces, cripta gelada e espaço. A luz muda a cada ato, quatro capangas fecham os atos e o chefão espera no quinto. Depois do décimo a jornada não acaba mais, só piora.
 - **Perigo**: se a horda morre longe demais, ela fica mais brava, mais rápida e mais cheia, e paga mais moedas. Se ela chega perto ou machuca a Prilili, acalma. O número ao lado da chama, no alto da tela, mostra o nível.
 - **Chefões gigantes**, um por mapa: cada um com voz, falas, um canto, três etapas e uma mecânica que só ele tem. Ele vem descendo o corredor, e se chegar em você, a vida que falta nele sai da sua.
+- **Segunda forma**: cinco chefões se levantam depois de cair, com outro nome, outro corpo, golpes novos e a barra cheia de novo. Depois do décimo mapa, todos fazem isso.
+- **Capanga é mini-chefe**: finca o pé no corredor, ataca, mira e investe. Saia da faixa vermelha e ele dá com a cara no chão, tonto. O do quarto ato se levanta uma segunda vez, e do terceiro mapa em diante o do segundo ato também. Se a luta demora, cada golpe dele dói mais.
+- **Couro grosso**: chefão e capanga não derretem. Bater mais forte sempre ajuda, só que cada vez menos.
 - **Ninguém morre escondido**: as armas só alcançam quem já apareceu na tela.
 - **Monstros de cada mapa**, com jeito próprio de atacar: 3 por mapa, 30 no total, e nenhum se repete na primeira volta.
 - **Runas e itens secretos**: quatro runas que só aparecem para quem descobre como, e um conjunto que alguém carrega num saco. O Álbum dá as pistas.

@@ -81,7 +81,7 @@ test('buraco negro puxa para o meio, machuca e some', () => {
 });
 
 test('uma volta inteira pelos dez mapas, sem travar', () => {
-  const v = novoSave(); v.loja.vida = 1e9; const s = nova(v, 8); s.proxMonstro = 1; for (const id of ['chinelo', 'buraco', 'arcoiris', 'grito', 'bolhas', 'galinha', 'estrelas']) dar(s, id);
-  const viu = new Set(); for (let q = 0; q < 60 * 2400 && s.fase < 12; q++) { viu.add(mapaDe(s.fase).id); s.vida = s.S.vida; s.S.dano = 1e25; semTela(s); s.tarefa.feito = true; if (s.escolha) s.escolha.pressa = true; if (s.modo === 'corrida' && q % 3) s.ft += 0.1; s.alvo = Math.sin(q / 60) * 4; passo(s, 1 / 60); }
+  const v = novoSave(); v.loja.vida = 2000; const s = nova(v, 8); s.proxMonstro = 1; for (const id of ['chinelo', 'buraco', 'arcoiris', 'grito', 'bolhas', 'galinha', 'estrelas']) dar(s, id);
+  const viu = new Set(); for (let q = 0; q < 60 * 4200 && s.fase < 12; q++) { viu.add(mapaDe(s.fase).id); s.vida = s.S.vida; s.S.dano = 1e25; semTela(s); s.tarefa.feito = true; if (s.escolha) s.escolha.pressa = true; if (s.modo === 'corrida' && q % 3) s.ft += 0.1; s.alvo = Math.sin(q / 60) * 4; passo(s, 1 / 60); }
   assert.equal(viu.size, 10); assert.equal(s.fase, 12); assert.ok(s.venceu);
 });

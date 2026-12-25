@@ -3,8 +3,9 @@ import { apanhar } from './dano.js';
 
 // g = qual é (visual/chefao.js desenha)   hp = parte da vida do chefão   vx e vz = velocidade   dura = segundos que fica
 // dano = machuca se chegar nela   quebrou = os tiros acabaram com ele   venceu = o tempo acabou ou ele chegou aonde queria (ate)
+const CASCA_ALVO = 1 / 6; // o chefão tem dez vezes a vida de antes; o que se quebra na luta não subiu tanto, senão o tempo acaba antes
 export function alvo(s, { g, x, z, w, hp, vx = 0, vz = 0, dura = Infinity, dano = 0, ate = null, quebrou = null, venceu = null }) {
-  const v = Math.max(1, s.chefe.max * hp), p = { id: s.prox++, t: 'alvo', g, x, z, w, hp: v, max: v, flash: 0, vx, vz, dura, T: dura, dano, ate, quebrou, venceu, idade: 0 };
+  const v = Math.max(1, s.chefe.max * hp * CASCA_ALVO), p = { id: s.prox++, t: 'alvo', g, x, z, w, hp: v, max: v, flash: 0, vx, vz, dura, T: dura, dano, ate, quebrou, venceu, idade: 0 };
   s.objetos.push(p); return p;
 }
 export const alvosDe = (s) => s.objetos.filter((p) => p.t === 'alvo' && !p.fora);

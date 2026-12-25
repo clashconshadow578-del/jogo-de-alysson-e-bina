@@ -34,7 +34,11 @@ test/          Testes automáticos
 | Dons dos portais, pactos e os preços deles | `src/conteudo/dons.js` |
 | Perigo: quando sobe, quando desce e o que ele piora | `src/conteudo/pressao.js` |
 | Até onde as armas alcançam (`vista`) e empurram (`empurra`) | `src/conteudo/ritmo.js` |
-| O que acontece em cada um dos 5 atos, e o capanga | `src/conteudo/atos.js` |
+| O que acontece em cada um dos 5 atos, e os números do capanga (vida, golpes, investida, quem se levanta) | `src/conteudo/atos.js` |
+| Como o capanga luta | `src/regras/capanga.js` (o desenho em `src/visual/capanga.js`) |
+| Quanto chefão e capanga aguentam de quem bate rápido demais | `src/regras/couro.js` |
+| Quanto da vida dela todo golpe tira, no mínimo (`piso`) | `src/conteudo/ritmo.js` |
+| Segunda forma de um chefão (`forma2`) | `src/conteudo/chefes/<chefao>.js` (cor em `src/visual/modelos/chefes.js`, efeitos em `<chefao>2` de `src/visual/chefao.js`) |
 | Monstros de um mapa e o nome dos atos | `src/conteudo/fases.js` |
 | Como descobrir cada runa secreta | `src/conteudo/segredos.js` |
 | Base de toda arma (dano, cadência, peso) e os apelidos que ela ganha | `src/conteudo/arma.js` |
@@ -112,7 +116,7 @@ Toda runa precisa de `joia`, a joia única: nome, descrição e o que muda. Falt
 
 **Monstro.** Copie um arquivo de `src/conteudo/inimigos/`, coloque no **fim** da lista do `index.js` e crie o modelo com o mesmo `id` em `src/visual/modelos/inimigos.js`.
 
-**Chefão.** Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, escreva `falas`, `canto` e `unica` (a mecânica: `comecar` e `mover`, que devolve true quando acaba), coloque na lista, crie o modelo em `src/visual/modelos/chefes/<chefao>.js` e dê uma voz a ele em `VOZES`, em `src/som/vozchefe.js`. Se a mecânica precisa de algo desenhado, crie um método com o nome dele em `src/visual/chefao.js`. Cada chefão corresponde a um mapa, na mesma ordem.
+**Chefão.** (Para dar segunda forma: `forma2` com `nome`, `titulo`, `dica`, `vida`, `ataques`, `furia` e `sempre`, que roda a cada instante; e a fala `volta`. Golpe extra só sai se `sobra(s, x, w)` disser que cabe.) Copie um arquivo de `src/conteudo/chefes/`, escolha os ataques entre os de `ataques.js`, escreva `falas`, `canto` e `unica` (a mecânica: `comecar` e `mover`, que devolve true quando acaba), coloque na lista, crie o modelo em `src/visual/modelos/chefes/<chefao>.js` e dê uma voz a ele em `VOZES`, em `src/som/vozchefe.js`. Se a mecânica precisa de algo desenhado, crie um método com o nome dele em `src/visual/chefao.js`. Cada chefão corresponde a um mapa, na mesma ordem.
 
 **Mapa.** Uma linha em `src/conteudo/fases.js` (monstros e 5 nomes de ato), uma em `src/visual/temas.js` e uma trilha em `src/som/trilhas.js`, com o mesmo `id`. Se for a céu aberto, também um bloco em `src/visual/mundos/index.js`.
 

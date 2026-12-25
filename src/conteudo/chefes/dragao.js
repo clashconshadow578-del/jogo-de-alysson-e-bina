@@ -1,4 +1,4 @@
-import { aviso } from '../../regras/perigos.js';
+import { aviso, sobra } from '../../regras/perigos.js';
 import { zona } from '../../regras/zonas.js';
 import { expor } from '../../regras/chefe.js';
 
@@ -22,8 +22,17 @@ export default {
       u.t = PUXA; u.foi = false; u.l *= -1; return false;
     },
   },
+  // a escama cai e só sobra fogo: o corredor pega fogo em faixas o tempo todo
+  forma2: {
+    nome: 'O Sol que Caiu', titulo: 'Dragão em Carne Viva', dica: 'O chão pega fogo sozinho. Não pare quieta!', vida: 0.5,
+    ataques: ['chuva', 'espiral', 'garra', 'dupla'], furia: 'leque',
+    sempre(s, b, dt, dano) {
+      if ((b.fogo = (b.fogo ?? 1.5) - dt) > 0) return; b.fogo = 2; const x = RAIAS[Math.floor(s.rng() * 5)]; if (!sobra(s, x, 0.95)) return;
+      aviso(s, x, 0.95, dano * 1.2, 1.3, () => { s.fx.labareda(x); zona(s, { x, z: 0, r: 0.8, dura: 2.6, d: dano * 0.45, tipo: 'fogo', fixa: true }); });
+    },
+  },
   falas: {
-    entra: 'EU QUEIMEI O SOL DE ONTEM.', furia: 'QUEIMA! QUEIMA TUDO!', dor: 'MEU FOGO!', cai: 'A brasa... nunca... apaga...', mata: 'Cinza. Como os outros.',
+    entra: 'EU QUEIMEI O SOL DE ONTEM.', furia: 'QUEIMA! QUEIMA TUDO!', dor: 'MEU FOGO!', volta: 'EU NÃO TENHO ESCAMA. EU TENHO CHAMA.', cai: 'A brasa... nunca... apaga...', mata: 'Cinza. Como os outros.',
     provoca: ['Sua sombra já está virando cinza.', 'Corra para onde quiser. Tudo é lenha.', 'Respira fundo. É a última vez que o ar é frio.', 'Reinos inteiros couberam na minha boca.'],
   },
   canto: ['Cinza cai, o dia morreu', 'Quem tinha casa já perdeu', 'Sopra a brasa, queima o chão', 'Cala o último coração'],

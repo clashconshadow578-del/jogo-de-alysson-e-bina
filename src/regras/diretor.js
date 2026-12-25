@@ -9,6 +9,7 @@ import { entrarChefe } from './chefe.js';
 import { inimigo, brotar } from './hordas.js';
 import { curar, recalcular, decorar } from './atributos.js';
 import { ATOS, CAPANGA } from '../conteudo/atos.js';
+import { comecarCapanga } from './capanga.js';
 import { atoDe } from './ato.js';
 import { medirPerigo } from './pressao.js';
 import { moverPortao } from './runas.js';
@@ -59,7 +60,7 @@ const tipoElite = (s) => { const l = mapaDe(s.fase).elite; return T[l[Math.floor
 // eelite = 2: em vez de relíquia, deixa um baú (ver matar em dano.js)
 function entrarCapanga(s) {
   const t = tipoElite(s), i = inimigo(s, t, 0, LONGE, 2); if (i < 0) return;
-  s.ehp[i] = s.emax[i] *= CAPANGA.hp(s.ato); s.er[i] *= CAPANGA.escala; s.eesc[i] *= CAPANGA.escala; s.fx.capanga(t);
+  s.ehp[i] = s.emax[i] *= CAPANGA.hp(s.ato); s.er[i] *= CAPANGA.escala; s.eesc[i] *= CAPANGA.escala; comecarCapanga(s, i); s.fx.capanga(t);
 }
 
 // o ato só acaba com o capanga (e qualquer outro elite) no chão

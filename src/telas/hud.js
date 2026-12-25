@@ -58,11 +58,12 @@ export function criarHud({ aoPausar, aoPoder, aoFaixa, aoTrocar, aoApressar }) {
       ouroVisto += (s.moedas - ouroVisto) * Math.min(1, dt * 9); if (s.moedas - ouroVisto < 1) ouroVisto = s.moedas;
       por('ouro', num(ouroVisto)); por('cristais', num(s.cristais));
       por('nivel', `Nível ${s.nivel}`); larg('xp', s.xp / s.xpPrec);
-      const b = s.chefe, c = b ? -1 : capangaDe(s), tipo = b ? 'chefe' : c >= 0 ? 'capanga' : '';
-      if (b) { por('fase', b.d.nome); larg('prog', b.hp / b.max); por('vidaChefe', num(Math.ceil(b.hp))); const mata = mataria(s, b.hp); if (v.mata !== mata) { v.mata = mata; t.barra.classList.toggle('mata', mata); } }
-      else if (c >= 0) { por('fase', `Capanga: ${INIMIGOS[s.etipo[c]].nome}`); larg('prog', s.ehp[c] / s.emax[c]); }
+      const b = s.chefe, c = b ? -1 : capangaDe(s), dois = b ? b.forma === 2 : c >= 0 && s.cap?.fase > 1, tipo = b ? 'chefe' : c >= 0 ? 'capanga' : '';
+      if (b) { por('fase', b.nome); larg('prog', b.hp / b.max); por('vidaChefe', num(Math.ceil(b.hp))); const mata = mataria(s, b.hp); if (v.mata !== mata) { v.mata = mata; t.barra.classList.toggle('mata', mata); } }
+      else if (c >= 0) { por('fase', `${dois ? 'Capanga furioso' : 'Capanga'}: ${INIMIGOS[s.etipo[c]].nome}`); larg('prog', s.ehp[c] / s.emax[c]); }
       else { por('fase', dadosFase(s).ato); larg('prog', s.modo === 'corrida' || s.modo === 'runas' ? s.ft / RITMO.duracao(s.fase) : 1); }
-      if (v.tipo !== tipo) { v.tipo = tipo; v.fraco = v.mata = false; if (!b) por('vidaChefe', ''); t.barra.className = `barra ${tipo}`; raiz.classList.toggle('no-chefe', tipo === 'chefe'); }
+      if (v.dois !== dois) { v.dois = dois; v.tipo = null; }
+      if (v.tipo !== tipo) { v.tipo = tipo; v.fraco = v.mata = false; if (!b) por('vidaChefe', ''); t.barra.className = `barra ${tipo} ${dois ? 'dois' : ''}`; raiz.classList.toggle('no-chefe', tipo === 'chefe'); }
       const m = s.tarefa, dom = portalNaMira(s); // uma linha só: a tarefa, ou o que faz o portal da frente
       if (v.tarefa !== m || v.tFeito !== m.feito || v.dom !== dom) {
         if (m.feito && !v.tFeito) { feitaHa = 0; pula(t.tarefa); } else if (!dom && v.tarefa !== m) pula(t.tarefa);

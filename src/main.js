@@ -13,7 +13,7 @@ import { mataria } from './regras/trombada.js';
 import { dadosFase, dadosChefe } from './regras/diretor.js';
 import { Cena } from './visual/cena.js';
 import { Retrato } from './visual/retrato.js';
-import { AURA_CHEFE } from './visual/modelos/chefes.js';
+import { AURA_CHEFE, auraDe } from './visual/modelos/chefes.js';
 import { usarFotos } from './telas/icones.js';
 import { criarHud } from './telas/hud.js';
 import { num } from './telas/formato.js';
@@ -90,13 +90,15 @@ const telasFx = {
   dor: () => { hud.dor(); vibrar(35); }, chefeMorto: (b, fase) => { hud.palco.escurecer(); setTimeout(() => hud.palco.limpar(), 2600); hud.faixa('Chefão no chão!', fase === FASES.length ? 'Você passou pelos 10 mapas. Agora a jornada não tem mais fim.' : 'Pegue sua relíquia', 'bom'); vibrar([60, 50, 120]); clima('vitoria', mapaDe(fase).id); },
   alerta: () => hud.faixa('Silêncio...', 'Tem alguma coisa enorme vindo aí', 'mal'),
   chefe: () => { hud.palco.escurecer(); clima('silencio', mapaDe(s.fase).id); const al = Math.round(alerta(s) * 100); if (al >= 5) hud.faixa(`${num(s.fugas)} fugiram e contaram tudo`, `${dadosChefe(s).nome} chega com +${al}% de vida`, 'mal'); }, passoChefe: () => vibrar(18),
-  chefeChegou: (b) => { hud.palco.nome(b.d, AURA_CHEFE[b.d.id]); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 160]); },
+  chefeChegou: (b) => { hud.palco.nome(b.d, auraDe(b)); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 160]); },
   falaChefe: (d, txt, tipo) => hud.palco.falar(txt, tipo, AURA_CHEFE[d.id]), versoChefe: (d, i, txt) => hud.palco.verso(txt, AURA_CHEFE[d.id]),
   unica: (d) => { hud.faixa(d.unica.nome, d.unica.dica, 'mal unica'); vibrar(40); }, etapaChefe: () => vibrar([80, 30, 80]),
   chegando: (b) => { const mata = mataria(s, b.hp); hud.faixa('Ele está chegando!', mata ? `Se encostar, tira ${num(b.hp)} da sua vida. Derrube antes!` : 'Você aguenta a trombada. Ele não!', mata ? 'mal unica' : 'bom'); vibrar([90, 40, 90, 40, 160]); },
   bote: () => vibrar(60), viu: () => vibrar(50),
-  fingiuMorrer: () => { hud.faixa('Chefão no chão?', 'Ficou quieto demais...', 'bom'); clima('silencio', mapaDe(s.fase).id); }, voltou: () => { hud.faixa('Ele voltou!', 'Agora é a última vez. Será?', 'mal'); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 160]); },
-  joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: () => vibrar(40),
+  caiu: (b, f) => { hud.palco.escurecer(); if (f.finge) hud.faixa('Chefão no chão?', 'Ficou quieto demais...', 'bom'); clima('silencio', mapaDe(s.fase).id); vibrar([80, 60, 80]); },
+  novaForma: (b, f) => { hud.palco.nome(f, auraDe(b)); clima('chefe', mapaDe(s.fase).id); vibrar([120, 40, 120, 40, 240]); setTimeout(() => { if (s?.chefe === b) hud.faixa('Segunda forma', f.dica, 'mal unica'); }, 3300); },
+  investida: () => vibrar(40), capangaLevanta: (c) => { hud.faixa(`${c.nome} se levantou!`, 'Agora é sério', 'mal'); clima('chefe', mapaDe(s.fase).id); vibrar([90, 40, 160]); },
+  joiaUnica: (id) => { novidade = RUNAS[id].joia; }, runa: () => { hud.itens(s); vibrar(30); novaArma(); }, joia: (id) => hud.pulsoJoia(id), novaFase: () => entrarFase(), novoAto: () => entrarAto(), atoVencido: () => { vibrar(40); clima('jogo', mapaDe(s.fase).id); },
   trancou: () => vibrar([60, 40, 60]), tarefaFeita: () => vibrar([30, 30, 60]), // a linha da tarefa já fica vermelha ou verde
   ovoQuebrou: () => vibrar(80), portal: (p) => { if (p.preco) vibrar([50, 40, 50]); },
   fenix: () => hud.faixa('A Fênix te salvou!', 'Só uma vez, hein', 'bom'),

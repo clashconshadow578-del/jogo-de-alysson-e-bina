@@ -79,6 +79,7 @@
 /* ---------- chefão ---------- */
 .barra.chefe { position: relative; box-shadow: 0 0 0 2px rgb(0 0 0 / .45), 0 0 22px rgb(232 51 74 / .55); }
 .barra.chefe::after { content: ''; position: absolute; inset: 3px; background: linear-gradient(90deg, transparent calc(33.33% - 2px), #14060c 0 calc(33.33% + 1px), transparent 0 calc(66.66% - 2px), #14060c 0 calc(66.66% + 1px), transparent 0); }
+.barra.dois b { background: linear-gradient(#ff8ad0, #b3138a); } .barra.chefe.dois::after { display: none; } .barra.dois { box-shadow: 0 0 0 2px rgb(0 0 0 / .45), 0 0 26px rgb(255 60 170 / .8); }
 .barra.chefe.fraco b { background: linear-gradient(#fff3a8, #ffb02e); }
 /* a vida que falta nele, que é também o que ele tira de você se encostar: vermelha = mais do que você aguenta */
 .barra em { display: none; } .barra.chefe em { display: grid; place-items: center; position: absolute; inset: 0; z-index: 1; font-family: inherit; font-size: 17px; font-weight: 800; font-style: normal; line-height: 1; color: #fff; text-shadow: 0 1px 2px #000, 0 0 5px #000; }

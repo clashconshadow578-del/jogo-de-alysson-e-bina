@@ -20,8 +20,17 @@ export default {
       b.casca = false; return true;
     },
   },
+  // a pedra cai e o coração fica: fecha e abre a armadura num compasso. Guarde o poder para a hora certa
+  forma2: {
+    nome: 'O Coração da Montanha', titulo: 'Lava com Raiva', dica: 'Ele fecha e abre a armadura. Bata quando abrir!', vida: 0.5,
+    ataques: ['quicar', 'pancada', 'mare', 'garra'], furia: 'raios',
+    sempre(s, b, dt) {
+      const antes = b.casca; b.pulsa = ((b.pulsa ?? 0) + dt) % 9; b.casca = b.pulsa < 5; if (!b.casca) b.exposto = Math.max(b.exposto, 0.1);
+      if (b.casca !== antes) { if (b.casca) s.fx.blindou(b); else s.fx.rachou(b); }
+    },
+  },
   falas: {
-    entra: 'EU ERA UMA MONTANHA. ME ACORDARAM.', furia: 'TUDO DESABA!', dor: 'MEU CORAÇÃO!', cai: 'Volto... a ser... chão...', mata: 'Poeira.',
+    entra: 'EU ERA UMA MONTANHA. ME ACORDARAM.', furia: 'TUDO DESABA!', dor: 'MEU CORAÇÃO!', volta: 'A PEDRA ERA SÓ A MINHA CASCA.', cai: 'Volto... a ser... chão...', mata: 'Poeira.',
     provoca: ['Suas mãos. Pequenas. Quebram fácil.', 'Enterrei uma cidade dormindo.', 'Você vai ser o meu alicerce.', 'Sinta o chão. Ele é meu.'],
   },
   canto: ['Pedra em cima, pedra ao lado', 'Todo reino foi enterrado', 'Bate o punho, racha o chão', 'Pedra fria no coração'],

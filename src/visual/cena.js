@@ -15,6 +15,7 @@ import { AURA_MONTARIA, alturaMontaria, peleMontaria } from './montarias.js';
 import { lerTalentos, auraTalentos, manada } from './talentos.js';
 import { MODELOS_INIMIGOS } from './modelos/inimigos.js';
 import { Chefao } from './chefao.js';
+import { desenharCapanga } from './capanga.js';
 import { TK } from '../regras/tiros.js';
 import { MODELOS_OBJETOS as O, modeloEscuro } from './modelos/objetos.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
@@ -155,7 +156,7 @@ export class Cena {
 
     const vira = Math.PI * (1 - this.menu) - this.menu * 0.55, inclina = s ? s.vx * 0.045 : Math.sin(t * 0.8) * 0.18, morto = s && s.modo === 'fim';
     if (!morto) this.grupo(L, t, s, X, vira + inclina, dt);
-    if (s) { if (!morto) { this.estados(L, s, t, X); this.arsenal.skills(L, s, t, X); } this.monstros(L, s); this.chefao.alvos(L, s, t); this.arsenal.feixes(L, s, t, X); this.balas(L, s, t); this.objetos(L, s, t); desenharTarefa(L, s, t); if (s.escolha) this.portao(L, s, t); this.avisos(L, s); }
+    if (s) { if (!morto) { this.estados(L, s, t, X); this.arsenal.skills(L, s, t, X); } this.monstros(L, s); desenharCapanga(L, s, t); this.chefao.alvos(L, s, t); this.arsenal.feixes(L, s, t, X); this.balas(L, s, t); this.objetos(L, s, t); desenharTarefa(L, s, t); if (s.escolha) this.portao(L, s, t); this.avisos(L, s); }
     this.chefao.desenhar(L, s, t, dt, fx); fx.desenhar(dt, s ? rola : 0, L);
     for (const l of this.lotes) l.envia();
     this.sombras.desenhar(); this.lente.desenhar(this.cena, this.cam);

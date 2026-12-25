@@ -1,11 +1,12 @@
 // Manchas perigosas no chão (fogo, esporos): rolam junto com a pista e machucam quem ficar em cima.
 import { apanhar } from './dano.js';
+import { RITMO } from '../conteudo/ritmo.js';
 
 const MAX_ZONAS = 36;
 // d = dano a cada meio segundo   espera = segundos até começar a valer (a bola de fogo ainda está no ar)
 // fixa = não rola com a pista: arde no lugar
 export function zona(s, { x, z, r, dura, d, tipo, espera = 0, fixa = false }) {
-  if (s.zonas.length < MAX_ZONAS) s.zonas.push({ x, z, r, t: dura, T: dura, d, tipo, espera, fixa, tick: 0 });
+  if (s.zonas.length < MAX_ZONAS) s.zonas.push({ x, z, r, t: dura, T: dura, d: d > 0 ? Math.max(d, s.S.vida * RITMO.piso.chao) : d, tipo, espera, fixa, tick: 0 });
 }
 
 export function moverZonas(s, dt, vel) {

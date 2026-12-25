@@ -92,5 +92,5 @@ export function rugir(id, forca = 1, seg = 1.7) {
 }
 
 export const vozChefeFx = {
-  falaChefe, versoChefe, chefeChegou: (b) => rugir(b.d.id, 1), etapaChefe: (b) => rugir(b.d.id, 0.85, 1.4), chegando: (b) => rugir(b.d.id, 1, 1.9), voltou: (b) => rugir(b.d.id, 1, 2), chefeMorto: (b) => rugir(b.d.id, 0.9, 2.3),
+  falaChefe, versoChefe, chefeChegou: (b) => rugir(b.d.id, 1), etapaChefe: (b) => rugir(b.d.id, 0.85, 1.4), chegando: (b) => rugir(b.d.id, 1, 1.9), caiu: (b, f) => { if (!f.finge) rugir(b.d.id, 0.8, 2.4); }, novaForma: (b) => rugir(b.d.id, 1.1, 2.2), chefeMorto: (b) => rugir(b.d.id, 0.9, 2.3),
 };

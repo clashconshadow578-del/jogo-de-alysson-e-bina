@@ -16,6 +16,7 @@ import { abrirBau } from '../src/regras/bau.js';
 import { fecharPartida, bonusMetas, totalMetas } from '../src/progresso/metas.js';
 import { recalcular } from '../src/regras/atributos.js';
 import { defesa } from '../src/regras/dano.js';
+import { capangaDe } from '../src/regras/diretor.js';
 import { RITMO } from '../src/conteudo/ritmo.js';
 import { PRESSAO } from '../src/conteudo/pressao.js';
 import { CORPO } from '../src/conteudo/runas/index.js';
@@ -59,6 +60,7 @@ export function pensar(s) {
       else if (m.id === 'chaves') for (let i = 0; i < s.n; i++) if (s.emissao[i] && s.ehp[i] > 0 && s.ez[i] < -2 && s.ez[i] > -27) v += 9 - Math.min(9, Math.abs(s.ex[i] - x) * 4);
     }
     if (s.chefe) v += 6 - Math.abs(s.chefe.x - x);
+    const cp = capangaDe(s); if (cp >= 0) { const c = s.cap, vem = c.modo === 'mira' || c.modo === 'investe', d = Math.abs((c.modo === 'mira' && c.relogio > 0.5 ? s.ex[cp] : c.alvoX) - x); if (vem) { if (d < 1.4 + s.er[cp]) v -= 50; } else v += 5 - Math.min(5, Math.abs(s.ex[cp] - x)); } // vai investir: sai da frente
     return v + Math.min(perto, 6);
   };
   let melhor = -1e9, k = s.x;

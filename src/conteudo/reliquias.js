@@ -10,7 +10,7 @@ export const RELIQUIAS = {
   cafe: { nome: 'Café Triplo', desc: '+22% de cadência.', bonus: { cad: 0.22 } },
   halter: { nome: 'Halter de Ferro', desc: '+28% de dano.', bonus: { dano: 0.28 } },
   espelho: { nome: 'Espelho Rachado', desc: '+1 par de canos laterais.', bonus: { proj: 1 } },
-  escudo: { nome: 'Tampa de Panela', desc: 'Bloqueia um golpe a cada 8 segundos.' },
+  escudo: { nome: 'Tampa de Panela', desc: 'Bloqueia um golpe a cada 8 segundos. Trombada de capanga ou chefão amassa a tampa: demora bem mais para voltar.' },
   geladeira: { nome: 'Geladeira Portátil', desc: '10% dos acertos deixam o inimigo lento.' },
   megafone: { nome: 'Megafone', desc: 'O especial carrega 50% mais rápido.', bonus: { ult: 0.5 } },
   colete: { nome: 'Colete de Lata', desc: 'Recebe 20% menos dano.' },

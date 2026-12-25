@@ -8,4 +8,16 @@ export const ATOS = [
   { bichos: 3, bau: true },
   { bichos: 3, chefe: true, loja: true },
 ];
-export const CAPANGA = { hp: (ato) => 0.8 + ato * 0.5, escala: 1.5, moedas: 12 }; // vida em cima da vida de elite e tamanho. O ato só acaba com ele no chão (ver regras/trombada.js)
+// O capanga. O ato só acaba com ele no chão. Como ele luta: regras/capanga.js
+export const CAPANGA = {
+  hp: (ato) => 10 * (0.8 + ato * 0.5), escala: 1.5, moedas: 12, // vida em cima da vida de elite, tamanho e prêmio
+  dano: 0.08, // cada golpe tira pelo menos essa parte da vida máxima dela, em qualquer mapa (a armadura desconta)
+  casa: -15, luta: 8, mira: 0.75, trava: 0.5, investe: 20, // onde finca o pé, segundos atacando, segundos seguindo ela com a mira, segundos de mira travada, velocidade da investida
+  couro: 16, // segundos (ver regras/couro.js)
+  tonto: 1.5, tombo: 0.03, // quanto a mais ele leva de dano enquanto está tonto, e que parte da vida perde quando erra
+  golpes: [['ferrao', 'chamar'], ['leque', 'pancada', 'ferrao'], ['chuva', 'parede', 'chamar'], ['raios', 'espiral', 'mare', 'chamar']], // por ato (ver chefes/ataques.js)
+  extras: ['tentaculos', 'quicar', 'dupla', 'olhar', 'garra', 'espiral', 'raios'], // do mapa 2 em diante, um a mais
+  duas: (f, ato) => ato === 4 || (ato === 2 && f >= 3), // quem se levanta de novo
+  paciencia: 60, // segundos até ele cansar de brincar: daí em diante cada golpe dói mais
+  segunda: 0.6, furia: 1.35, levanta: 1.6, // vida da segunda barra (parte da primeira), pressa, e segundos se levantando sem levar dano
+};

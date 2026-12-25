@@ -7,6 +7,7 @@ import { INIMIGOS, ELITE } from '../conteudo/inimigos/index.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { leis } from '../conteudo/leis.js';
 import { defender, perderVida, falar } from './chefe.js';
+import { levantar, defenderCapanga } from './capanga.js';
 import { curar } from './atributos.js';
 import { baterObjeto } from './objetos.js';
 import { cadaMutacao, premioMutante } from './mutar.js';
@@ -41,7 +42,7 @@ export function ferir(s, i, dano, w, crit = true) {
   if (s.dons.grandao && (chefe || s.eelite[i])) dano *= 1 + s.dons.grandao.v / 100; if (s.dons.cara && (chefe ? s.chefe.z + s.chefe.r : s.ez[i]) > -8) dano *= 1 + s.dons.cara.v / 100;
   if (!chefe && w < SEC) for (const { mod, f } of s.modAcertar) dano = mod.acertar(s, i, dano, w, f);
   if (d?.defender) dano = d.defender(s, i, dano, w);
-  if (chefe && !(dano = defender(s, dano))) return;
+  if (chefe && !(dano = defender(s, dano))) return; if (!chefe && s.eelite[i] === 2 && !(dano = defenderCapanga(s, i, dano))) return;
   const hp = chefe ? s.chefe.hp : s.ehp[i], real = Math.min(hp, dano);
   s.danoTotal += real; s.dpsAc += real;
   s.danos[w & 127] += real;
@@ -59,6 +60,7 @@ export function ferir(s, i, dano, w, crit = true) {
 }
 
 export function matar(s, i) {
+  if (s.eelite[i] === 2 && levantar(s, i)) return;
   const x = s.ex[i], z = s.ez[i], tipo = s.etipo[i], elite = s.eelite[i], mut = s.emut[i];
   const d = INIMIGOS[tipo];
   s.abates++; s.mortos[d.id] = (s.mortos[d.id] || 0) + 1;

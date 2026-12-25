@@ -10,6 +10,7 @@ import { MAX_INI, LONGE } from './memoria.js';
 import { clamp } from './util.js';
 import { explodir } from './dano.js';
 import { trombar, errar, recuar, baterVida } from './trombada.js';
+import { andarCapanga } from './capanga.js';
 import { golpe } from './arma.js';
 import { limparEstados } from './estados.js';
 import { andamento, atoDe } from './ato.js';
@@ -82,7 +83,7 @@ export function moverInimigos(s, dt, vel) {
     const tipo = etipo[i], d = INIMIGOS[tipo];
     let v = vel + ev[i];
     if (correria > 1 && ehp[i] < s.emax[i] * 0.5 && !s.eelite[i]) v *= correria;
-    if (d.mover) v = d.mover(s, i, dt, v, lento);
+    if (s.eelite[i] === 2) v = andarCapanga(s, i, dt * Math.max(0.45, lento), v); else if (d.mover) v = d.mover(s, i, dt, v, lento);
     if (ekz[i] < 0 && ez[i] < -RITMO.empurra) ekz[i] = 0;
     ez[i] += (v * lento + ekz[i]) * dt;
     ekz[i] *= Math.max(0, 1 - 7 * dt);

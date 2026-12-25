@@ -24,8 +24,17 @@ export default {
       return true;
     },
   },
+  // a pálpebra rasga e aparecem os outros: dois olhos das paredes varrem duas faixas a cada instante
+  forma2: {
+    nome: 'Mil Olhos', titulo: 'Agora Ele Vê Tudo', dica: 'As paredes também olham. Saia das faixas acesas!', vida: 0.6,
+    ataques: ['dupla', 'olhar', 'espiral', 'leque'], furia: 'raios',
+    sempre(s, b, dt, dano) {
+      if ((b.ronda = (b.ronda ?? 2) - dt) > 0 || b.seq || s.perigos.length) return; b.ronda = 2.6; const k = Math.floor(s.rng() * 5), q = (k + 1 + Math.floor(s.rng() * 4)) % 5;
+      for (const i of [k, q]) aviso(s, (i - 2) * 2, 0.75, dano * 1.2, 1.15);
+    },
+  },
   falas: {
-    entra: 'EU VI VOCÊ NASCER. VOU VER O RESTO.', furia: 'OLHE PARA MIM!', dor: 'MEU OLHO!', cai: 'Eu... não... vejo... mais...', mata: 'Eu avisei. Eu vi.',
+    entra: 'EU VI VOCÊ NASCER. VOU VER O RESTO.', furia: 'OLHE PARA MIM!', dor: 'MEU OLHO!', volta: 'UM OLHO ERA GENTILEZA.', cai: 'Eu... não... vejo... mais...', mata: 'Eu avisei. Eu vi.',
     provoca: ['Não adianta fechar os olhos. Eu não fecho os meus.', 'Já vi este fim mil vezes. Você perde.', 'Tem alguém atrás de você. Sou eu.', 'Cada estrela que apagou me olhou também.'],
   },
   canto: ['Não se mexe, não respira', 'Tem um olho que te mira', 'Fecha a porta, apaga a luz', 'Ele acha o que reluz'],

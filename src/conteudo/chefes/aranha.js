@@ -1,8 +1,9 @@
-import { aviso } from '../../regras/perigos.js';
+import { aviso, sobra } from '../../regras/perigos.js';
 import { alvo, alvosDe } from '../../regras/alvos.js';
 import { inimigo, tropa } from '../../regras/hordas.js';
 import { expor, falar } from '../../regras/chefe.js';
 
+const LARGO = 2.9; // quanto sobra para cada lado depois que ela tece as beiradas
 export default {
   id: 'aranha', nome: 'Dona Aranha', titulo: 'A Viúva que Tece Gente',
   r: 3.2, tam: 1.92,
@@ -21,8 +22,14 @@ export default {
       s.fx.bote(b); if (!u.choco) { expor(s, 3.6); falar(s, 'dor'); } return true;
     },
   },
+  // rasga a pele velha: as teias fecham as beiradas do corredor e os fios caem sem parar
+  forma2: {
+    nome: 'A Noiva do Casulo', titulo: 'Ela Rasgou a Própria Pele', dica: 'As teias fecharam as beiradas do corredor!', vida: 0.55,
+    ataques: ['espiral', 'ferrao', 'bote', 'quicar'], furia: 'dupla',
+    sempre(s, b, dt, dano) { s.limE = -LARGO; s.limD = LARGO; if ((b.fio = (b.fio ?? 2) - dt) > 0) return; b.fio = 2.7; const x = (s.rng() * 2 - 1) * LARGO; if (sobra(s, x, 0.8)) aviso(s, x, 0.8, dano, 1.1); },
+  },
   falas: {
-    entra: 'VOCÊ JÁ ESTÁ NA MINHA TEIA.', furia: 'CHEGA DE ESPERAR!', dor: 'MEUS FILHOS!', cai: 'Eles... vão... te achar...', mata: 'Bem quietinha. Assim.',
+    entra: 'VOCÊ JÁ ESTÁ NA MINHA TEIA.', furia: 'CHEGA DE ESPERAR!', dor: 'MEUS FILHOS!', volta: 'ESTA PELE JÁ NÃO ME SERVIA.', cai: 'Eles... vão... te achar...', mata: 'Bem quietinha. Assim.',
     provoca: ['Sinto cada passo seu no fio.', 'Meus filhos acordaram com fome.', 'Quanto mais se mexe, mais se enrola.', 'Vou guardar você para o inverno.'],
   },
   canto: ['Dorme, dorme, no meu fio', 'Já não sente medo ou frio', 'Oito patas vêm ninar', 'Quem não pode mais gritar'],

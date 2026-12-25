@@ -1,6 +1,7 @@
 import { aviso } from '../../regras/perigos.js';
 import { alvo, alvosDe } from '../../regras/alvos.js';
-import { expor, falar, parar } from '../../regras/chefe.js';
+import { inimigo, tropa } from '../../regras/hordas.js';
+import { expor, falar } from '../../regras/chefe.js';
 
 export default {
   id: 'lich', nome: 'Lich Eterno', titulo: 'O Rei que Não Morre',
@@ -18,12 +19,14 @@ export default {
       return false;
     },
   },
-  // NÃO MORRE: cai, a luz volta... e ele levanta mais uma vez
-  antesDeMorrer(s, b) {
-    if (b.voltou) return false;
-    parar(s); b.voltou = true; b.fingindo = true; b.hp = 1; b.cena = 2.8; s.fx.fingiuMorrer(b);
-    b.depois = () => { b.fingindo = false; b.hp = b.max * 0.28; b.cena = 1.6; b.abre = 1.5; b.proxUni = 0.3; s.fx.voltou(b); falar(s, 'volta'); };
-    return true;
+  // NÃO MORRE: cai, a luz volta... e ele levanta sem carne nenhuma, chamando os mortos do chão
+  forma2: {
+    nome: 'O Rei Nu', titulo: 'Só Sobrou o Ódio', dica: 'Os mortos se levantam enquanto ele estiver de pé!', vida: 0.6, finge: true,
+    ataques: ['raios', 'parede', 'chuva', 'espiral'], furia: 'pancada',
+    sempre(s, b, dt) {
+      if ((b.reza = (b.reza ?? 3) - dt) > 0) return; b.reza = 4.6; const t = tropa(s);
+      for (let k = 0; k < 4; k++) { const x = (s.rng() * 2 - 1) * 4.2, z = -17 - s.rng() * 4; if (inimigo(s, t[k % 2], x, z, 0, 0) >= 0) s.fx.levantou(x, z); }
+    },
   },
   falas: {
     entra: 'A MORTE JÁ ME DEVOLVEU DUAS VEZES.', furia: 'LEVANTEM-SE COMIGO!', dor: 'MINHAS ALMAS!', volta: 'EU. NÃO. MORRO.', cai: 'Enfim... o silêncio...', mata: 'Bem-vinda ao coral.',

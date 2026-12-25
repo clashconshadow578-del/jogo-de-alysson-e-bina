@@ -18,7 +18,7 @@ import { correr, calar, dar, forte } from '../tools/ajuda-testes.js';
 const nova = (save = novoSave(), sd = 1) => { const s = calar(correr(novaPartida({ save, rng: semente(sd) }))); s.proxMonstro = s.proxObjeto = 1e9; s.S.regen = 0; return s; };
 const anda = (s, seg, f) => { for (let q = 0; q < seg * 60 && s.modo !== 'fim'; q++) { f?.(q); passo(s, 1 / 60); } };
 const poe = (s, tipo, vida, x = 0, z = -4, elite = 0) => { const i = inimigo(s, tipo, x, z, elite, 0); s.ehp[i] = s.emax[i] = vida; s.ev[i] = 4; return i; };
-const noFim = (s, i, vida) => { entrarChefe(s); const b = s.chefe; b.entrando = false; b.cena = 0; b.z = LUTA.perto; b.d = CHEFES[i]; b.etapa = 3; b.furia = true; b.max = vida * 4; b.hp = vida; b.desce = 0.95; return b; };
+const noFim = (s, i, vida) => { entrarChefe(s); const b = s.chefe; b.entrando = false; b.cena = 0; b.z = LUTA.perto; b.d = CHEFES[i]; b.nome = b.d.nome; b.forma = 2; b.etapa = 3; b.furia = true; b.max = vida * 4; b.hp = vida; b.desce = 0.95; return b; };
 
 test('todo monstro desce reto: nenhum persegue a Prilili', () => {
   for (const d of INIMIGOS) {
@@ -48,7 +48,7 @@ test('elite e capanga morrem no toque se ela aguenta, e matam se ela não aguent
 
 test('todo chefão que encosta: tira a vida que tem, morre se ela aguenta e mata se não aguenta', () => {
   CHEFES.forEach((c, i) => {
-    const s = nova(); s.S.vida = s.vida = 5000; const b = noFim(s, i, 2000); b.voltou = true; let menor = 5000; anda(s, 8, () => { if (s.modo === 'chefe') menor = Math.min(menor, s.vida); b.exposto = 0; });
+    const s = nova(); s.S.vida = s.vida = 5000; const b = noFim(s, i, 2000); let menor = 5000; anda(s, 8, () => { if (s.modo === 'chefe') menor = Math.min(menor, s.vida); b.exposto = 0; });
     assert.equal(s.chefe, null, `${c.id} morreu no toque`); assert.equal(s.conta.chefes, 1); assert.ok(s.recebido >= 1999 && s.recebido <= 2001, `${c.id} tirou ${s.recebido}`);
     const m = nova(); noFim(m, i, 2000); anda(m, 8); assert.equal(m.modo, 'fim', c.id); assert.equal(m.causa.quem, c.nome); assert.ok(m.causa.vida > 1990);
   });
@@ -73,4 +73,10 @@ test('Testa de Ferro: a vida dela também bate em quem encosta', () => {
 test('golpe comum também passa pela defesa e regeneração é parte da vida', () => {
   const s = nova(); s.S.arm = 20; apanhar(s, 40); assert.ok(Math.abs(s.S.vida - 20 - s.vida) < 1e-6);
   s.S.regen = 1; s.S.vida = 1000; s.vida = 100; anda(s, 2); assert.ok(s.vida > 118 && s.vida < 122, String(s.vida));
+});
+
+test('o escudo salva da trombada do chefão e do capanga uma vez, não a luta inteira', () => {
+  const s = nova(); s.reliquias.escudo = 1; s.escudoCd = 0; const b = noFim(s, 0, 1e6); b.max = 4e6; anda(s, 5); assert.equal(s.modo, 'chefe'); assert.equal(b.voltas, 1); assert.ok(s.escudoCd > 60); assert.ok(b.hp > 9e5);
+  b.desce = 0.97; b.z = LUTA.perto; anda(s, 6); assert.equal(s.modo, 'fim', 'na segunda o escudo ainda está rachado');
+  const e = nova(), i = poe(e, 0, 800, 0, -4, 2); e.reliquias.escudo = 1; e.escudoCd = 0; anda(e, 1.4); assert.ok(e.ehp[i] > 0 && e.escudoCd > 20);
 });
