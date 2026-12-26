@@ -37,6 +37,7 @@ import { desenharAura, desenharConjunto, encantoDe } from './auras.js';
 import { RELIQUIA } from './magias.js';
 import { MODELOS_TAREFAS } from './modelos/tarefas.js';
 import { desenharTarefa } from './tarefas.js';
+import { desenharMarcha } from './marcha.js';
 import { desenharPortal } from './portais.js';
 
 const PERTO = -15; // a vida só aparece em cima de quem já está chegando
@@ -140,7 +141,8 @@ export class Cena {
     this.pos.set(mix(hx * 0.22, mx, k), mix(y, 2.3, k), mix(z, mix(8.6 + mo * 2.6, 6.2 + mo * 1.1, e), k)); this.olha.set(mix(hx * 0.12, mx, k), mix(alvoY, mix(0.8 - mo * 0.55, 1.55 - mo * 0.1, e), k), mix(alvoZ, 0, k));
     const T = this.fx.treme * this.fx.treme * 0.55, t = this.t * 38;
     this.pos.x += Math.sin(t * 1.1) * T; this.pos.y += Math.sin(t * 1.37 + 2) * T;
-    this.cam.position.copy(this.pos); this.cam.fov = mix(fovJ, fovM, k); this.cam.lookAt(this.olha);
+    const vento = s ? Math.min(9, (s.marcha - 1) * 5.5) : 0; // correndo mais, a lente abre: a pista estica
+    this.cam.position.copy(this.pos); this.cam.fov = mix(Math.min(90, fovJ + vento), fovM, k); this.cam.lookAt(this.olha);
     this.cam.rotateZ(Math.sin(t * 0.9) * T * 0.02); this.cam.updateProjectionMatrix();
   }
 
@@ -179,7 +181,7 @@ export class Cena {
   grupo(L, t, s, X, rot, dt) {
     // a passada: corre na partida, descansa no menu; andando de lado ela acelera o passo e tomba o corpo para onde vai
     const vx = s ? s.vx : 0, liga = Math.min(1, dt * 7), antes = this.passo; this.corre += ((s ? (s.escolha ? 0.55 : 1) : 0.12) - this.corre) * liga; this.tomba += (Math.max(-0.3, Math.min(0.3, vx * 0.032)) - this.tomba) * liga;
-    this.passo += dt * (s ? 9.5 + Math.min(6, Math.abs(vx) * 0.7) : 2.6); PASSO.value = this.passo; MONTA.value = this.monta ? 1 : 0; POSE.value.set(this.tomba, s ? 0.1 + Math.min(1, this.fx.recuo) * -0.1 : 0, this.corre * (this.monta ? 0.3 : 1), 0);
+    this.passo += dt * (s ? (9.5 + Math.min(6, Math.abs(vx) * 0.7)) * Math.sqrt(s.marcha) : 2.6); PASSO.value = this.passo; MONTA.value = this.monta ? 1 : 0; POSE.value.set(this.tomba, s ? 0.1 + Math.min(1, this.fx.recuo) * -0.1 : 0, this.corre * (this.monta ? 0.3 : 1), 0);
     if (s && !this.monta && Math.floor(this.passo / Math.PI) !== Math.floor(antes / Math.PI)) { const l = Math.floor(this.passo / Math.PI) % 2 ? 1 : -1; this.po.push([X + l * 0.16, 0.1, 0]); if (this.po.length > 7) this.po.shift(); } // poeirinha onde o pé bate
     for (const p of this.po) { p[2] += dt; p[1] += dt * 4; const k = p[2] / 0.5; if (k < 1) L.sombra.poe(F.bola, p[0] + vx * -0.02 * k, 0.12 + k * 0.28, p[1], 0.35 + k * 0.75, 0, 1, 0.3 * (1 - k), 0.62, 0.55, 0.5); }
     const fase = this.passo, fl = s && s.furiaVisual, bate = 1 + this.fx.recuo * 0.05;
@@ -191,7 +193,7 @@ export class Cena {
       if (lote) lote.poe(X, y, espaco === 'asas' ? 0 : this.fx.recuo * 0.12, porte, rot, espaco === 'asas' ? fase * 1.6 : fase, 0, 0, 1, 1, 1, espaco === 'asas' ? 1 : bate);
       if (tem) desenharAura(L, id, rar, t, X, y, 0, sr, cr);
     }
-    auraTalentos(L, this.tal, t, s, X, y); if (s?.manada > 0 && this.fantasmas) manada(s, (k, x, z, e, f) => this.fantasmas[k].poe(x, 0.05, z, e, Math.PI, this.passo * 1.5 + f));
+    if (s) desenharMarcha(L, s, t, X, y); auraTalentos(L, this.tal, t, s, X, y); if (s?.manada > 0 && this.fantasmas) manada(s, (k, x, z, e, f) => this.fantasmas[k].poe(x, 0.05, z, e, Math.PI, this.passo * 1.5 + f));
     if (this.conjunto) desenharConjunto(L, this.conjunto, t, X, 0);
     L.sombra.poe(F.risco, X, 0.03, 0, this.monta ? 2.3 : 1.7, 0, 1, 0.75, 0, 0, 0);
     if (s && s.ultAtivo > 0) L.chao.poe(F.anel, X, 0.06, 0, 3 + Math.sin(t * 20) * 0.3, 0, 1, 1, 1, 0.35, 0.5);

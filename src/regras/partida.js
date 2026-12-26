@@ -5,6 +5,7 @@ import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { PRESSAO } from '../conteudo/pressao.js';
 import { perigoInicial } from './pressao.js';
+import { moverMarcha } from './marcha.js';
 import { criarMemoria, compactar } from './memoria.js';
 import { recalcular, curar } from './atributos.js';
 import { sortearReliquias, pegarReliquia } from './premios.js';
@@ -45,7 +46,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.prox = 1; // próximo número de identificação
   s.objetos = []; s.perigos = []; s.bombas = []; s.buracos = []; s.zonas = []; s.chefe = null;
 
-  s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0;
+  s.x = 0; s.alvo = 0; s.vx = 0; s.t = 0; s.dist = 0; s.marcha = 1; s.disparada = 0; s.disparadaF = 0; // marcha = quantas vezes o passo normal ela está correndo: ver marcha.js
   s.fase = 1; s.ato = 1; s.ft = 0; // fase = mapa (depois do 10 recomeça mais fundo); ato = 1 a 5 dentro dele
   s.modo = 'runas'; // runas (portão para escolher) | corrida | limpando | chefe | vitoria | fim
   s.trecho = 1; s.tranca = 0; s.tarefa = null; s.ultTarefas = []; s.fugas = 0; s.nascidos = 0; // o trecho do ato, a tarefa dele, há quanto tempo o portão está trancado, e quem fugiu neste mapa: ver tarefas.js
@@ -70,7 +71,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.runas = {}; s.lista = []; s.joias = {}; s.livros = {}; s.reliquias = {}; // tudo que a arma já tem; lista = as runas na ordem em que chegaram
   s.cd = 0.3; s.nBala = 0; s.cadAgora = 0; s.raiva = 0; s.raivaT = 0; s.tFogo = 0; s.tPraga = 0;
 
-  s.perigo = 0; s.perigoVisto = 0; s.folga = PRESSAO.longe; s.ultMorte = -9; s.perigoAto1 = -1; // ver pressao.js
+  s.perigo = 0; s.perigoVisto = 0; s.folga = PRESSAO.longe; s.ultMorte = -9; s.perigoAto1 = -1; s.vidaPiso = 0; s.vidaSoma = 0; s.vidaT = 0; s.perigoTeto = 0; s.veterana = clamp(((save.melhorFase - 1) * 5 + save.melhorAto - 1) / 5, 0, 1); // ver pressao.js
   s.moedas = 0; s.fracao = 0; s.abates = 0; s.recebido = 0; s.multOuro = 0;
   s.danoTotal = 0; s.danos = new Float64Array(128); s.danosAntes = new Float64Array(128); s.vale = new Float32Array(128).fill(1); s.manjado = null; s.dps = 0; s.dpsAc = 0; s.dpsT = 0;
   s.ult = 0; s.ultAtivo = 0; s.escudoCd = 0; s.fenixUsada = false; s.girar = 0;
@@ -78,7 +79,7 @@ export function novaPartida({ save, rng = Math.random, fx = SEM_FX, bonus = 1 })
   s.S = {}; s.relogio = {}; // relógios dos efeitos dos itens: ver magias.js
 
   recalcular(s); s.vida = s.S.vida; // já vale para as contas daqui em diante: tem poder que olha quanto falta de vida
-  s.perigo = perigoInicial(s); novaTarefa(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
+  s.perigo = perigoInicial(s); s.perigoTeto = s.perigo + PRESSAO.porTrecho; novaTarefa(s); s.perigoVisto = Math.floor(s.perigo / PRESSAO.aviso);
   s.trocas = s.S.trocas;
   const tipos = ['dano', 'cad']; for (let k = 0; k < s.S.joiaIni; k++) ganharJoia(s, tipos[k % 2], JOIAS[tipos[k % 2]].v); // porta-joias da loja: rubi e topázio, um de cada vez
   s.vida = s.S.vida;
@@ -95,7 +96,7 @@ export function passo(s, dt) {
   const contra = (l) => (s.vento * l < 0 ? 0.42 : 1); // andar contra o vento custa
   s.x = clamp(s.x + clamp(s.alvo - s.x, -passada * contra(-1) * dt, passada * contra(1) * dt), s.limE, s.limD);
   s.vx = (s.x - antes) / dt;
-  const vel = s.modo === 'chefe' ? 2 : RITMO.corrida;
+  moverMarcha(s, dt); const vel = s.modo === 'chefe' ? 2 : RITMO.corrida * s.marcha;
   s.dist += vel * dt;
   if (s.S.regen) curar(s, s.S.regen / 100 * s.S.vida * dt);
   if (s.escudoCd > 0) s.escudoCd -= dt;

@@ -1,6 +1,7 @@
 // Portais, selos, almas, baús, barricadas e barris que vêm pelo corredor.
 import { PISTA } from '../conteudo/fases.js';
 import { RITMO } from '../conteudo/ritmo.js';
+import { MARCHA } from '../conteudo/marcha.js';
 import { CAOS } from '../conteudo/rebirth.js';
 import { LONGE } from './memoria.js';
 import { ganharDom, sortearDons, tirosDoDom } from './dons.js';
@@ -55,7 +56,7 @@ export function moverObjetos(s, dt, vel) {
     if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 8);
     if (p.t === 'alvo') { if (!p.fora) moverAlvo(s, p, dt); if (s.modo === 'fim') return; if (p.fora && s.objetos[i] === p) s.objetos.splice(i, 1); continue; }
     const antes = p.z;
-    p.z += (p.vz || vel + 2) * dt; if (p.t === 'alma' && p.z > -7 && Math.abs(s.x - p.x) < 2.4) p.x += Math.sign(s.x - p.x) * Math.min(Math.abs(s.x - p.x), 3.5 * dt); // a alma sente quando ela chega perto
+    p.z += (p.vz || (vel - RITMO.corrida) * MARCHA.carona + RITMO.corrida + 2) * dt; if (p.t === 'alma' && p.z > -7 && Math.abs(s.x - p.x) < 2.4) p.x += Math.sign(s.x - p.x) * Math.min(Math.abs(s.x - p.x), 3.5 * dt); // a alma sente quando ela chega perto
     if (!p.fora && antes < -0.3 && p.z >= -0.3 && Math.abs(s.x - p.x) < p.w + (p.t === 'portal' ? 0.15 : 0.4)) {
       if (p.t === 'portal') passarPortal(s, p);
       else if (p.t === 'mimo') pegarMimo(s, p);
@@ -73,6 +74,6 @@ export function moverObjetos(s, dt, vel) {
 
 export function passarPortal(s, p) {
   for (const o of s.objetos) if (o.par === p.par) o.fora = true;
-  ganharDom(s, p.g, p.v, p.preco);
+  ganharDom(s, p.g, p.v, p.preco); DONS[p.g].pegar?.(s);
   s.fx.portal(p);
 }

@@ -3,9 +3,9 @@ import { TAREFAS, PRIMEIRAS, TRECHOS, FUGA } from '../conteudo/tarefas.js';
 import { RITMO } from '../conteudo/ritmo.js';
 import { PRESSAO } from '../conteudo/pressao.js';
 import { CRISTAIS } from '../conteudo/lojinha.js';
-import { andamento } from './ato.js';
+import { genteAgora } from './ato.js';
 
-const esperado = (s) => RITMO.fluxo(s.fase, Math.min(1, andamento(s) + 0.03)) * PRESSAO.onda(s.perigo) * (1 + s.pacto.gente) * RITMO.duracao(s.fase) / TRECHOS;
+const esperado = (s) => genteAgora(s, 0.03) * PRESSAO.onda(s.perigo) * (1 + s.pacto.gente) * RITMO.duracao(s.fase) / TRECHOS;
 function sortear(s) {
   if (s.fase === 1 && s.ato === 1) return PRIMEIRAS[s.trecho - 1];
   const l = Object.keys(TAREFAS).filter((id) => !s.ultTarefas.includes(id)); return l[Math.floor(s.rng() * l.length)];

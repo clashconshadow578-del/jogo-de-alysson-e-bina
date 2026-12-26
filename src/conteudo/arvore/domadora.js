@@ -3,6 +3,7 @@ import { baterTalento, naFaixa } from '../../regras/armas.js';
 import { cada, temAlvo, maisForte, lugar } from '../../regras/magias.js';
 import { CHEFE, moeda } from '../../regras/dano.js';
 import { RITMO } from '../ritmo.js';
+import { disparada } from '../../regras/marcha.js';
 
 const marcado = (s, i) => s.alvoDaVez && s.eid[i] === s.alvoDaVez;
 export const domadora = {
@@ -23,7 +24,8 @@ export const domadora = {
         sempre(s, dt) { if (!temAlvo(s) || !cada(s, 'chicotada', dt, 6)) return; naFaixa(s, 11, 7, (i) => { baterTalento(s, i, 6); if (i !== CHEFE) s.ekz[i] -= 7; }); s.fx.talento('chicotada', s.x, 0); } },
       chave: { nome: 'Caça Grossa', da: { grande: 0.7, miudo: -0.15 } } },
     { nome: 'Vento', p: ['vel', 'cad', 'vel'],
-      a: { nome: 'Pé de Vento', da: { vel: 0.1 } },
+      a: { nome: 'Pé de Vento', icone: 'fuga', da: { vel: 0.1 }, desc: 'Desvia 10% mais rápido. E 8% dos monstros que você derruba fazem você disparar por 4 segundos: corre 60% mais rápido pela fase',
+        matar(s) { if (s.rng() < 0.08 && disparada(s)) s.fx.talento('vento', s.x, 0); } },
       b: { nome: 'Passo de Gato', da: { vel: 0.08, cad: 0.08 } },
       c: { nome: 'Poeira nos Olhos', icone: 'onda', desc: '1 em cada 8 golpes passa direto e não acerta nela',
         apanhar(s, d) { if (s.rng() >= 0.125) return d; s.fx.talento('poeira', s.x, 0); return 0; } },

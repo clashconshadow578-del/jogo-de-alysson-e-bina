@@ -13,7 +13,7 @@ import { receberMontaria, escolherMontaria } from '../src/progresso/arsenal.js';
 const ids = Object.keys(MONTARIAS), espiao = () => { const viu = []; return [viu, new Proxy({}, { get: (_, nome) => (...a) => { viu.push([nome, ...a]); } })]; };
 const em = (id, fx, n = 1) => { const save = novoSave(); if (id) { save.montarias[id] = n; save.montaria = id; } const s = novaPartida({ save, rng: semente(5), ...(fx && { fx }) }); s.modo = 'corrida'; s.portoes = 0; s.escolha = null; s.tarefa.feito = true; s.cd = 1e9; return s; };
 const alvo = (s, x, z, hp = 1e6) => { const i = inimigo(s, 0, x, z, 0, 0); s.ehp[i] = s.emax[i] = hp; s.ev[i] = -4; return i; };
-const anda = (s, t) => { for (let k = 0; k < t * 60; k++) { s.proxMonstro = s.proxObjeto = s.cd = 1e9; passo(s, 1 / 60); } };
+const anda = (s, t) => { for (let k = 0; k < t * 60; k++) { s.proxMonstro = s.proxObjeto = s.cd = 1e9; for (let i = 0; i < s.n; i++) if (s.ez[i] > -2) s.ez[i] -= 5; passo(s, 1 / 60); } }; // montada ela corre mais: os alvos voltam para a frente
 
 test('0,2% é a mais comum; as outras são cada vez mais raras, e o Leão Albino é a mais rara de todas', () => {
   assert.equal(MONTARIAS.caramelo.chance, 0.002); for (let i = 1; i < ids.length; i++) assert.ok(MONTARIAS[ids[i]].chance < MONTARIAS[ids[i - 1]].chance, ids[i]);

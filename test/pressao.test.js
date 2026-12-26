@@ -44,7 +44,7 @@ test('itens lendários também respeitam a vista', () => {
 });
 
 test('perigo sobe com a horda morrendo longe, desce com ela perto e cai quando a Prilili apanha', () => {
-  const roda = (z, matando, forca = 40) => { const s = nova(forte(novoSave(), 200)); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; for (let q = 0; q < 40 * 20; q++) { s.proxMonstro = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
+  const roda = (z, matando, forca = 40) => { const s = nova(forte(novoSave(), 200)); if (forca) dar(s, 'porrada', forca); calar(s); s.perigo = 10; s.perigoTeto = 1e9; for (let q = 0; q < 40 * 20; q++) { s.proxMonstro = s.proxObjeto = 1e9; s.vida = s.S.vida; s.ft = 10; s.n = 0; if (matando) s.ultMorte = s.t; const i = inimigo(s, 0, 4, z, 0, 0); s.ev[i] = 0; passo(s, 1 / 40); } return s.perigo; };
   assert.ok(roda(-40, true) > 14); assert.ok(roda(-17, true) > 11); assert.equal(roda(-11, true), 10); assert.ok(roda(-3, true) < 5);
   assert.ok(roda(-40, true, 0) < 14, 'arma fraca que só vence por golpe de sorte para de subir o perigo');
   assert.equal(roda(-40, false), 10, 'horda só parada lá longe não conta');

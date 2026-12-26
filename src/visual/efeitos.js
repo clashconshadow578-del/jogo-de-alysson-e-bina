@@ -14,6 +14,7 @@ import { CARA, SKILL, SKILL_HEROI, PAUSA_ARMA } from './armas.js';
 import { clarao } from './luz.js';
 import { num } from '../telas/formato.js';
 import { AVISOS_TAREFA } from './tarefas.js';
+import { AVISOS_MARCHA } from './marcha.js';
 import { AVISOS_DOM } from './portais.js';
 import { INIMIGOS } from '../conteudo/inimigos/index.js';
 
@@ -232,4 +233,4 @@ export class Efeitos {
 }
 Object.assign(Efeitos.prototype, GOLPES);
 // os avisos das tarefas e dos portais moram nos arquivos delas
-Object.assign(Efeitos.prototype, AVISOS_TAREFA, AVISOS_DOM);
+Object.assign(Efeitos.prototype, AVISOS_TAREFA, AVISOS_DOM, AVISOS_MARCHA);

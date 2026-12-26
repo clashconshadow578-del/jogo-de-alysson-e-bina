@@ -110,6 +110,8 @@ const SONS = {
   d_tomada: [0.09, () => { nota('sawtooth', rnd(1500), 200, 0.1, 0.05); ruido(0.08, 0.08, 6000, 2500, 'highpass'); }],
   d_frio: [0.1, () => { nota('sine', rnd(2300), 1700, 0.14, 0.04); ruido(0.08, 0.05, 7000, 4000, 'highpass'); }],
   d_teimosia: [0.5, () => { nota('triangle', 330, 660, 0.2, 0.1); ruido(0.15, 0.1, 500, 1400, 'bandpass'); }],
+  d_disparada: [0.4, () => { [523, 659, 784, 1047].forEach((f, i) => nota('square', f, f * 1.03, 0.06, 0.04, i * 0.045)); }],
+  disparada: [0.6, () => { ruido(0.45, 0.2, 500, 5200, 'bandpass'); nota('triangle', 330, 990, 0.28, 0.08); [523, 784].forEach((f, i) => nota('square', f, f * 1.02, 0.07, 0.035, 0.05 + i * 0.07)); }],
   d_embalo: [0.4, () => { [659, 880, 1175].forEach((f, i) => nota('square', f, f, 0.08, 0.04, i * 0.05)); }],
   d_fome: [0.4, () => { nota('sawtooth', 120, 240, 0.35, 0.09); ruido(0.3, 0.12, 400, 1600, 'bandpass'); }],
   d_coracao: [0.4, () => { nota('sine', 90, 55, 0.14, 0.24); nota('sine', 90, 55, 0.16, 0.24, 0.18); nota('triangle', 784, 1047, 0.3, 0.07, 0.2); }],
@@ -240,7 +242,7 @@ export const somFx = {
   nivel: () => tocar('nivel'), alerta: () => tocar('alerta'), chefe: () => tocar('chefe'), chefeChegou: () => tocar('bote'), etapaChefe: () => tocar('rachou'), passoChefe: () => tocar('passo'), unica: () => tocar('agouro'), exposto: () => tocar('fraco'), escudoChefe: () => tocar('ferro'), bote: () => tocar('bote'), chegando: () => tocar('agouro'),
   trombada: (x, z, pegou) => tocar(pegou ? 'trombou' : 'errou'), chocou: () => tocar('chocou'), puxaAr: () => tocar('puxaAr'), labareda: () => tocar('labareda'), tinta: () => tocar('tinta'), blindou: () => tocar('pedra'), rachou: () => tocar('rachou'), comeu: () => tocar('comeu'), caiu: () => tocar('sinoMorto'), novaForma: () => tocar('chefe'), miraCapanga: () => tocar('agouro'), investida: () => tocar('bote'), capangaBravo: () => tocar('perigoso'), capangaLevanta: () => tocar('chefe'), olhando: () => tocar('olhando'), viu: () => tocar('viu'), chefeMorto: () => tocar('chefeMorto'),
   capanga: () => tocar('capanga'), perigoSubiu: () => tocar('perigoso'), atoVencido: () => tocar('ato'),
-  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => { tocar('portal'); if (p.preco) tocar('pacto'); }, dom: (id) => tocar('d_' + id),
+  perigo: () => tocar('golpe'), portalSubiu: () => tocar('sobe'), portal: (p) => { tocar('portal'); if (p.preco) tocar('pacto'); }, dom: (id) => tocar('d_' + id), disparada: () => tocar('disparada'),
   trancou: () => tocar('trancou'), tarefaFeita: () => tocar('feito'), almaPega: () => tocar('alma'), selo: () => tocar('rachou'), chave: () => tocar('chave'), chaveFugiu: () => tocar('fugiu'), ovoTrinca: () => tocar('trinca'), ovoQuebrou: () => tocar('ovoQuebrou'), fugiu: () => tocar('escapuliu'), quebrou: (p) => tocar(p.t === 'bau' ? 'bau' : p.t === 'alvo' ? 'rachou' : 'morte'), poder: () => tocar('poder'), mimo: () => tocar('mimo'),
   portao: () => tocar('portao'), sorteou: () => tocar('dado'), runa: () => tocar('runa'), joiaUnica: () => tocar('unica'), joia: () => tocar('joia'), cutucao: () => tocar('cutucao'), catapora: () => tocar('catapora'), churrasco: () => tocar('churrasco'), troco: () => tocar('troco'), raiva: (n) => n === 1 && tocar('raiva'),
 };

@@ -29,7 +29,7 @@ import { ARVORE } from '../src/conteudo/rebirth.js';
 
 // falta vida? compara a dela com a de um monstro comum no fim deste mapa: 0 = está sobrando, 2 = encostou, morreu
 export const medo = (s) => Math.max(0, Math.min(2, 1 + Math.log(10 * RITMO.hp(s.fase, s.ato / 5) * PRESSAO.hp(s.perigo) * defesa(s) / s.S.vida) / 2));
-const GOSTO = { ricochete: 1.3, gemeo: 1.8, pipoca: 1, tomada: 2.4, frio: 1, grandao: 0.8, cara: 0.9, teimosia: 0.5, embalo: 9, fome: 11, coracao: 7, vampira: 12, medalha: 2.6, empurrao: 0.6, rasteira: 0.15, cofre: 1.5 }; // quanto vale 1 ponto de cada portal
+const GOSTO = { ricochete: 1.3, gemeo: 1.8, pipoca: 1, tomada: 2.4, frio: 1, grandao: 0.8, cara: 0.9, teimosia: 0.5, embalo: 9, disparada: 1.2, fome: 11, coracao: 7, vampira: 12, medalha: 2.6, empurrao: 0.6, rasteira: 0.15, cofre: 1.5 }; // quanto vale 1 ponto de cada portal
 // decide para onde andar: foge de perigo, escolhe o melhor portão e mira em alguém
 export function pensar(s) {
   if (s.olhar === 2) return s.x; // o Olhão está olhando: ninguém se mexe

@@ -2,6 +2,7 @@
 // Passou no portal, o dom é seu até o fim da partida, e o mesmo dom soma quantas vezes você pegar. Não tem limite.
 //   v = quanto o portal traz (em %)   passo = quanto sobe cada vez que ele leva os tiros que pede   custo = pede mais tiros (1 = normal)
 //   desc(q) = o texto do painel, com q = o valor já escrito   peso = chance no sorteio   desde = mapa em que começa a aparecer
+//   pegar(s) = o que acontece na hora em que ela passa no portal
 //   momentos: tiro, acertar, matar, sempre, apanhar, tarefa (cumpriu uma). f = o valor somado (12% vira 0,12)
 // O desenho de cada um fica em visual/dons.js, e o som em som/som.js
 import { danoTiro, disparar } from '../regras/arma.js';
@@ -11,6 +12,8 @@ import { baterDom, vezes, DOM_BOMBA } from '../regras/dons.js';
 import { cristal } from '../regras/lojinha.js';
 import { cada, proximos, lugar } from '../regras/magias.js';
 import { livre } from '../regras/armas.js';
+import { disparada } from '../regras/marcha.js';
+import { MARCHA } from './marcha.js';
 import { INIMIGOS } from './inimigos/index.js';
 
 // Fome e Coração: a primeira subida pede 60 mortes e cada uma das seguintes pede 25 a mais. Não para nunca, mas não vira bola de neve quando a horda engrossa
@@ -48,6 +51,11 @@ export const DONS = {
   teimosia: {
     nome: 'Teimosia', curta: 'Pouca vida, menos dano levado', cor: '#58b4ff', icone: 'chilique', v: 12, passo: 0.6, peso: 2, desc: (q) => `Quanto menos vida você tem, menos os golpes tiram. Força ${q}`,
     apanhar(s, d, f) { const falta = 1 - Math.max(0, s.vida / s.S.vida); if (falta > 0.3) s.fx.dom('teimosia', s.x, 0); return d / (1 + 2.5 * f * falta); },
+  },
+  disparada: {
+    nome: 'Pé na Tábua', curta: 'Matou, pode sair correndo', cor: '#3dffc8', icone: 'fuga', v: 5, passo: 0.3, peso: 4, desc: (q) => `${q} dos monstros que você derruba fazem você disparar por ${MARCHA.disparada.seg} segundos: a fase inteira passa mais rápido. Quanto maior a chance, mais rápido`,
+    pegar(s) { disparada(s, MARCHA.disparada.seg * 1.5); s.fx.dom('disparada', s.x, 0); },
+    matar(s, x, z, f) { if (vezes(s, Math.min(1, f))) disparada(s, MARCHA.disparada.seg, MARCHA.disparada.forca + MARCHA.disparada.porTiro * f); },
   },
   embalo: {
     nome: 'Embalo', curta: 'Matou em seguida, atira mais', cor: '#ffd21f', icone: 'pressa', v: 0.6, passo: 0.1, peso: 2, desc: (q) => `Cada morte seguida dá +${q} de cadência, até 20. Parou de matar, zerou`,

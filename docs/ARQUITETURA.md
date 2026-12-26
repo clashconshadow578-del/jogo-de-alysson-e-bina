@@ -32,7 +32,8 @@ test/          Testes automáticos
 | Quanto quem foge deixa o chefão mais forte (`FUGA`) | `src/conteudo/tarefas.js` |
 | Quantos monstros por segundo (`fluxo`) e o tamanho do caminho (`duracao`) | `src/conteudo/ritmo.js` |
 | Dons dos portais, pactos e os preços deles | `src/conteudo/dons.js` |
-| Perigo: quando sobe, quando desce e o que ele piora | `src/conteudo/pressao.js` |
+| Velocidade da corrida: disparada, teto e o quanto portal e baú acompanham | `src/conteudo/marcha.js` (a montaria tem o `corre` dela em `montarias.js`) |
+| Perigo: quando sobe, quando desce, o que ele piora, e a escada da vida (`subida`, `porTrecho`) | `src/conteudo/pressao.js` |
 | Até onde as armas alcançam (`vista`) e empurram (`empurra`) | `src/conteudo/ritmo.js` |
 | O que acontece em cada um dos 5 atos, e os números do capanga (vida, golpes, investida, quem se levanta) | `src/conteudo/atos.js` |
 | Como o capanga luta | `src/regras/capanga.js` (o desenho em `src/visual/capanga.js`) |

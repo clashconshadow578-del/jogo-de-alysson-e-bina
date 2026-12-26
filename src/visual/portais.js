@@ -8,7 +8,7 @@ import { num } from '../telas/formato.js';
 
 const { sin, cos } = Math, rgb = (h) => new THREE.Color(h).toArray();
 // a figura de cada dom, na tela e nos efeitos
-export const FIGURA_DOM = { ricochete: F.brilho, gemeo: F.gota, pipoca: F.flor, tomada: F.raio, frio: F.floco, grandao: F.caveira, cara: F.olho, teimosia: F.redemoinho, embalo: F.estrela, fome: F.chama, coracao: F.coracao, vampira: F.lua, medalha: F.planeta, empurrao: F.bolha, rasteira: F.pena, cofre: F.cristal };
+export const FIGURA_DOM = { ricochete: F.brilho, gemeo: F.gota, pipoca: F.flor, tomada: F.raio, frio: F.floco, grandao: F.caveira, cara: F.olho, teimosia: F.redemoinho, embalo: F.estrela, disparada: F.seta, fome: F.chama, coracao: F.coracao, vampira: F.lua, medalha: F.planeta, empurrao: F.bolha, rasteira: F.pena, cofre: F.cristal };
 const RGB = Object.fromEntries(Object.keys(DONS).map((k) => [k, rgb(DONS[k].cor)]));
 const valor = (v) => `+${v < 100 ? v.toFixed(v < 10 ? 2 : 1).replace(/\.?0+$/, '').replace('.', ',') : num(v)}%`;
 
@@ -39,6 +39,7 @@ export const DOM_FX = {
   frio(e, x, z) { e.grande(F.floco, x, 1, z, 0.4, 1.8, cor('frio'), 0.4, { gira: 2 }); e.solta(F.cristal, x, 0.8, z, '#dff8ff', 4, { v: 2.4, s: 0.35, gira: 3 }); },
   teimosia(e, x) { e.grande(F.redemoinho, x, 1.2, 0.2, 1.6, 3.4, cor('teimosia'), 0.45, { gira: 5, preso: 1 }); e.texto('NEM DOEU!', x, 3, 0, 0.62, '#9fd4ff', 0.9); },
   embalo(e, x) { e.grande(F.estrela, x, 1.3, 0, 1, 4, cor('embalo'), 0.4, { gira: 3, preso: 1 }); e.solta(F.estrela, x, 1.3, 0, cor('embalo'), 8, { v: 5, s: 0.45, gira: 5 }); e.texto('EMBALOU!', x, 3.2, 0, 0.7, cor('embalo'), 0.9); },
+  disparada(e, x) { e.solta(F.seta, x, 1.2, 0, cor('disparada'), 7, { v: 2.4, vy: 2, g: 1, s: 0.6, rot: 0 }); },
   fome(e, x) { e.solta(F.chama, x, 1, 0, cor('fome'), 14, { v: 2.6, g: -6, s: 0.7 }); e.anel(x, 0, 3.6, cor('fome'), 0.4); e.texto('MAIS DANO!', x, 3.2, 0, 0.66, cor('fome'), 1); },
   coracao(e, x) { e.grande(F.coracao, x, 1.4, 0.2, 0.6, 3.6, cor('coracao'), 0.6, { preso: 1 }); e.solta(F.coracao, x, 1.4, 0, cor('coracao'), 9, { v: 3, g: -4, s: 0.5 }); e.texto('MAIS VIDA!', x, 3.2, 0, 0.66, '#ff8ab0', 1); },
   vampira(e, x, z) { traco(e, x, z, e.hx, 0, cor('vampira'), 0.22, 0.3); e.solta(F.gota, x, 1, z, cor('vampira'), 4, { v: 1.6, vz: Math.min(9, -z * 1.5), g: 0, s: 0.4, T: 0.5 }); e.grande(F.coracao, e.hx, 2, 0.2, 0.3, 1, '#ff9ab4', 0.35, { vy: 1.5, preso: 1 }); },

@@ -61,6 +61,7 @@ export const AVISOS_TAREFA = {
   ovoTrinca(m) { m.treme = this.t + 0.25; this.cacos(m.x, 1.2, -2.2, '#eafff2', 5, 4, 0.2); this.anel(m.x, -2.3, 2.2, '#ff8290', 0.25); },
   ovoQuebrou(m) { this.cacos(m.x, 1, -2.3, '#eafff2', 24, 6, 0.32); this.solta(F.gota, m.x, 1, -2.3, '#ffd23c', 10, { v: 4, s: 0.6 }); this.grande(F.poca, m.x, 0.07, -2.3, 0.6, 2.8, '#ffc93c', 1.6, { rapido: 1 }); this.texto('QUEBROU!', m.x, 2.8, -2.3, 0.9, '#ff8290', 1.3); this.tremer(0.3); },
   tarefaFeita(m) { const c = TAREFAS[m.id].cor; for (let i = 0; i < 3; i++) this.anel(this.hx, 0, 4 + i * 4, c, 0.5 + i * 0.15); this.solta(F.estrela, this.hx, 1.6, 0, c, 22, { v: 6, s: 0.6, gira: 5, T: 1 }); this.cacos(this.hx, 2, -1, '#8ff0ff', Math.min(40, m.premio), 6, 0.24); clarao(this.hx, 2.4, 0, c, 15, 0.7); this.texto(`+${num(m.premio)}`, this.hx, 3.4, 0, 1, '#8ff0ff', 1.4); },
+  trecho(n, mais) { this.texto(`BICHOS +${mais}% VIDA`, 0, 3.2, -13, 1.1, '#ff9a8a', 1.7); },
   trancou() { this.tremer(0.45); clarao(0, 4, -33, '#ff3a4a', 20, 0.8); },
   fugiu(x) { if (!this.freio('fugiu', 0.12)) this.solta(F.risco, x, 0.4, 5.5, '#ff5a6a', 1, { v: 0.5, s: 0.9, T: 0.35 }); },
 };

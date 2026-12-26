@@ -13,7 +13,7 @@ import { trombar, errar, recuar, baterVida } from './trombada.js';
 import { andarCapanga } from './capanga.js';
 import { golpe } from './arma.js';
 import { limparEstados } from './estados.js';
-import { andamento, atoDe } from './ato.js';
+import { andamento, atoDe, vidaComum, genteAgora } from './ato.js';
 import { sortearMutacoes, mutar, cadaMutacao } from './mutar.js';
 import { escapou } from './tarefas.js';
 
@@ -21,7 +21,7 @@ import { escapou } from './tarefas.js';
 export function inimigo(s, tipo, x, z, elite = 0, mut = elite ? 0 : sortearMutacoes(s)) {
   if (s.n >= MAX_INI) return -1;
   const i = s.n++, d = INIMIGOS[tipo], lei = leis(s.fase);
-  const hp = d.hp * RITMO.hp(s.fase, andamento(s)) * (elite ? PRESSAO.hpChefe : PRESSAO.hp)(s.perigo) * (1 + CAOS.vida * s.caos) * (1 + s.pacto.vida) * (elite ? ELITE.hp * lei.nobre : 1);
+  const comum = vidaComum(s), hp = d.hp * (elite ? Math.max(RITMO.hp(s.fase, andamento(s)) * PRESSAO.hpChefe(s.perigo), comum * ELITE.minimo) : comum) * (1 + CAOS.vida * s.caos) * (1 + s.pacto.vida) * (elite ? ELITE.hp * lei.nobre : 1);
   s.ex[i] = clamp(x, -PISTA + 0.4, PISTA - 0.4); s.ez[i] = z;
   s.ehp[i] = s.emax[i] = hp;
   const porte = RITMO.porte * (elite ? ELITE.escala : 1); s.er[i] = d.r * porte; limparEstados(s, i);
@@ -55,7 +55,7 @@ let VALE = null, TETO = null;
 const pesar = () => { VALE = INIMIGOS.map((d) => (d.horda ? Math.max(1, 4 / Math.max(0.5, d.horda(4))) : 1)); TETO = INIMIGOS.map((d) => (d.horda ? 3 * Math.min(12, d.horda(1e9)) : Infinity)); };
 export function brotar(s, dt, parte = 1) {
   if (!VALE) pesar();
-  const ritmo = RITMO.fluxo(s.fase, andamento(s)) * PRESSAO.onda(s.perigo) * (1 + s.pacto.gente) * parte; if (ritmo <= 0) return;
+  const ritmo = genteAgora(s) * PRESSAO.onda(s.perigo) * (1 + s.pacto.gente) * parte; if (ritmo <= 0) return;
   s.proxMonstro -= dt;
   for (let q = 0; s.proxMonstro <= 0 && q < 40; q++) {
     let tipo = sortearTipo(s); if (TETO[tipo] < Infinity) { let vivos = 0; for (let i = 0; i < s.n; i++) if (s.etipo[i] === tipo) vivos++; if (vivos >= TETO[tipo]) tipo = sortearTipo(s, true); }
@@ -64,6 +64,11 @@ export function brotar(s, dt, parte = 1) {
     if (inimigo(s, tipo, x, LONGE - r() * 3) >= 0) s.nascidos++;
     s.proxMonstro += VALE[tipo] / ritmo;
   }
+}
+
+// A pista já começa povoada: quem acabou de entrar no mapa não fica olhando para um corredor vazio
+export function povoar(s) {
+  const n = Math.round(genteAgora(s) * PRESSAO.onda(s.perigo) * 5); for (let k = 0; k < n; k++) if (inimigo(s, sortearTipo(s, true), (s.rng() * 2 - 1) * PISTA, -RITMO.vista - 3 - s.rng() * 30) >= 0) s.nascidos++;
 }
 
 const cabecada = (s, x, z, r) => explodir(s, x, z, r.joia ? 5.6 : 2.8, s.S.vida * r.n, r.idx); // Testa de Ferro: a vida dela também bate nos outros

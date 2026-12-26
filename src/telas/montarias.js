@@ -2,13 +2,13 @@
 import { h, mostrar } from './dom.js';
 import { ic, foto } from './icones.js';
 import { cartao, usar, br, pct } from './peca.js';
-import { MONTARIAS, RARIDADE_MONTARIA, nivelDaMontaria, copiasDoNivel, forcaDaMontaria, passoDaMontaria } from '../conteudo/montarias.js';
+import { MONTARIAS, RARIDADE_MONTARIA, nivelDaMontaria, copiasDoNivel, forcaDaMontaria, passoDaMontaria, correDaMontaria } from '../conteudo/montarias.js';
 
 export const chanceEscrita = (id) => `${br(MONTARIAS[id].chance * 100, 4)}%`;
 const umaEm = (id) => br(Math.round(1 / MONTARIAS[id].chance), 0);
 export const fotoMontaria = (id) => foto('montaria', id, 0, Math.min(4, MONTARIAS[id].rar - 1), 'montaria');
 const skill = (d, f) => h('span', { class: 'mod' }, h('b', {}, d.skill.nome), ` ${d.skill.desc(f)}`);
-const passo = (id, n) => h('span', { class: 'numeros' }, `Anda ${pct(passoDaMontaria(id, n) - 1)} mais rápido`);
+const passo = (id, n) => h('span', { class: 'numeros' }, `Corre ${pct(correDaMontaria(id, n) - 1)} mais rápido pela fase e desvia ${pct(passoDaMontaria(id, n) - 1)} mais rápido`);
 
 export const quantasMontarias = (save) => Object.keys(MONTARIAS).filter((id) => save.montarias[id]).length;
 export function cartoesMontaria(save, pegar) {

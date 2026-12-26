@@ -39,6 +39,6 @@ import escorpiao from './escorpiao.js';
 
 export const INIMIGOS = [esqueleto, rato, ogro, cultista, slime, morcego, siri, gaivota, coco, ovelha, cupido, nuvem, peixe, baiacu, tubarao, jujuba, biscoito, cupcake, alien, disco, meteoro, ladrao, mumia, cogumelo, diabinho, lagartixa, carvao, gargula, totem, fantasma, boneco, escorpiao];
 export const T = Object.fromEntries(INIMIGOS.map((d, i) => [d.id, i]));
-export const ELITE = { hp: 11, dano: 2, escala: 1.8, moedas: 10, xp: 8 };
+export const ELITE = { hp: 11, minimo: 0.4, dano: 2, escala: 1.8, moedas: 10, xp: 8 }; // hp = quantas vezes a vida do mesmo monstro comum; com o perigo alto ela sobe menos, mas nunca passa para baixo de minimo × hp
 export const LADRAO = { desde: 2, chance: 0.3 }; // chance por fase de aparecer o Ladrão de Tesouro
 export const ESCORPIAO = { desde: 2, chance: 0.12 }; // chance por ato de vir o Escorpião Rei (elite: relíquia certa e, com sorte, a cauda dele)

@@ -1,4 +1,5 @@
 // A arma e tudo que mexe nela: runas, portão, peso, joias, lojinha e o que fica grudado no monstro.
+import { RITMO } from '../src/conteudo/ritmo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { novaPartida, passo } from '../src/regras/partida.js';
@@ -30,7 +31,7 @@ test('o portão do começo: três runas diferentes, a faixa em que ela está é 
     assert.equal(faixaDe(e, s.x), lado); assert.equal(s.lista[0].id, e.ops[lado].id); assert.equal(s.lista[0].n, e.ops[lado].q); assert.ok(t > 5, `só ${t.toFixed(1)}s para ler`);
     const b = crua({}, 5); passo(b, 1 / 60); b.escolha.pressa = true; const f = b.escolha; t = 0; while (b.escolha === f) { passo(b, 1 / 60); t += 1 / 60; } assert.ok(t < 2.5);
   }
-  const s = crua(); let n = 0; while (s.modo === 'runas' && n++ < 3000) { if (s.escolha) s.escolha.pressa = true; passo(s, 1 / 60); } assert.equal(s.modo, 'corrida'); assert.equal(totalRunas(s), 2 + (totalRunas(s) - 2)); assert.equal(s.lista.length >= 1, true); assert.equal(s.n, 0);
+  const s = crua(); let n = 0; while (s.modo === 'runas' && n++ < 3000) { if (s.escolha) s.escolha.pressa = true; passo(s, 1 / 60); } assert.equal(s.modo, 'corrida'); assert.equal(totalRunas(s), 2 + (totalRunas(s) - 2)); assert.equal(s.lista.length >= 1, true); assert.ok(s.n > 0 && [...s.ez.slice(0, s.n)].every((z) => z < -RITMO.vista), 'a pista já vem povoada, mas ninguém nasce à vista');
 });
 
 test('sorteio: nada trancado, mochila dá mais faixas, e o dado troca as opções enquanto tiver', () => {
